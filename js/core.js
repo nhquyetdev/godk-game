@@ -94,19 +94,31 @@
   /* ---------- kỹ năng ---------- */
   function ensureSkills(state) {
     state.skills = state.skills || {};
-    HV.SKILL_IDS.forEach((id) => {
-      if (!state.skills[id]) state.skills[id] = { lvl: 0, xp: 0 };
-      if (HV.SKILLS[id].cls === state.cls && state.skills[id].lvl < 1) state.skills[id].lvl = 1;
-    });
+    if (HV.Paths) HV.Paths.init(state);
+    HV.SKILL_IDS.forEach((id) => { if (!state.skills[id]) state.skills[id] = { lvl: 0, xp: 0 }; });
+    // mở công pháp theo điểm Đạo Lộ
+    if (HV.Paths) HV.PATH_IDS.forEach((p) => HV.Paths.unlocked(state, p).forEach((id) => { if (state.skills[id].lvl < 1) state.skills[id].lvl = 1; }));
   }
   const skillLvl = (state, id) => (state.skills[id] ? state.skills[id].lvl : 0);
   const skillVal = (state, id) => HV.SKILLS[id].v(skillLvl(state, id));
   const totalSkillLevels = (state) => HV.SKILL_IDS.reduce((s, id) => s + skillLvl(state, id), 0);
   // Yêu cầu: mỗi cấp kỹ năng +0.01% sức mạnh
   const globalMult = (state) => 1 + totalSkillLevels(state) * HV.SKILL_POWER_PER_LEVEL;
-  const classSkills = (cls) => HV.SKILL_IDS.filter((id) => HV.SKILLS[id].cls === cls);
-  const passiveOf = (cls) => classSkills(cls).find((id) => HV.SKILLS[id].type === 'passive');
-  const activesOf = (cls) => classSkills(cls).filter((id) => HV.SKILLS[id].type === 'active');
+  // v1.3: cls = đạo lộ chính. Truyền state để lấy đúng công pháp đã mở.
+  const classSkills = (cls) => (HV.PATHS && HV.PATHS[cls] ? HV.PATHS[cls].skills.slice() : HV.SKILL_IDS.filter((id) => HV.SKILLS[id].cls === cls));
+  const passiveOf = (x) => classSkills(typeof x === 'object' ? x.cls : x).find((id) => HV.SKILLS[id].type === 'passive');
+  const activesOf = (x) => (typeof x === 'object' && HV.Paths ? HV.Paths.actives(x) : classSkills(x).filter((id) => HV.SKILLS[id].type === 'active'));
+  // gộp bị động: đạo lộ chính 100%, phụ 50%
+  function passiveMods(state) {
+    const o = {};
+    const list = HV.Paths ? HV.Paths.passives(state) : [{ id: passiveOf(state), f: 1 }];
+    list.forEach(({ id, f }) => {
+      const v = skillVal(state, id);
+      for (const k in v) if (typeof v[k] === 'number') o[k] = (o[k] || 0) + v[k] * f;
+    });
+    return o;
+  }
+  const pathMods = (state) => (HV.Paths ? HV.Paths.mods(state) : Object.assign({ cult: 0, bt: 0, crit: 0.05 }, HV.CLASSES[state.cls].mult, HV.CLASSES[state.cls]));
 
   function addSkillXp(state, id, x) {
     const s = state.skills[id];
@@ -133,9 +145,10 @@
 
   /* ---------- chỉ số ---------- */
   function stats(state) {
-    const L = state.level, b = baseStats(L), c = HV.CLASSES[state.cls];
+    const L = state.level, b = baseStats(L), pm = pathMods(state);
+    const c = { mult: pm, crit: pm.crit };
     const rm = rootMods(state);
-    const pas = skillVal(state, passiveOf(state.cls));
+    const pas = passiveMods(state);
     const gm = globalMult(state) * dqStat(state);
     const p = state.pts;
     const em = extMods(state);
@@ -147,11 +160,12 @@
     o.def = b.def * c.mult.def * (1 + (rm.def || 0) + (pas.def || 0) + (em.def || 0)) * (1 + pb(p.bone)) * gm;
     o.spd = (b.spd * c.mult.spd + 0.2 * p.agi) * (1 + (rm.spd || 0) + (pas.spd || 0) + (em.spd || 0)) * gm;
     o.spi = b.spi * c.mult.spi * (1 + (rm.spi || 0) + (pas.spi || 0) + (em.spi || 0)) * (1 + pb(p.spi)) * gm;
-    o.crit = clamp((c.crit || 0) + (rm.crit || 0) + (pas.crit || 0), 0, 0.75);
+    o.crit = clamp((c.crit || 0) + (rm.crit || 0) + (pas.crit || 0) + (em.crit || 0), 0, 0.75);
     o.regen = 0.01 + (rm.regen || 0); // %HP/giây (độ kiếp)
     o.tribRes = clamp((rm.trib || 0) + (em.trib || 0), 0, 0.7);
     o.cdr = clamp((rm.cd || 0) + Math.max(0, (o.spd / b.spd - 1) * 0.25), 0, 0.5);
     o.suppress = rm.suppress || 0;
+    o.lifesteal = pm.lifesteal || 0;
     o.pill = rm.pill || 0;
     o.power = Math.floor(o.atk * 3 + o.def * 2 + o.hp * 0.3 + o.spd * 5 + o.spi);
     o.gm = gm;
@@ -159,9 +173,9 @@
   }
 
   function cultRate(state) {
-    const L = state.level, c = HV.CLASSES[state.cls];
+    const L = state.level, c = pathMods(state);
     const rm = rootMods(state);
-    const pas = skillVal(state, passiveOf(state.cls));
+    const pas = passiveMods(state);
     const purity = rootGrade(state.roots).purity;
     const em = extMods(state);
     let r = Math.pow(1.08, L - 1) * dqCult(state) * purity * (1 + c.cult + (rm.cult || 0) + (pas.cult || 0) + (em.cult || 0) + state.pts.spi * 0.003) * globalMult(state) * em.cultX;
@@ -182,7 +196,7 @@
   /* ---------- trạng thái ---------- */
   function newState(name, cls, roots) {
     const s = {
-      v: 2, dq: 0, uid: genId(), name: String(name || 'Đạo Hữu').slice(0, 20), cls, roots: roots || rollRoots(),
+      v: 4, dq: 0, uid: genId(), name: String(name || 'Đạo Hữu').slice(0, 20), cls, roots: roots || rollRoots(),
       level: 1, maxLevel: 1, tuvi: 0, stones: 0,
       pts: { vit: 0, str: 0, bone: 0, agi: 0, spi: 0 }, free: 0,
       skills: {}, pills: { tukhi: 0, phacanh: 0, hoithuong: 0 }, buff: { tukhi: 0 }, injury: 0,
@@ -223,6 +237,8 @@
     const o = typeof str === 'string' ? JSON.parse(str) : str;
     if (!o || !o.cls || !HV.CLASSES[o.cls] || !Array.isArray(o.roots)) throw new Error('bad save');
     if (!o.v || o.v < 2) migrateV1(o);
+    if (o.v < 3) { o.v = 3; o.migV3 = true; } // v1.2 → v1.3: class → Đạo Lộ (HV.Paths.init chuyển đổi)
+    if (o.v < 4) { o.v = 4; o.migV4 = true; o.ptsFreeReset = true; } // v1.4: tặng 1 lần tẩy điểm tiềm năng miễn phí
     const base = newState(o.name, o.cls, o.roots);
     const s = Object.assign(base, o);
     s.pts = Object.assign({ vit: 0, str: 0, bone: 0, agi: 0, spi: 0 }, o.pts);
@@ -232,6 +248,7 @@
     s.level = clamp(s.level | 0, 1, MAXL);
     s.maxLevel = Math.max(s.maxLevel | 0, s.level);
     s._ev = []; s.trib = null;
+    if (!o.paths) { delete s.paths; delete s.formation; delete s.phapEl; } // save cũ: tạo Đạo Lộ từ class + đầy đủ điểm
     ensureSkills(s);
     HV.ON_NEW.forEach((f) => f(s));
     HV.ON_LOAD.forEach((f) => f(s));
@@ -267,7 +284,7 @@
     addTuvi(state, cultRate(state) * dt);
     state.stones += stoneRate(state) * dt;
     HV.TICKS.forEach((f) => f(state, dt));
-    addSkillXp(state, passiveOf(state.cls), dt * (1 + (extMods(state).skillxp || 0))); // công pháp bị động luyện theo thời gian
+    addSkillXp(state, passiveOf(state), dt * (1 + (extMods(state).skillxp || 0))); // công pháp bị động luyện theo thời gian
   }
 
   function clickCultivate(state) {
@@ -275,7 +292,7 @@
     const g = cultRate(state) * 0.6 + 1;
     addTuvi(state, g);
     state.stones += stoneRate(state) * 0.3;
-    addSkillXp(state, passiveOf(state.cls), 0.25);
+    addSkillXp(state, passiveOf(state), 0.25);
     state.st.clicks++;
     return g;
   }
@@ -294,7 +311,7 @@
       state.stones += stoneRate(state) * step * 0.5;
       left -= step;
     }
-    addSkillXp(state, passiveOf(state.cls), secs * 0.5);
+    addSkillXp(state, passiveOf(state), secs * 0.5);
     state._ev = state._ev.filter((e) => e.type !== 'levelup' && e.type !== 'skillup');
     return { secs, levels: state.level - L0, stones: state.stones - s0 };
   }
@@ -306,8 +323,20 @@
     state.pts[key] += n; state.free -= n;
     return n;
   }
+  // Tẩy Tủy: hoàn trả toàn bộ điểm tiềm năng (miễn phí 1 lần khi cập nhật v1.4, sau đó tốn 10 phút thu nhập linh thạch)
+  const ptsResetCost = (state) => (state.ptsFreeReset ? 0 : Math.ceil(stoneRate(state) * 600));
+  function resetPoints(state) {
+    const c = ptsResetCost(state);
+    if (state.stones < c) return false;
+    state.stones -= c;
+    const sum = Object.values(state.pts).reduce((a, b) => a + b, 0);
+    state.pts = { vit: 0, str: 0, bone: 0, agi: 0, spi: 0 };
+    state.free += sum;
+    state.ptsFreeReset = false;
+    return true;
+  }
   function autoAllocate(state) {
-    const w = HV.CLASSES[state.cls].auto;
+    const w = (HV.PATHS && HV.PATHS[state.cls] ? HV.PATHS[state.cls] : HV.CLASSES[state.cls]).auto;
     const keys = Object.keys(w).filter((k) => w[k] > 0);
     const tot = keys.reduce((s, k) => s + w[k], 0);
     const f = state.free;
@@ -345,8 +374,8 @@
 
   function breakChance(state) {
     const r = nextRealm(state);
-    const c = HV.CLASSES[state.cls];
-    const pas = skillVal(state, passiveOf(state.cls));
+    const c = pathMods(state);
+    const pas = passiveMods(state);
     let ch = Math.max(0.35, 0.95 - 0.02 * r);
     ch += c.bt + (pas.bt || 0) + (extMods(state).bt || 0) + Math.min(0.15, state.pts.spi * 0.001) + 0.15 * state.pills.phacanh;
     return clamp(ch, 0.05, 0.99);
@@ -414,7 +443,7 @@
     const T = state.trib;
     if (!T || T.done) return false;
     const S = HV.SKILLS[id];
-    if (!S || S.cls !== state.cls || S.type !== 'active') return false;
+    if (!S || S.type !== 'active' || !activesOf(state).includes(id) || (HV.TRIB_KINDS && !HV.TRIB_KINDS.includes(S.kind))) return false;
     if ((T.cds[id] || 0) > 0) return false;
     const v = skillVal(state, id);
     if (v.heal) T.hp = Math.min(T.max, T.hp + T.max * v.heal);
@@ -464,7 +493,7 @@
   function tribAuto(state) {
     const T = state.trib;
     if (!T || T.done) return;
-    const acts = activesOf(state.cls);
+    const acts = activesOf(state).filter((id) => !HV.TRIB_KINDS || HV.TRIB_KINDS.includes(HV.SKILLS[id].kind));
     const ready = (id) => (T.cds[id] || 0) <= 0;
     const hpR = T.hp / T.max;
     const tt = T.next - T.t;
@@ -497,7 +526,7 @@
     if (T.win) {
       state.st.tribWin++;
       advanceRealm(state);
-      activesOf(state.cls).forEach((id) => addSkillXp(state, id, 10 + T.n));
+      activesOf(state).forEach((id) => addSkillXp(state, id, 10 + T.n));
     } else {
       state.st.tribFail++;
       injure(state, true);
@@ -512,8 +541,9 @@
     const gain = dqGain(state.level);
     state.dq = (state.dq || 0) + gain;
     state.lastDq = gain;
+    if (HV.Paths && HV.PATHS[cls]) HV.Paths.setMain(state, cls);
     Object.assign(state, {
-      cls, roots, level: 1, tuvi: 0, stones: 0,
+      cls: state.paths ? state.paths.main : cls, roots, level: 1, tuvi: 0, stones: 0,
       pts: { vit: 0, str: 0, bone: 0, agi: 0, spi: 0 }, free: 0,
       pills: { tukhi: 0, phacanh: 0, hoithuong: 0 }, buff: { tukhi: 0 }, injury: 0,
       rerolls: 3, trib: null,
@@ -529,8 +559,8 @@
     realmOf, stageOf, tierOf, dqGain, dqCult, dqStat, tuviNeed, baseStats, pillCost, skillXpNeed, trainCost, genId,
     rollRoots, rootGrade, rootMods, ensureSkills, skillLvl, skillVal, totalSkillLevels, globalMult,
     classSkills, passiveOf, activesOf, addSkillXp, trainSkill,
-    extMods, stats, cultRate, stoneRate, newState, serialize, deserialize, emit,
-    isBottleneck, addTuvi, tick, clickCultivate, offline, allocate, autoAllocate,
+    extMods, passiveMods, pathMods, stats, cultRate, stoneRate, newState, serialize, deserialize, emit,
+    isBottleneck, addTuvi, tick, clickCultivate, offline, allocate, autoAllocate, resetPoints, ptsResetCost,
     buyPill, usePill, canBreak, nextRealm, breakKind, breakChance, attemptTam,
     tribInfo, startTrib, tribUse, tribTick, tribAuto, finishTrib, canRebirth, rebirth,
   };

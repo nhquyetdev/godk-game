@@ -458,3 +458,51 @@ table.stats td:last-child .btn { margin-left: 3px; }
 .rfx-tier { color: var(--c); font-weight: 700; letter-spacing: .15em; text-transform: uppercase; font-size: .8rem; margin-top: 4px; text-shadow: 0 0 8px #000; }
 .realmfx.tier6 .rfx-han { animation: hue 2s linear infinite; }
 @keyframes hue { to { filter: hue-rotate(360deg); } }
+
+/* ============================================================
+ * v1.3 — Đạo Lộ, phe phái, bí cảnh
+ * ============================================================ */
+.class-pick.paths5 { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.class-card .tag { align-self: flex-start; color: var(--c); }
+.subpick, .elpick { display: flex; flex-wrap: wrap; gap: 5px; }
+.subpick button, .elpick button { font: inherit; font-size: 0.8rem; cursor: pointer; padding: 6px 10px; border-radius: 9px; background: #161c27; border: 1px solid #39445a; color: var(--text); }
+.subpick button.on { border-color: var(--gold); background: rgba(216,181,106,.15); }
+.elpick button { color: var(--c); display: flex; flex-direction: column; align-items: center; min-width: 64px; }
+.elpick button small { color: var(--muted); font-size: 0.65rem; }
+.elpick button.on { border-color: var(--c); box-shadow: 0 0 10px -2px var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+.prow { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: center; padding: 8px 6px; border-top: 1px dashed var(--line); }
+.prow .pi { font-size: 1.4rem; text-align: center; }
+.prow .pn small { display: block; color: var(--muted); font-size: 0.74rem; }
+.prow .pa { display: flex; gap: 3px; flex-wrap: wrap; justify-content: flex-end; max-width: 170px; }
+.prow.main { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 14%, transparent), transparent); border-radius: 10px; }
+.prow.sub { background: linear-gradient(90deg, color-mix(in srgb, var(--c) 7%, transparent), transparent); border-radius: 10px; }
+.formpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.formpick button { font: inherit; text-align: left; cursor: pointer; padding: 8px; border-radius: 10px; background: #161c27; border: 1px solid #39445a; color: var(--text); }
+.formpick button small { display: block; color: var(--muted); font-size: 0.7rem; }
+.formpick button.on { border-color: var(--gold); background: rgba(216,181,106,.12); }
+.warbar { display: flex; height: 26px; border-radius: 99px; overflow: hidden; margin: 10px 0 6px; border: 1px solid var(--line); font-size: 0.75rem; font-weight: 700; }
+.warbar .son { background: linear-gradient(90deg, #6b4f2a, #c9a26b); display: flex; align-items: center; padding-left: 8px; color: #1a1408; transition: width .5s; min-width: 40px; }
+.warbar .thuy { background: linear-gradient(90deg, #5cb6f0, #1f5f8a); display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; color: #04121c; transition: width .5s; min-width: 40px; }
+.facpick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.facpick .fac { margin: 0; border-color: color-mix(in srgb, var(--c) 40%, transparent); }
+.facpick .fac.on { box-shadow: 0 0 0 1px var(--c), 0 0 20px -8px var(--c); }
+@media (max-width: 480px) { .facpick { grid-template-columns: 1fr; } }
+.quest { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px dashed var(--line); }
+.quest small { display: block; color: var(--muted); font-size: 0.74rem; }
+.quest.done { opacity: 0.55; }
+.bf-row .pet { display: flex; align-items: center; gap: 4px; width: 70px; }
+.bf-row .pet span { font-size: 1.4rem; }
+.bf-row .pet .bar { flex: 1; }
+.bar.poise { margin-top: 4px; }
+.bar.poise .fill { background: linear-gradient(90deg, #8a6a2a, #ffd76a); }
+.dgbox { border-color: rgba(159,227,208,.35); }
+
+/* v1.4 */
+.mapsw { max-width: 420px; margin: 4px auto 8px; }
+.seg button:disabled { opacity: .45; cursor: not-allowed; }
+.center-block { display: block; text-align: center; margin-bottom: 6px; }
+.chip.affix { color: #ff9ec2; border-color: rgba(232,90,140,.55); background: #2a1622; font-size: .7rem; padding: 2px 7px; }
+.bi .chip.affix { margin-top: 3px; }
+.affixes { display: grid; gap: 4px; margin: 6px 0 10px; padding: 8px 10px; border: 1px solid rgba(232,90,140,.35); border-radius: 10px; background: rgba(42,22,34,.5); text-align: left; }
+.towerbox { border-color: rgba(255,215,106,.4); background: linear-gradient(180deg, rgba(255,215,106,.06), transparent); }
+.col-btns { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }

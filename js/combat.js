@@ -21,8 +21,9 @@
   const playerEl = (state) => (HV.ROOT_EL[state.roots[0]] !== undefined ? HV.ROOT_EL[state.roots[0]] : null);
 
   const peakOf = (r) => HV.REALM_START[r] + HV.stagesOf(r);
-  function bossLevel(b) {
+  function bossLevel(b, state) {
     if (b.tier === 'gate' || b.tier === 'final') return peakOf(b.gate);
+    if (b.tier === 'mythic' || b.tier === 'dungeon') return Math.max(state ? state.level : 1, b.tier === 'mythic' ? HV.REALM_START[HV.FACTION_REALM] + 1 : 1);
     const r = b.spot ? HV.Map.spot(b.spot).realm : HV.Map.region(b.region).realm;
     return b.tier === 'mini' ? HV.REALM_START[r + 1] + 5 : peakOf(r + 1);
   }
@@ -35,32 +36,108 @@
       itv: clamp(Math.sqrt(bs.spd / st.spd), 0.45, 1.6), atkT: 0.5, regen: st.regen * 0.3,
       shield: 0, drT: 0, drV: 0, hotT: 0, hotV: 0, dotT: 0, dotV: 0, stunT: 0, sealT: 0,
       skCd: {}, cdr: st.cdr, dodgeNext: false, intercept: 0, sup: st.suppress, atkRatio: st.atk / bs.atk,
-      acd: { dodge: 0, block: 0, intr: 0 }, dodgeAt: -99, blockAt: -99, ls: HV.CLASSES[state.cls].lifesteal || 0,
+      acd: { dodge: 0, block: 0, intr: 0 }, dodgeAt: -99, blockAt: -99, ls: st.lifesteal || 0,
+      dmgMul: 1, combo: 0, comboMax: 0, comboPer: 0, pierce: 0, qi: 0, hitN: 0, heavy: 0, poiseMul: 0, tdr: 0,
+      statusEl: null, statusCh: 0, pet: null, forms: [],
     };
+  }
+  /* ---------- cơ chế Đạo Lộ (v1.3) ---------- */
+  function applyPaths(F, state) {
+    const P = F.P, E = F.E, Pa = HV.Paths;
+    if (!Pa) return;
+    const eff = (id) => Pa.eff(state, id) * Pa.mastery(state, id);
+    const pts = (id) => Pa.pts(state, id);
+    const pas = C.passiveMods(state);
+    // Kiếm tu: combo, kiếm khí mỗi đòn thứ 4, xuyên giáp
+    const ek = eff('kiem');
+    if (ek) { P.comboMax = 5 + Math.floor(pts('kiem') / 8); P.comboPer = 0.03 * ek; P.pierce = Math.min(0.35, (0.08 + 0.004 * pts('kiem')) * ek); P.qi = 0.4 * ek; }
+    // Thể tu: đòn nặng, phá tư thế, giảm sát thương
+    const et = eff('the');
+    if (et) { P.heavy = 0.35 * et; P.itv *= 1 + 0.2 * Pa.eff(state, 'the'); P.poiseMul = 12 * et * (1 + pts('the') * 0.01); P.tdr = Math.min(0.2, 0.06 * et); E.poise = 0; }
+    // Pháp tu: nguyên tố tự chọn + hiệu ứng
+    const ep = eff('phap');
+    if (ep) { P.statusEl = state.phapEl || 'hoa'; P.statusCh = Math.min(0.6, (0.15 + (pas.status || 0)) * ep); if (state.paths.main === 'phap') P.el = P.statusEl; }
+    // Ngự linh sư: linh thú
+    const en = eff('ngu');
+    if (en) {
+      const f = en * (1 + pts('ngu') * 0.05) * (1 + (pas.pet || 0));
+      const pt = Pa.pet(state);
+      P.pet = { hp: P.max * 0.45 * f, max: P.max * 0.45 * f, atk: P.atk * 0.4 * f, itv: 1.3, t: 0.8, dead: 0, icon: pt.icon, name: pt };
+    }
+    // Phù tu: trận pháp đặt trước trận
+    const ef = eff('phu');
+    if (ef) {
+      // Phù Lục: mỗi 3 giây ném một lá bùa, xuyên 50% phòng ngự
+      P.tali = { m: 2.8 * ef * (1 + pts('phu') * 0.05), t: 1.5 };
+      P.forms = (state.formation || []).slice(0, Pa.formSlots(state));
+      F.traps = 0;
+      P.forms.forEach((id) => {
+        const v = HV.FORMATIONS[id].v;
+        if (id === 'kimcuong') P.shield += P.max * v * ef;
+        if (id === 'khonlong') F.traps += Math.round(v * Math.max(1, ef));
+        if (id === 'tulinh') P.dmgMul *= 1 + v * ef;
+        if (id === 'nguyen') { E.atk *= 1 - v * ef; E.def *= 1 - v * ef; }
+      });
+    }
+  }
+  /* ---------- Ác Tính (affix) — chỉ có ở boss Vô Cực, Đông Nam Á, Thông Thiên Tháp (v1.4) ---------- */
+  function applyAffixes(F, list) {
+    const E = F.E;
+    E.castMul = 1;
+    list.forEach((id) => {
+      switch (id) {
+        case 'cuongbao': E.atk *= 1.4; E.itv *= 0.8; break;
+        case 'hutmau': E.ls = 0.15; break;
+        case 'phandon': E.reflP = 0.2; break;
+        case 'kientri': E.hp *= 1.5; E.max *= 1.5; break;
+        case 'thantoc': E.castMul = 1.3; break;
+        case 'aoanh': E.evade = 0.2; break;
+        case 'trieuhoi': E.summonT = 15; break;
+        case 'nguyenkhien': E.elShield = true; break;
+        case 'hondon': E.env.dot = (E.env.dot || 0) + 0.003; E.env.fog = 1; break;
+        case 'batkhuat': E.revive = true; break;
+        default: break;
+      }
+    });
+    E.affixes = list.slice();
+  }
+  function applyStatus(F, d) {
+    const P = F.P, E = F.E;
+    switch (P.statusEl) {
+      case 'hoa': E.burnT = 3; E.burnV = P.atk * 0.3; fx(F, { t: 'st', s: 'burn' }); break;
+      case 'thuy': E.frozenT = 2.5; fx(F, { t: 'st', s: 'freeze' }); break;
+      case 'kim': E.shredT = 4; fx(F, { t: 'st', s: 'shred' }); break;
+      case 'moc': P.hp = Math.min(P.max, P.hp + d * 0.2); fx(F, { t: 'st', s: 'drain' }); break;
+      case 'tho': if (E.cast && !E.cast.s.unint) { E.cast = null; E.staggerT = 1.2; fx(F, { t: 'intr' }); } break;
+      default: break;
+    }
   }
   // địch mạnh dần theo cấp để theo kịp điểm tiềm năng / công pháp / cơ duyên của người chơi
   // Đường cong sức mạnh trung bình của người chơi (đo bằng mô phỏng: điểm tiềm năng + công pháp + cơ duyên + Đạo Quả)
-  // [cấp, hệ số công kích, hệ số trâu (máu & thủ)] — trung bình nhân 3 class; địch mạnh lên theo đúng nhịp này.
-  HV.ENEMY_CURVE = [[1, 1.0, 1.0], [22, 1.35, 1.51], [70, 1.55, 1.91], [125, 2.03, 2.74], [215, 2.33, 3.44], [300, 2.59, 4.07], [420, 2.96, 4.84], [554, 3.38, 5.74], [656, 3.71, 6.45], [1115, 5.06, 9.55], [2135, 7.99, 16.89]];
+  // [cấp, hệ số công kích, hệ số trâu (máu & thủ)] — trung bình nhân 5 Đạo Lộ (v1.3); địch mạnh lên theo đúng nhịp này.
+  HV.ENEMY_CURVE = [[1, 1.0, 1.0], [22, 1.73, 1.68], [70, 2.17, 2.22], [125, 3.12, 3.31], [215, 4.11, 4.42], [300, 4.24, 4.62], [420, 4.3, 4.77], [554, 4.15, 4.64], [656, 3.65, 4.1], [1115, 4.35, 4.98], [2135, 6.73, 7.86]]; // v1.4: hạ phần cuối theo sức mạnh thực của người chơi top
   function curve(L, i) {
     const T = HV.ENEMY_CURVE;
     for (let k = 1; k < T.length; k++) if (L <= T[k][0]) { const a = T[k - 1], b = T[k]; return a[i] + ((b[i] - a[i]) * (L - a[0])) / (b[0] - a[0]); }
     const a = T[T.length - 2], b = T[T.length - 1];
     return b[i] + ((b[i] - a[i]) * (L - b[0])) / (b[0] - a[0]);
   }
-  HV.ENEMY_SCALE = HV.ENEMY_SCALE || { atkMul: 4.3, hpMul: 0.8, ramp: 800 }; // sát thương ×(1 + L/ramp): càng về sau càng khó
+  HV.ENEMY_SCALE = HV.ENEMY_SCALE || { atkMul: 4.3, hpMul: 1.6, ramp: 400 }; // sát thương ×(1 + L/ramp): càng về sau càng khó
   function makeEnemy(def, L) {
     const bs = C.baseStats(L), S = HV.ENEMY_SCALE;
-    const hp = bs.hp * def.hpM * curve(L, 1) * S.hpMul;
+    const ease = Math.min(1, 0.45 + L / 110); // đầu game nhẹ tay hơn (người chơi mới chưa có cơ duyên, công pháp)
+    const hp = bs.hp * def.hpM * curve(L, 1) * S.hpMul * (0.55 + L / 1000) * ease;
     return {
-      d: def, L, hp, max: hp, atk: bs.atk * def.atkM * curve(L, 2) * S.atkMul * (1 + L / S.ramp), def: bs.def * (def.defM || 1), el: def.el,
+      d: def, L, hp, max: hp, atk: bs.atk * def.atkM * curve(L, 2) * S.atkMul * (1 + L / S.ramp) * ease, def: bs.def * (def.defM || 1), el: def.el,
       K: bs.def * 3, hpRef: bs.hp * curve(L, 2), itv: def.aspd || 1.6, atkT: 1.2, castCd: def.castEvery ? def.castEvery * 0.6 : Infinity,
       cast: null, phase: 0, staggerT: 0, buffT: 0, buffV: 0, reflectT: 0, env: {}, power: 1, castSpd: 1, ult: null, ultCd: 0,
     };
   }
 
   function newFight(state, def, L, kind) {
-    const F = { kind, t: 0, P: makePlayer(state), E: makeEnemy(def, L), done: false, win: false, fx: [], log: [], auto: true, aiSkill: 0.55, plan: null, limit: kind === 'mob' ? 60 : 150, enraged: false, uses: {} };
+    const F = { kind, t: 0, P: makePlayer(state), E: makeEnemy(def, L), done: false, win: false, fx: [], log: [], auto: true, aiSkill: 0.55, plan: null, limit: kind === 'mob' ? 60 : 150, enraged: false, uses: {}, traps: 0 };
+    applyPaths(F, state);
+    if (def.affixes && def.affixes.length) applyAffixes(F, def.affixes);
     return F;
   }
 
@@ -68,24 +145,38 @@
   function log(F, s) { F.log.unshift(s); if (F.log.length > 6) F.log.length = 6; }
 
   /* ---------------- sát thương ---------------- */
-  function playerHit(F, mult, counter) {
+  function playerHit(F, mult, counter, o) {
     const P = F.P, E = F.E;
-    let d = P.atk * mult * HV.elemMult(P.el, E.el) * (1 + (P.sup || 0));
+    o = o || {};
+    if (E.evade && !counter && Math.random() < E.evade) { fx(F, { t: 'miss' }); return; }
+    let d = (o.petAtk || P.atk) * mult * HV.elemMult(P.el, E.el) * (1 + (P.sup || 0)) * P.dmgMul * (1 + P.heavy);
+    if (o.basic && P.comboMax) { d *= 1 + P.combo * P.comboPer; P.combo = Math.min(P.comboMax, P.combo + 1); }
+    if (o.basic && P.qi) { P.hitN++; if (P.hitN % 4 === 0) { d *= 1 + P.qi; fx(F, { t: 'qi' }); } }
     const critOk = !E.env.fog;
     const crit = counter || (critOk && Math.random() < P.crit);
     if (crit) d *= 1.8;
-    d *= 1 - E.def / (E.def + E.K);
+    const def = E.def * (E.shredT > 0 ? 0.7 : 1) * (1 - P.pierce);
+    d *= 1 - def / (def + E.K);
     if (E.staggerT > 0) d *= 1.5;
+    if (E.elShield && HV.KHAC[P.el] !== E.el) d *= 0.6; // Ngũ Hành Khiên: chỉ hành khắc chế mới xuyên được
+    if (P.poiseMul && E.poise != null && E.staggerT <= 0) {
+      E.poise += P.poiseMul * mult * (o.poise ? o.poise / 12 : 1);
+      E.poiseMax = E.poiseMax || 100;
+      if (E.poise >= E.poiseMax) { E.poise = 0; E.poiseMax += 60; E.staggerT = 3; E.cast = null; fx(F, { t: 'poise' }); }
+    }
+    if (P.statusEl && (o.status || Math.random() < P.statusCh)) applyStatus(F, d);
     E.hp -= d;
-    if (P.ls) P.hp = Math.min(P.max, P.hp + d * P.ls);
+    if (P.ls && !o.petAtk) P.hp = Math.min(P.max, P.hp + d * P.ls);
     fx(F, { t: counter ? 'counter' : crit ? 'crit' : 'hitE', v: d });
     if (E.reflectT > 0) { const r = d * 0.35; dmgPlayer(F, r, true); }
+    if (E.reflP && !o.petAtk) dmgPlayer(F, d * E.reflP, true);
   }
 
   function dmgPlayer(F, raw, pure) {
     const P = F.P;
     let d = raw;
     if (!pure) d *= 1 - P.def / (P.def + F.E.K);
+    if (P.tdr) d *= 1 - P.tdr;
     if (P.drT > 0) d *= 1 - P.drV;
     if (P.shield > 0) { const a = Math.min(P.shield, d); P.shield -= a; d -= a; }
     P.hp -= d;
@@ -106,16 +197,17 @@
         fx(F, { t: 'dodge' }); return 'dodge';
       }
       if (sinceB >= 0 && sinceB <= ACT.block.win) {
-        if (sinceB <= ACT.block.parry) { E.staggerT = 2.5; E.cast = null; fx(F, { t: 'parry' }); playerHit(F, 2.5, true); return 'parry'; }
+        if (sinceB <= ACT.block.parry) { E.staggerT = 2.0; E.cast = null; fx(F, { t: 'parry' }); playerHit(F, 2.5, true); return 'parry'; }
         raw *= 0.4; fx(F, { t: 'block' });
-        dmgPlayer(F, raw); return 'block';
+        eLeech(F, dmgPlayer(F, raw)); return 'block';
       }
       if (P.intercept > 0) { raw *= 1 - P.intercept; P.intercept = 0; }
     }
-    dmgPlayer(F, raw);
+    eLeech(F, dmgPlayer(F, raw));
     return 'hit';
   }
 
+  function eLeech(F, d) { const E = F.E; if (E.ls && d > 0) E.hp = Math.min(E.max, E.hp + d * E.ls); }
   function resolveCast(F, s) {
     const P = F.P, E = F.E;
     const k = s.kind;
@@ -125,12 +217,14 @@
     const r = enemyHit(F, k === 'dot' ? s.m * 0.6 : s.m, true);
     const landed = r === 'hit' || r === 'block';
     if (!landed) return;
+    P.combo = 0;
     if (k === 'dot') { P.dotT = s.dur; P.dotV = E.atk * s.v; fx(F, { t: 'poison' }); }
     if (k === 'bind') { P.stunT = s.dur * (r === 'block' ? 0.5 : 1); fx(F, { t: 'stun' }); }
     if (k === 'seal') { P.sealT = s.dur; fx(F, { t: 'seal' }); }
   }
 
   function startCast(F, s) {
+    if (F.traps > 0 && !s.unint) { F.traps--; F.E.staggerT = 1.5; fx(F, { t: 'trap' }); return; }
     F.E.cast = { s, t: s.cast, T: s.cast };
     F.plan = null;
     fx(F, { t: 'cast', s });
@@ -144,7 +238,7 @@
     if (a === 'block') { P.blockAt = F.t; P.acd.block = ACT.block.cd; fx(F, { t: 'actBlock' }); return true; }
     if (a === 'intr') {
       if (!E.cast || E.cast.s.unint) return false;
-      E.cast = null; E.staggerT = 1.5; P.acd.intr = ACT.intr.cd; fx(F, { t: 'intr' });
+      E.cast = null; E.staggerT = 1.0; P.acd.intr = ACT.intr.cd; fx(F, { t: 'intr' });
       return true;
     }
     return false;
@@ -156,7 +250,7 @@
     if (P.sealT > 0 || P.stunT > 0) return;
     const hpR = P.hp / P.max;
     const casting = E.cast && E.cast.t < 0.7;
-    C.activesOf(state.cls).forEach((id) => {
+    C.activesOf(state).forEach((id) => {
       if ((P.skCd[id] || 0) > 0) return;
       const S = HV.SKILLS[id], v = C.skillVal(state, id);
       let use = false;
@@ -166,13 +260,17 @@
       else if (S.kind === 'dr') use = casting;
       else if (S.kind === 'dodge') use = casting && !P.dodgeNext;
       else if (S.kind === 'intercept') use = !!(E.cast && (!E.cast.s.unint || E.cast.t < 0.6));
+      else if (S.kind === 'strike') use = E.reflectT <= 0 && (!v.pet || (P.pet && P.pet.dead <= 0));
       if (!use) return;
+      if (v.strike) playerHit(F, v.strike, false, { petAtk: v.pet ? P.pet.atk : 0, status: v.status, poise: v.poise });
+      if (v.heal && P.pet && P.pet.dead <= 0) P.pet.hp = Math.min(P.pet.max, P.pet.hp + P.pet.max * v.heal);
       if (v.heal) { P.hp = Math.min(P.max, P.hp + P.max * v.heal); fx(F, { t: 'healP', v: P.max * v.heal }); }
       if (v.shield) P.shield += P.max * v.shield;
       if (v.dr) { P.drV = v.dr; P.drT = v.dur; }
       if (v.hot) { P.hotV = v.hot; P.hotT = v.dur; }
       if (v.dodge) P.dodgeNext = true;
       if (v.intercept) {
+        if (v.sealE) E.sealT = v.sealE;
         if (E.cast && !E.cast.s.unint) { E.cast = null; E.staggerT = 1.5; fx(F, { t: 'intr' }); }
         else P.intercept = Math.min(0.9, v.intercept * clamp(0.8 + 0.2 * P.atkRatio, 0.8, 1.3));
       }
@@ -222,28 +320,51 @@
     // người chơi tự đánh
     if (P.stunT <= 0) {
       P.atkT -= dt;
-      if (P.atkT <= 0) { playerHit(F, 1, false); P.atkT = P.itv * (1 + (E.env.slow || 0)); }
+      if (P.atkT <= 0) { playerHit(F, 1, false, { basic: true }); P.atkT = P.itv * (1 + (E.env.slow || 0)); }
     }
+    // linh thú
+    if (P.pet) {
+      const pet = P.pet;
+      if (pet.dead > 0) { pet.dead -= dt; if (pet.dead <= 0) { pet.hp = pet.max; fx(F, { t: 'petBack' }); } }
+      else { pet.t -= dt; if (pet.t <= 0) { pet.t = pet.itv; playerHit(F, 1, false, { petAtk: pet.atk }); } }
+    }
+    if (P.tali && P.stunT <= 0) {
+      P.tali.t -= dt;
+      if (P.tali.t <= 0) { P.tali.t = 3; const pr = P.pierce; P.pierce = Math.max(pr, 0.5); playerHit(F, P.tali.m, false, {}); P.pierce = pr; fx(F, { t: 'tali' }); }
+    }
+    // hiệu ứng nguyên tố trên địch
+    if (E.burnT > 0) { E.hp -= E.burnV * dt; E.burnT -= dt; }
+    if (E.summonT != null) { E.summonT -= dt; if (E.summonT <= 0) { E.summonT = 15; E.power *= 1.08; fx(F, { t: 'summon' }); } }
+    E.frozenT = Math.max(0, (E.frozenT || 0) - dt); E.shredT = Math.max(0, (E.shredT || 0) - dt); E.sealT = Math.max(0, (E.sealT || 0) - dt);
     useClassSkills(F, state);
     if (F.auto) aiDefend(F);
 
     // địch
     if (E.staggerT <= 0) {
+      const frz = E.frozenT > 0 ? 0.6 : 1;
       if (E.cast) {
-        E.cast.t -= dt * E.castSpd;
+        E.cast.t -= dt * E.castSpd * frz * (E.castMul || 1);
         if (E.cast.t <= 0) { const s = E.cast.s; E.cast = null; resolveCast(F, s); }
       } else {
-        E.atkT -= dt;
-        if (E.atkT <= 0) { enemyHit(F, 1, true); E.atkT = E.itv / Math.sqrt(E.power); }
+        E.atkT -= dt * frz;
+        if (E.atkT <= 0) {
+          // linh thú có 35% đỡ đòn đánh thường thay chủ
+          if (P.pet && P.pet.dead <= 0 && Math.random() < 0.35) {
+            const pd = E.atk * E.power * (E.buffT > 0 ? 1 + E.buffV : 1) * 0.6;
+            P.pet.hp -= pd; fx(F, { t: 'petHit', v: pd });
+            if (P.pet.hp <= 0) { P.pet.hp = 0; P.pet.dead = 10; fx(F, { t: 'petDown' }); }
+          } else enemyHit(F, 1, true);
+          E.atkT = E.itv / Math.sqrt(E.power);
+        }
         if (E.ult) {
           E.ultCd -= dt;
           if (E.ultCd <= 0) { startCast(F, E.ult); E.ultCd = 11; }
         }
         if (!E.cast) {
           E.castCd -= dt;
-          if (E.castCd <= 0 && E.d.skills && E.d.skills.length) {
+          if (E.castCd <= 0 && E.sealT <= 0 && E.d.skills && E.d.skills.length) {
             startCast(F, E.d.skills[Math.floor(Math.random() * E.d.skills.length)]);
-            E.castCd = E.d.castEvery / E.castSpd;
+            E.castCd = E.d.castEvery / E.castSpd / (E.castMul || 1);
           }
         }
       }
@@ -260,6 +381,7 @@
     }
 
     if (P.hp <= 0) { P.hp = 0; F.done = true; F.win = false; }
+    else if (E.hp <= 0 && E.revive) { E.revive = false; E.hp = E.max * 0.3; E.phase = Math.max(E.phase, 0); fx(F, { t: 'revive' }); }
     else if (E.hp <= 0) { E.hp = 0; F.done = true; F.win = true; }
     else if (F.t >= F.limit) { F.done = true; F.win = false; }
   }
@@ -283,9 +405,10 @@
   function mobDef(state) {
     const pool = HV.MOBS[state.loc] || HV.MOBS.bacbo;
     const D = dangerOf(state);
+    const W = HV.worldMobMod ? HV.worldMobMod(state) : { pow: 1 };
     const elite = Math.random() < D.elite;
     const m = elite ? pool.elite : pool.list[Math.floor(Math.random() * pool.list.length)];
-    const hpP = Math.sqrt(D.pow), atkP = Math.pow(D.pow, 1.35);
+    const hpP = Math.sqrt(D.pow * W.pow), atkP = Math.pow(D.pow * W.pow, 1.35);
     return Object.assign({ tier: elite ? 'elite' : 'mob' }, m,
       elite ? { hpM: 1.2 * hpP, atkM: 0.14 * atkP, castEvery: 6, skills: [m.skill], aspd: 1.7 } : { hpM: 0.45 * hpP, atkM: 0.1 * atkP, aspd: 1.9, skills: D.pow > 3 ? [sk1(m)] : [] });
   }
@@ -294,7 +417,7 @@
 
   // phần thưởng tỉ lệ với thời gian trận: Bình Địa ≈ tu luyện ×2.6, Hiểm ×3.9, Tuyệt ×5.8, Tử ×9
   function mobReward(state, elite, secs) {
-    const k = Math.max(2, secs + 1.2) * dangerOf(state).rew;
+    const k = Math.max(2, secs + 1.2) * dangerOf(state).rew * (HV.worldMobMod ? HV.worldMobMod(state).rew : 1);
     const eff = elite ? { tuvi: k * 2.6, stones: k * 1.5 } : { tuvi: k * 1.6, stones: k * 0.6 };
     if (elite && Math.random() < 0.25) eff.pill = { tukhi: 1 };
     return HV.Events.apply(state, eff);
@@ -319,6 +442,7 @@
     if (F.win) {
       const res = mobReward(state, elite, F.t);
       state.hk = (state.hk || 0) + 1;
+      (HV.KILL_HOOKS || []).forEach((f) => f(state, 'mob', F.mob));
       C.emit(state, 'mobKill', { mob: F.mob, res, elite });
     } else {
       const D = dangerOf(state);
@@ -341,6 +465,7 @@
   function bossAvailable(state, b) {
     if (state.crippled || state.trib || state._bf) return false;
     if (b.tier === 'gate' || b.tier === 'final') return gateBossFor(state) === b && C.isBottleneck(state);
+    if (b.tier === 'mythic') return state.faction === b.faction && respawnLeft(state, b) <= 0;
     const here = b.spot ? state.spot === b.spot : state.loc === b.region;
     return here && respawnLeft(state, b) <= 0;
   }
@@ -352,7 +477,7 @@
   function startBoss(state, id) {
     const b = BOSS[id];
     if (!b || !bossAvailable(state, b)) return null;
-    const F = newFight(state, b, bossLevel(b), b.tier);
+    const F = newFight(state, b, bossLevel(b, state), b.tier);
     F.boss = b;
     state._bf = F;
     state.hunt = state.hunt; // giữ trạng thái săn, tạm dừng khi đánh boss
@@ -380,6 +505,7 @@
       if (b.tier === 'final') state.ascended = true;
       const resp = (HV.BOSS_TIER[b.tier] || {}).respawn;
       if (resp) state.bossCd[b.id] = now() + resp * 1000;
+      (HV.KILL_HOOKS || []).forEach((f) => f(state, 'boss', b));
       C.emit(state, 'bossWin', { id: b.id });
     } else {
       if (b.tier === 'gate' || b.tier === 'final') {
@@ -400,7 +526,7 @@
     n = n || 30;
     let w = 0;
     for (let i = 0; i < n; i++) {
-      const F = newFight(state, b, bossLevel(b), b.tier);
+      const F = newFight(state, b, bossLevel(b, state), b.tier);
       run(F, state, F.limit + 1, 0.05);
       if (F.win) w++;
     }

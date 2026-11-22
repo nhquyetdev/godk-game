@@ -32,6 +32,7 @@
         asc: !!state.ascended,
         boss: HV.totalBoss ? HV.totalBoss() : 0,
         dq: Math.min(1e300, Math.floor(state.dq || 0)),
+        tw: state.towerBest || 0,
         ts: { '.sv': 'timestamp' },
       });
       return true;
@@ -45,6 +46,14 @@
       const arr = Object.keys(data || {}).map((uid) => Object.assign({ uid }, data[uid])).map((e) => Object.assign(e, { lv: e.v >= 2 ? e.maxLevel : HV.migrateLevel(e.maxLevel) }));
       arr.sort((a, b) => b.lv - a.lv || (a.ts || 0) - (b.ts || 0));
       return arr;
+    },
+
+    // Sơn Tinh – Thủy Tinh: tổng Công Trạng của từng người chơi
+    async worldGet() { return this.enabled() ? req('GET', 'world/players') : {}; },
+    async worldPut(state) {
+      if (!this.enabled() || !state.faction) return false;
+      await req('PUT', 'world/players/' + state.uid, { f: state.faction, m: Math.floor(state.meritTotal || 0), n: String(state.name).slice(0, 20) });
+      return true;
     },
 
     async save(state) {

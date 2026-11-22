@@ -349,5 +349,6 @@
   });
   HV.ON_REBIRTH.push((s) => { s.perm = {}; s.pend = null; s.buff.cd = 0; s.evT = 40; });
 
-  HV.Events = { apply, permEff, byId: (id) => EV_BY_ID[id], eligible, explore, choose, resolve, canPay, costOf, EXPLORE_CD };
+  function register(list) { list.forEach((e) => { HV.EVENTS.push(e); EV_BY_ID[e.id] = e; }); }
+  HV.Events = { register, apply, permEff, byId: (id) => EV_BY_ID[id], eligible, explore, choose, resolve, canPay, costOf, EXPLORE_CD };
 })(typeof window !== 'undefined' ? window : globalThis);

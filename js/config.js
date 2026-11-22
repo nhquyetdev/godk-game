@@ -1,4 +1,9 @@
-
+/* ============================================================
+ * HUYỀN VIỆT — CẤU HÌNH
+ * Dán URL Realtime Database của Firebase vào đây để bật
+ * bảng xếp hạng online + lưu đám mây. Để trống = chơi offline.
+ * Ví dụ: 'https://huyen-viet-default-rtdb.asia-southeast1.firebasedatabase.app'
+ * ============================================================ */
 (function (G) {
   const HV = (G.HV = G.HV || {});
   HV.CONFIG = {
