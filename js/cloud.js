@@ -28,6 +28,10 @@
         maxLevel: state.maxLevel,
         cls: state.cls,
         rebirths: state.rebirths,
+        v: 2,
+        asc: !!state.ascended,
+        boss: HV.totalBoss ? HV.totalBoss() : 0,
+        dq: Math.min(1e300, Math.floor(state.dq || 0)),
         ts: { '.sv': 'timestamp' },
       });
       return true;
@@ -37,8 +41,9 @@
       if (!this.enabled()) return [];
       n = n || HV.CONFIG.LEADERBOARD_SIZE;
       const data = await req('GET', 'leaderboard', undefined, 'orderBy=%22maxLevel%22&limitToLast=' + n);
-      const arr = Object.keys(data || {}).map((uid) => Object.assign({ uid }, data[uid]));
-      arr.sort((a, b) => b.maxLevel - a.maxLevel || (a.ts || 0) - (b.ts || 0));
+      // bản ghi cũ (v1.0–1.1, chưa có v) được quy đổi sang cấp mới để so sánh công bằng
+      const arr = Object.keys(data || {}).map((uid) => Object.assign({ uid }, data[uid])).map((e) => Object.assign(e, { lv: e.v >= 2 ? e.maxLevel : HV.migrateLevel(e.maxLevel) }));
+      arr.sort((a, b) => b.lv - a.lv || (a.ts || 0) - (b.ts || 0));
       return arr;
     },
 

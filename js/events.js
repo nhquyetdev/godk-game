@@ -55,7 +55,7 @@
         { vi: 'Cúi đầu bái kiến', en: 'Bow respectfully', out: [o(2, { perm: { cult: 0.03 } }, 'Lão chỉ điểm một câu. Tu luyện vĩnh viễn +3%.', 'He gives you one pointer. Cultivation permanently +3%.'), o(1, { tuvi: 120 }, 'Lão truyền cho bạn một luồng chân khí.', 'He passes you a stream of true qi.')] },
         { vi: 'Lờ đi', en: 'Ignore him', out: [o(1, {}, 'Lão cười rồi biến mất như khói.', 'He laughs and vanishes like smoke.')] },
       ] },
-    { id: 'treasure', where: 'any', minRealm: 4, w: 4, kind: 'choice', vi: 'Thiên tài địa bảo xuất thế', en: 'Heavenly Treasure Appears',
+    { id: 'treasure', where: 'any', minRealm: 5, w: 4, kind: 'choice', vi: 'Thiên tài địa bảo xuất thế', en: 'Heavenly Treasure Appears',
       dVi: 'Bảo quang phóng lên trời, nhiều tu sĩ đang kéo tới tranh đoạt.', dEn: 'Treasure light pierces the sky and cultivators rush to claim it.',
       ch: [
         { vi: 'Tranh đoạt', en: 'Contest it', out: [o(1, { pill: { phacanh: 1 }, stones: 240 }, 'Bạn đoạt được bảo vật!', 'You seize the treasure!'), o(1, { injury: 120, loseS: 0.05 }, 'Bị vây công, trọng thương rút lui.', 'You are ganged up on and retreat wounded.')] },
@@ -349,5 +349,5 @@
   });
   HV.ON_REBIRTH.push((s) => { s.perm = {}; s.pend = null; s.buff.cd = 0; s.evT = 40; });
 
-  HV.Events = { permEff, byId: (id) => EV_BY_ID[id], eligible, explore, choose, resolve, canPay, costOf, EXPLORE_CD };
+  HV.Events = { apply, permEff, byId: (id) => EV_BY_ID[id], eligible, explore, choose, resolve, canPay, costOf, EXPLORE_CD };
 })(typeof window !== 'undefined' ? window : globalThis);

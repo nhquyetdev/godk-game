@@ -19,6 +19,7 @@
     if (!isFinite(n)) return '∞';
     if (n < 0) return '-' + fmt(-n);
     if (n < 1000) return n < 10 ? String(Math.round(n * 10) / 10) : String(Math.floor(n));
+    if (n >= 1e36) { const e = Math.floor(Math.log10(n)); return (n / Math.pow(10, e)).toFixed(2) + 'e' + e; }
     const u = ['K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
     let i = -1;
     while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; }
@@ -31,8 +32,8 @@
     return h ? `${h}h ${m}m` : m ? `${m}m ${sec}s` : `${sec}s`;
   }
   const realmName = (r) => HV.nm(HV.REALMS[r]);
-  const stageName = (st) => HV.STAGES[HV.lang][st];
-  const fullRealm = (L) => `${realmName(C.realmOf(L))} · ${stageName(C.stageOf(L))}`;
+  const stageName = (r, st) => HV.stageLabel(r, st, HV.lang);
+  const fullRealm = (L) => `${realmName(C.realmOf(L))} · ${stageName(C.realmOf(L), C.stageOf(L))}`;
   const primaryColor = () => (S ? HV.ROOTS[S.roots[0]].color : '#d8b56a');
 
   function toast(msg, kind) {
@@ -162,7 +163,7 @@
       <div class="create-wrap">
         <div class="lang-sw">${langButtons()}</div>
         <div class="logo"><div class="logo-han">玄越</div><h1>${t('title')}</h1><p>${t('subtitle')}</p></div>
-        ${reb ? `<div class="panel center"><h2>${t('rebirth_start')}</h2><p>${esc(S.name)} · ${t('st_rebirths')}: ${S.rebirths} → ${S.rebirths + 1}</p><p class="muted">${t('rebirth_desc')}</p></div>`
+        ${reb ? `<div class="panel center"><h2>${t('rebirth_start')}</h2><p>${esc(S.name)} · ${t('st_rebirths')}: ${S.rebirths} → ${S.rebirths + 1}</p><p class="gold-t">☯ +${fmt(C.dqGain(S.level))} ${t('dq')}</p><p class="muted">${t('rebirth_desc')}</p></div>`
               : `<div class="panel lore">${HV.LORE[HV.lang].slice(0, 2).map((p) => `<p>${p}</p>`).join('')}</div>`}
         ${reb ? '' : `<label class="lbl">${t('create_name')}</label><input id="cname" class="input" maxlength="20" placeholder="${t('create_name_ph')}" value="${esc(create.name || '')}">`}
         <label class="lbl">${t('create_class')}</label>
@@ -185,7 +186,7 @@
       if (reb) {
         C.rebirth(S, create.cls, create.roots);
         saveLocal(); cloudSave(true); scheduleSubmit(true);
-        toast(t('rebirth_done', { n: S.rebirths }), 'gold');
+        toast(t('rebirth_done', { n: S.rebirths }) + `<br>☯ +${fmt(S.lastDq || 0)} ${t('dq')}`, 'gold');
         showMain();
         return;
       }
@@ -216,7 +217,7 @@
    * KHUNG CHÍNH
    * ============================================================ */
   const TABS = [
-    ['cult', '☯'], ['char', '人'], ['skill', '📜'], ['shop', '⚗'], ['world', '🗺'], ['rank', '🏆'], ['sys', '⚙'],
+    ['cult', '☯'], ['hunt', '⚔'], ['char', '人'], ['skill', '📜'], ['shop', '⚗'], ['world', '🗺'], ['rank', '🏆'], ['sys', '⚙'],
   ];
   function langButtons() {
     return ['vi', 'en'].map((l) => `<button data-lang="${l}" class="${HV.lang === l ? 'on' : ''}">${l.toUpperCase()}</button>`).join('');
@@ -233,9 +234,11 @@
     $('#top').innerHTML = `
       <div class="brand"><span class="han">玄越</span><span>${t('title')}</span></div>
       <div class="who"><b>${esc(S.name)}</b><small style="color:${HV.CLASSES[S.cls].color}">${HV.CLASSES[S.cls].icon} ${HV.nm(HV.CLASSES[S.cls]).split('·')[0]}</small></div>
+      <button class="ver" id="verBtn" title="${t('changelog')}">v${HV.VERSION}</button>
       <button class="heart" id="supBtn" title="${t('support')}">♥</button>
       <div class="lang-sw">${langButtons()}</div>`;
     $('#supBtn').onclick = openSupport;
+    $('#verBtn').onclick = openChangelog;
     $$('#top .lang-sw button').forEach((b) => (b.onclick = () => setLang(b.dataset.lang)));
     $('#tabs').innerHTML = TABS.map(([id, ic]) => `<button data-tab="${id}" class="${tab === id ? 'on' : ''}"><span>${ic}</span><small>${t('tab_' + id)}</small></button>`).join('');
     $$('#tabs button').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; renderShell(); }));
@@ -244,9 +247,10 @@
 
   function renderTab() {
     const v = $('#view');
+    v.onclick = null;
     v.className = 'tab-' + tab;
-    v.innerHTML = ({ cult: viewCult, char: viewChar, skill: viewSkill, shop: viewShop, world: viewWorld, rank: viewRank, sys: viewSys }[tab])();
-    ({ cult: wireCult, char: wireChar, skill: wireSkill, shop: wireShop, world: wireWorld, rank: wireRank, sys: wireSys }[tab])();
+    v.innerHTML = ({ cult: viewCult, hunt: viewHunt, char: viewChar, skill: viewSkill, shop: viewShop, world: viewWorld, rank: viewRank, sys: viewSys }[tab])();
+    ({ cult: wireCult, hunt: wireHunt, char: wireChar, skill: wireSkill, shop: wireShop, world: wireWorld, rank: wireRank, sys: wireSys }[tab])();
     refresh(true);
   }
 
@@ -261,7 +265,7 @@
       case 'tier': return HV.nm(HV.TIERS[HV.REALMS[C.realmOf(S.level)].tier]) + ' — ' + HV.ds({ dVi: HV.TIERS[HV.REALMS[C.realmOf(S.level)].tier].subVi, dEn: HV.TIERS[HV.REALMS[C.realmOf(S.level)].tier].subEn });
       case 'realm': return realmName(C.realmOf(S.level));
       case 'han': return HV.REALMS[C.realmOf(S.level)].han;
-      case 'stage': return stageName(C.stageOf(S.level)) + ' · ' + t('level') + ' ' + S.level;
+      case 'stage': return stageName(C.realmOf(S.level), C.stageOf(S.level)) + ' · ' + t('level') + ' ' + S.level;
       case 'realmDesc': return HV.ds(HV.REALMS[C.realmOf(S.level)]);
       case 'tuviTxt': return fmt(S.tuvi) + ' / ' + fmt(C.tuviNeed(S.level));
       case 'tuviPct': return Math.min(100, (S.tuvi / C.tuviNeed(S.level)) * 100);
@@ -270,16 +274,27 @@
       case 'srate': return '+' + fmt(C.stoneRate(S)) + t('per_sec');
       case 'status': {
         if (S.level >= HV.MAX_LEVEL) return t('max_realm');
+        if (S.crippled) return t('crippled_title') + ' — ' + t('crippled_desc', { n: HV.nm(HV.Combat.BOSS[S.crippled]) });
         if (S.injury > 0) return t('injured') + ' ' + fmtTime(S.injury) + ' — ' + t('injured_desc');
         if (C.isBottleneck(S)) return S.tuvi >= C.tuviNeed(S.level) ? t('bottleneck') : t('bottleneck_wait');
         return HV.ds(HV.REALMS[C.realmOf(S.level)]);
       }
       case 'breakLbl': {
-        if (S.level >= HV.MAX_LEVEL) return '—';
+        const gb = HV.Combat.gateBossFor(S);
+        if (S.crippled) return '✕ ' + t('crippled_title');
+        if (gb) return t('gate_block', { n: HV.nm(gb) });
+        if (S.level >= HV.MAX_LEVEL) return S.ascended ? t('ascended') : '—';
         if (C.breakKind(S) === 'trib') return '⚡ ' + t('trib_btn') + ' (' + C.tribInfo(S).n + ')';
         return '✦ ' + t('breakthrough') + ' · ' + pct(C.breakChance(S), 0);
       }
       case 'canBreak': return C.canBreak(S);
+      case 'canBreakBtn': { const gb = HV.Combat.gateBossFor(S); return gb ? HV.Combat.bossAvailable(S, gb) : C.canBreak(S); }
+      case 'crippled': return crippledHtml();
+      case 'gatePanel': return gatePanelHtml();
+      case 'huntLive': return huntLiveHtml();
+      case 'huntLbl': return S.hunt ? '⏸ ' + t('hunt_stop') : '▶ ' + t('hunt_off');
+      case 'hk': return fmt(S.hk || 0);
+      case 'localBosses': return localBossesHtml();
       case 'chips': {
         let h = '';
         if (S.buff.tukhi > 0) h += `<span class="chip good">💊 ${t('buff_tukhi')} ×2 · ${fmtTime(S.buff.tukhi)}</span>`;
@@ -290,8 +305,9 @@
         return h;
       }
       case 'dots': {
-        const cur = C.stageOf(S.level);
-        return HV.STAGES[HV.lang].map((n, i) => `<i class="${i < cur ? 'done' : i === cur ? 'cur' : ''}" title="${n}"></i>`).join('');
+        const r = C.realmOf(S.level), cur = C.stageOf(S.level), N = HV.stagesOf(r);
+        if (N > 16) return `<div class="stagebar"><div class="fill" style="width:${((cur + 1) / N) * 100}%"></div><span>${cur + 1} / ${N}</span></div>`;
+        return Array.from({ length: N }, (_, i) => `<i class="${i < cur ? 'done' : i === cur ? 'cur' : ''}"></i>`).join('');
       }
       case 'loop': {
         let step = 2;
@@ -360,6 +376,7 @@
   function viewCult() {
     return `
     <section class="cult">
+      <div data-h="crippled"></div>
       <div class="realm-head">
         <div class="tier" data-b="tier"></div>
         <div class="realm-line"><span class="han" data-b="han"></span><h2 data-b="realm"></h2></div>
@@ -374,7 +391,7 @@
       <p class="status" data-b="status"></p>
       <div class="actions">
         <button class="btn jade big" id="btnCult">🌀 ${t('cultivate')}</button>
-        <button class="btn gold big" id="btnBreak" data-dis="canBreak"><span data-b="breakLbl"></span></button>
+        <button class="btn gold big" id="btnBreak" data-dis="canBreakBtn"><span data-b="breakLbl"></span></button>
       </div>
       <div class="quick">
         <button class="btn ghost sm" id="qTukhi" data-dis="canuse:tukhi">💊 ${HV.nm(HV.PILLS.tukhi)} (<span data-b="pown:tukhi"></span>)</button>
@@ -397,6 +414,7 @@
       refresh();
     };
     $('#btnBreak').onclick = doBreak;
+    $('#view').onclick = (e) => { if (e.target.closest('[data-reborn]')) showCreate('rebirth'); };
     $('#btnExplore').onclick = () => {
       const r = HV.Events.explore(S);
       if (!r) return;
@@ -493,6 +511,157 @@
     ctx.restore();
   }
 
+  /* ---------- AURA theo đại tầng: càng lên cao càng "ngầu" ----------
+   * T0 hào quang nhẹ · T1 vòng linh khí · T2 vòng phù văn + cột sáng · T3 lôi điện
+   * T4 thần quang, quầng sau đầu, đôi cánh ánh sáng · T5 tinh hà, hành tinh quay · T6 Thái Cực cầu vồng */
+  const AU = { a: 0, sparks: [], pulses: [] };
+  function hslHex(h, sat, l) {
+    const f = (n) => { const k = (n + h / 30) % 12, a = sat * Math.min(l, 1 - l); const c = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return Math.round(c * 255).toString(16).padStart(2, '0'); };
+    return '#' + f(0) + f(8) + f(4);
+  }
+  function drawAura(ctx, cx, cy, s, tier, frac, dt, front) {
+    const now = performance.now() / 1000;
+    const T = HV.TIERS[tier];
+    let col = T.aura;
+    if (tier >= 6) col = hslHex((now * 60) % 360, 0.9, 0.7);
+    AU.a += dt;
+    ctx.save();
+    ctx.translate(cx, cy - s * 0.2);
+    if (!front) {
+      // hào quang nền
+      const g = ctx.createRadialGradient(0, 0, s * 0.2, 0, 0, s * (1.6 + tier * 0.25));
+      g.addColorStop(0, tier >= 6 ? 'rgba(255,255,255,0.35)' : col + '55');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = 0.55 * frac + 0.15 * Math.sin(now * 2);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(0, 0, s * (1.6 + tier * 0.25), 0, Math.PI * 2); ctx.fill();
+      // T2+: cột sáng
+      if (tier >= 2) {
+        const lg = ctx.createLinearGradient(0, -s * 4, 0, s);
+        lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(0.6, tier >= 6 ? 'rgba(255,255,255,0.25)' : col + '40'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = 0.5 * frac;
+        ctx.fillStyle = lg;
+        const wd = s * (0.35 + 0.08 * Math.sin(now * 3));
+        ctx.fillRect(-wd, -s * 4, wd * 2, s * 5);
+      }
+      // T4+: tia thần quang xoay + đôi cánh
+      if (tier >= 4) {
+        ctx.save(); ctx.rotate(now * 0.3);
+        for (let i = 0; i < 12; i++) {
+          ctx.rotate(Math.PI / 6);
+          ctx.globalAlpha = 0.18 * frac;
+          ctx.fillStyle = col;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-s * 0.08, -s * 2.6); ctx.lineTo(s * 0.08, -s * 2.6); ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+        const flap = Math.sin(now * 1.6) * 0.12;
+        [-1, 1].forEach((d) => {
+          ctx.save(); ctx.scale(d, 1); ctx.rotate(flap);
+          ctx.globalAlpha = 0.35 * frac;
+          const wg = ctx.createLinearGradient(0, 0, s * 1.9, -s * 0.6);
+          wg.addColorStop(0, col + 'cc'); wg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = wg;
+          ctx.beginPath(); ctx.moveTo(s * 0.15, 0);
+          ctx.bezierCurveTo(s * 0.9, -s * 1.3, s * 1.8, -s * 1.1, s * 2.1, -s * 0.5);
+          ctx.bezierCurveTo(s * 1.5, -s * 0.4, s * 1.4, s * 0.1, s * 1.7, s * 0.35);
+          ctx.bezierCurveTo(s * 1.1, s * 0.2, s * 0.6, s * 0.4, s * 0.15, s * 0.2);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+        });
+      }
+      // T5+: tinh hà
+      if (tier >= 5) {
+        for (let i = 0; i < 5; i++) {
+          const a = now * (0.4 + i * 0.12) + i * 1.3, R = s * (1.3 + i * 0.22);
+          ctx.globalAlpha = 0.8 * frac;
+          ctx.fillStyle = ['#ff7d8a', '#ffd76a', '#5cb6f0', '#b59cff', '#9fe3d0'][i];
+          ctx.beginPath(); ctx.arc(Math.cos(a) * R, Math.sin(a) * R * 0.35, s * (0.05 + i * 0.01), 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 0.12; ctx.strokeStyle = '#fff';
+          ctx.beginPath(); ctx.ellipse(0, 0, R, R * 0.35, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+      // T6: Thái Cực
+      if (tier >= 6) {
+        ctx.save(); ctx.rotate(now * 0.5); ctx.globalAlpha = 0.25;
+        const R = s * 1.4;
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, R, -Math.PI / 2, Math.PI / 2); ctx.arc(0, R / 2, R / 2, Math.PI / 2, -Math.PI / 2, true); ctx.arc(0, -R / 2, R / 2, Math.PI / 2, -Math.PI / 2); ctx.fill();
+        ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(0, 0, R, Math.PI / 2, -Math.PI / 2); ctx.arc(0, -R / 2, R / 2, -Math.PI / 2, Math.PI / 2, true); ctx.arc(0, R / 2, R / 2, -Math.PI / 2, Math.PI / 2); ctx.fill();
+        ctx.restore();
+      }
+    } else {
+      // T1+: vòng linh khí xoay quanh
+      if (tier >= 1) {
+        ctx.save(); ctx.rotate(now * 0.8);
+        ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.globalAlpha = 0.7 * frac;
+        ctx.setLineDash([s * 0.25, s * 0.12]);
+        ctx.beginPath(); ctx.ellipse(0, s * 0.45, s * 1.15, s * 0.32, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+      // T2+: phù văn xoay ngược
+      if (tier >= 2) {
+        ctx.save(); ctx.rotate(-now * 0.5);
+        ctx.fillStyle = col; ctx.globalAlpha = 0.75 * frac;
+        ctx.font = `${Math.round(s * 0.22)}px "Noto Serif TC", serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const runes = '道玄越靈氣神仙天地心';
+        for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; ctx.fillText(runes[i], Math.cos(a) * s * 1.45, Math.sin(a) * s * 1.45); }
+        ctx.restore();
+      }
+      // T3+: lôi điện
+      if (tier >= 3) {
+        if (Math.random() < dt * (4 + tier * 2)) {
+          const a = Math.random() * Math.PI * 2, R1 = s * 0.6, R2 = s * (1.2 + Math.random() * 0.6);
+          const pts = [[Math.cos(a) * R1, Math.sin(a) * R1]];
+          for (let k = 1; k <= 5; k++) { const rr = R1 + ((R2 - R1) * k) / 5; pts.push([Math.cos(a) * rr + (Math.random() - 0.5) * s * 0.3, Math.sin(a) * rr + (Math.random() - 0.5) * s * 0.3]); }
+          AU.sparks.push({ pts, t: 0 });
+        }
+        AU.sparks = AU.sparks.filter((sp) => {
+          sp.t += dt;
+          ctx.globalAlpha = Math.max(0, 1 - sp.t / 0.2);
+          ctx.strokeStyle = tier >= 6 ? '#fff' : tier >= 4 ? '#fff5c0' : '#d9ccff';
+          ctx.shadowColor = col; ctx.shadowBlur = 12; ctx.lineWidth = 1.6;
+          ctx.beginPath(); sp.pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+          return sp.t < 0.2;
+        });
+        ctx.shadowBlur = 0;
+      }
+      // T4+: quầng sau đầu
+      if (tier >= 4) {
+        ctx.globalAlpha = 0.8 * frac; ctx.strokeStyle = col; ctx.lineWidth = 3;
+        ctx.shadowColor = col; ctx.shadowBlur = 16;
+        ctx.beginPath(); ctx.arc(0, -s * 0.38, s * (0.32 + 0.02 * Math.sin(now * 4)), 0, Math.PI * 2); ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+    }
+    ctx.restore();
+  }
+  function drawPulses(ctx, cx, cy, s, dt, col) {
+    AU.pulses = AU.pulses.filter((p) => {
+      p.t += dt;
+      const k = p.t / p.d;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - k);
+      ctx.strokeStyle = p.big ? '#fff5c0' : col; ctx.lineWidth = p.big ? 6 * (1 - k) + 1 : 3 * (1 - k) + 1;
+      ctx.shadowColor = col; ctx.shadowBlur = 20;
+      ctx.beginPath(); ctx.arc(cx, cy - s * 0.2, s * (0.4 + k * (p.big ? 5 : 2.5)), 0, Math.PI * 2); ctx.stroke();
+      if (p.big && k < 0.3) { ctx.globalAlpha = 0.4 * (1 - k / 0.3); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); }
+      ctx.restore();
+      return k < 1;
+    });
+  }
+  // Hiệu ứng đột phá cảnh giới (toàn màn hình)
+  function realmFx(r) {
+    const R = HV.REALMS[r], T = HV.TIERS[R.tier];
+    const d = document.createElement('div');
+    d.className = 'realmfx tier' + R.tier;
+    d.style.setProperty('--c', T.aura);
+    d.innerHTML = `<div class="rfx-pillar"></div><div class="rfx-ring"></div><div class="rfx-ring r2"></div>
+      <div class="rfx-text"><div class="rfx-sub">${t('realm_break')}</div><div class="rfx-han">${R.han}</div><div class="rfx-name">${HV.nm(R)}</div><div class="rfx-tier">${HV.nm(T)}</div></div>`;
+    document.body.appendChild(d);
+    setTimeout(() => d.classList.add('out'), 2400);
+    setTimeout(() => d.remove(), 3000);
+    AU.pulses.push({ t: 0, d: 1.6, big: true });
+  }
+
   function drawCult(dt) {
     const cv = $('#cultCanvas');
     if (!cv) return;
@@ -520,7 +689,13 @@
     });
     ctx.restore();
     const glow = (Math.sin(performance.now() / 600) + 1) / 2;
-    drawMeditator(ctx, cx, cy, Math.min(w, h) * 0.2, col, glow);
+    const sz = Math.min(w, h) * 0.2;
+    const r = C.realmOf(S.level), tier = HV.REALMS[r].tier;
+    const frac = 0.45 + 0.55 * (C.stageOf(S.level) / Math.max(1, HV.stagesOf(r) - 1));
+    drawAura(ctx, cx, cy, sz, tier, frac, dt, false);
+    drawMeditator(ctx, cx, cy, sz, tier >= 4 ? HV.TIERS[tier].aura : col, glow);
+    drawAura(ctx, cx, cy, sz, tier, frac, dt, true);
+    drawPulses(ctx, cx, cy, sz, dt, HV.TIERS[tier].aura);
     ctx.save();
     ctx.font = 'bold 15px "Be Vietnam Pro", sans-serif'; ctx.textAlign = 'center';
     fx.bursts = fx.bursts.filter((b) => {
@@ -535,6 +710,8 @@
 
   /* ---------------- ĐỘT PHÁ ---------------- */
   async function doBreak() {
+    const gb = HV.Combat.gateBossFor(S);
+    if (gb) { if (HV.Combat.bossAvailable(S, gb)) openBossIntro(gb.id); return; }
     if (!C.canBreak(S)) return;
     if (C.breakKind(S) === 'tam') {
       const ch = C.breakChance(S);
@@ -688,7 +865,7 @@
       TR.endAt = performance.now() + 1100;
     } else if (performance.now() > TR.endAt && !$('#tbResult').innerHTML) {
       const win = T.win;
-      $('#tbResult').innerHTML = `<div class="trib-res ${win ? 'ok' : 'fail'}"><h3>${win ? '⚡ ' + t('trib_win') : '✕ ' + t('trib_lose')}</h3>${win ? `<p class="gold-t">${realmName(T.r)} · ${stageName(0)}</p>` : ''}<button class="btn gold" id="tbClose">${t('ok')}</button></div>`;
+      $('#tbResult').innerHTML = `<div class="trib-res ${win ? 'ok' : 'fail'}"><h3>${win ? '⚡ ' + t('trib_win') : '✕ ' + t('trib_lose')}</h3>${win ? `<p class="gold-t">${realmName(T.r)} · ${stageName(T.r, 0)}</p>` : ''}<button class="btn gold" id="tbClose">${t('ok')}</button></div>`;
       $('#tbClose').onclick = () => { C.finishTrib(S); closeModal(); saveLocal(); renderTab(); };
     }
     drawTrib(dt);
@@ -745,13 +922,281 @@
     refresh(true);
   }
 
+  /* ================= SĂN YÊU / BOSS / CHIẾN ĐẤU ================= */
+  function elBadge(el) {
+    if (!el) return `<span class="elb">◯ ${t('neutral')}</span>`;
+    const W = HV.WUXING[el];
+    return `<span class="elb" style="--c:${W.color}">${HV.nm(W)}</span>`;
+  }
+  function matchup(pe, ee) {
+    const a = HV.elemMult(pe, ee), d = HV.elemMult(ee, pe);
+    if (a > 1) return `<span class="chip good">${t('eff_vs')} +30%</span>`;
+    if (d > 1) return `<span class="chip bad">${t('eff_weak')} -25%</span>`;
+    if (a < 1) return `<span class="chip">-10%</span>`;
+    return '';
+  }
+  function bossIcon(b, big) {
+    const col = b.el ? HV.WUXING[b.el].color : '#d8b56a';
+    return `<div class="bicon ${big ? 'big' : ''}" style="--c:${col}">${b.img ? `<img src="${esc(b.img)}" alt="">` : b.icon}</div>`;
+  }
+  function crippledHtml() {
+    if (!S.crippled) return '';
+    const b = HV.Combat.BOSS[S.crippled];
+    return `<div class="panel crippled"><h3>✕ ${t('crippled_title')}</h3><p>${t('crippled_desc', { n: HV.nm(b) })}</p><button class="btn gold" data-reborn="1">${t('rebirth_now')}</button></div>`;
+  }
+  const predictCache = {};
+  function gatePanelHtml() {
+    const r = C.realmOf(S.level);
+    const gates = HV.BOSSES.filter((b) => (b.tier === 'gate' || b.tier === 'final') && b.gate === r);
+    if (!gates.length) return `<h3>👹 ${t('gate_title')}</h3><p class="muted">${t('gate_none')}</p>`;
+    return `<h3>👹 ${t('gate_title')}</h3>` + gates.map((b) => {
+      const done = S.gates[b.id];
+      const avail = HV.Combat.bossAvailable(S, b);
+      const pk = b.id + ':' + S.level;
+      const pr = predictCache[pk];
+      const L = HV.Combat.bossLevel(b);
+      return `<div class="bossrow gate">${bossIcon(b)}<div class="bi"><b>${HV.nm(b)}</b><small>${t('boss_lv', { l: L })} · ${HV.lang === 'en' ? b.hEn : b.hVi} · ${HV.lang === 'en' ? b.aEn : b.aVi}</small>
+        ${done ? `<small class="good-t">${t('gate_done')}</small>` : avail ? `<small class="bad-t">${t('gate_warn')}</small>` : `<small class="muted">${t('gate_wait', { s: realmName(r) + ' · ' + stageName(r, 99) })}</small>`}
+        ${pr != null && !done ? `<small class="gold-s">${t('predict_res', { p: Math.round(pr * 100) })}</small>` : ''}</div>
+        <div class="ba">${done ? '✓' : `<button class="btn xs" data-predict="${b.id}" ${S.crippled ? 'disabled' : ''}>${t('predict')}</button><button class="btn gold xs" data-boss="${b.id}" ${avail ? '' : 'disabled'}>${t('challenge')}</button>`}</div></div>`;
+    }).join('');
+  }
+  function localBossesHtml() {
+    const list = HV.Combat.localBosses(S);
+    if (!list.length) return `<p class="muted">${t('no_local')}</p>`;
+    return list.map((b) => {
+      const tier = HV.BOSS_TIER[b.tier];
+      const left = HV.Combat.respawnLeft(S, b);
+      const avail = HV.Combat.bossAvailable(S, b);
+      const kills = S.bossKills[b.id] || 0;
+      return `<div class="bossrow">${bossIcon(b)}<div class="bi"><b>${HV.nm(b)}</b> <span class="tier-tag" style="--c:${tier.color}">${HV.nm(tier)}</span>
+        <small>${t('boss_lv', { l: HV.Combat.bossLevel(b) })} · ${HV.lang === 'en' ? b.hEn : b.hVi}${kills ? ` · ⚔×${kills}` : ''}</small>
+        ${!S.firstKill[b.id] && b.reward.perm ? `<small class="good-t">${t('first_kill')}: ${effPreview(b.reward)}</small>` : ''}
+        ${left > 0 ? `<small class="muted">${t('respawn', { t: fmtTime(left) })}</small>` : ''}
+        ${b.spot && S.spot !== b.spot ? `<small class="gold-s">📍 ${t('go_spot', { n: HV.nm(HV.Map.spot(b.spot)) })}</small>` : ''}</div>
+        <div class="ba"><button class="btn gold xs" data-boss="${b.id}" ${avail ? '' : 'disabled'}>${t('challenge')}</button></div></div>`;
+    }).join('');
+  }
+  function effPreview(rw) {
+    const parts = [];
+    if (rw.perm) for (const k in rw.perm) parts.push(`${STAT_NAME(k)} +${Math.round(rw.perm[k] * 100)}%`);
+    return parts.join(', ');
+  }
+  function huntLiveHtml() {
+    const F = S._hf;
+    if (!S.hunt) return `<p class="muted">${t('hunt_desc')}</p>`;
+    if (!F) return `<p class="muted center">${t('hunt_idle')}</p>`;
+    const m = F.mob, E = F.E, P = F.P;
+    const col = m.el ? HV.WUXING[m.el].color : '#ccc';
+    return `<div class="hl"><div class="bicon" style="--c:${col}">${m.icon}</div><div class="hb">
+      <div class="row between"><b>${HV.nm(m)}${m.tier === 'elite' ? ` <span class="tier-tag" style="--c:#9fe3d0">${t('hunt_title') && HV.nm(HV.BOSS_TIER.elite)}</span>` : ''}</b>${elBadge(m.el)}</div>
+      <div class="bar thin boss"><div class="fill" style="width:${(E.hp / E.max) * 100}%"></div></div>
+      <div class="bar thin hp"><div class="fill" style="width:${(P.hp / P.max) * 100}%"></div></div>
+      ${matchup(P.el, m.el)}</div></div>`;
+  }
+  function viewHunt() {
+    const pool = HV.MOBS[S.loc] || HV.MOBS.bacbo;
+    const pe = HV.Combat.playerEl(S);
+    return `<section class="hunt">
+      <div data-h="crippled"></div>
+      <div class="panel" data-h="gatePanel"></div>
+      <div class="panel huntbox">
+        <div class="row between"><h3>🗡 ${t('hunt_title')}</h3><button class="btn jade sm" id="huntBtn"><span data-b="huntLbl"></span></button></div>
+        <div class="locline" data-h="locTxt"></div>
+        <div class="danger">${HV.DANGER.map((d, i) => `<button data-danger="${i}" class="${(S.danger || 0) === i ? 'on' : ''} d${i}"><b>${d.icon} ${HV.nm(d)}</b><small>${t('danger_rew', { x: (1 + 1.6 * d.rew).toFixed(1) })}</small></button>`).join('')}</div>
+        <small class="muted">${t('danger_info', { p: Math.round(HV.Combat.dangerOf(S).lose * 100), t: HV.Combat.dangerOf(S).inj })}</small>
+        <div data-h="huntLive"></div>
+        <small class="muted">${t('hunt_kills')}: <b data-b="hk"></b></small>
+      </div>
+      <div class="panel"><h3>🐉 ${t('local_bosses')}</h3><div data-h="localBosses"></div></div>
+      <div class="panel"><h3>☯ ${t('element')}</h3><p>${t('your_el', { e: '' })}${elBadge(pe)}</p><small class="muted">${t('wuxing_cycle')}<br>${t('wuxing_note')}</small>
+        <div class="lbl">${t('mob_bestiary')}</div>
+        <div class="mobs">${pool.list.concat([pool.elite]).map((m, i) => `<span class="mobchip">${m.icon} ${HV.nm(m)} ${elBadge(m.el)} ${i === 3 ? `<span class="tier-tag" style="--c:#9fe3d0">${HV.nm(HV.BOSS_TIER.elite)}</span>` : ''} ${matchup(pe, m.el)}</span>`).join('')}</div>
+      </div>
+    </section>`;
+  }
+  function wireHunt() {
+    $('#huntBtn').onclick = () => { if (S.crippled && !S.hunt) { S.hunt = true; } else S.hunt = !S.hunt; if (!S.hunt) S._hf = null; refresh(); };
+    $('#view').onclick = async (e) => {
+      const rb = e.target.closest('[data-reborn]');
+      if (rb) { showCreate('rebirth'); return; }
+      const db = e.target.closest('[data-danger]');
+      if (db) { S.danger = +db.dataset.danger; S._hf = null; renderTab(); return; }
+      const pb = e.target.closest('[data-predict]');
+      if (pb && !pb.disabled) {
+        pb.disabled = true;
+        await new Promise((r) => setTimeout(r, 30));
+        predictCache[pb.dataset.predict + ':' + S.level] = HV.Combat.predict(S, pb.dataset.predict, 24);
+        refresh(true);
+        return;
+      }
+      const bb = e.target.closest('[data-boss]');
+      if (bb && !bb.disabled) openBossIntro(bb.dataset.boss);
+    };
+  }
+
+  /* ---------- giới thiệu boss ---------- */
+  const KIND_ICON = { hit: '⚔', dot: '☠', bind: '⛓', seal: '🔒', heal: '✚', buff: '▲', reflect: '⟲', ult: '⚠' };
+  async function openBossIntro(id) {
+    const b = HV.Combat.BOSS[id];
+    const tier = HV.BOSS_TIER[b.tier];
+    const pe = HV.Combat.playerEl(S);
+    const gate = b.tier === 'gate' || b.tier === 'final';
+    const skills = b.skills.map((x) => `<li>${KIND_ICON[x.kind] || '•'} ${HV.nm(x)}</li>`).join('');
+    const phases = (b.phases || []).map((p, i) => `<li><b>P${i + 2}</b> ${HV.nm(p)}${p.ult ? ` — ⚠ ${HV.nm(p.ult)}` : ''}</li>`).join('');
+    const r = await modal(`<div class="bintro">
+      ${bossIcon(b, true)}
+      <span class="tier-tag" style="--c:${tier.color}">${HV.nm(tier)}</span>
+      <h3>${HV.nm(b)}</h3>
+      <small>${t('boss_lv', { l: HV.Combat.bossLevel(b) })} · ${HV.lang === 'en' ? b.hEn : b.hVi}${b.aVi ? ' · ' + (HV.lang === 'en' ? b.aEn : b.aVi) : ''}</small>
+      <p>${HV.ds(b)}</p>
+      <div class="row center-row">${elBadge(pe)} vs ${elBadge(b.el)} ${matchup(pe, b.el)}</div>
+      <div class="cols"><div><div class="lbl">Skills</div><ul>${skills}</ul></div>${phases ? `<div><div class="lbl">Phases</div><ul><li><b>P1</b> —</li>${phases}</ul></div>` : ''}</div>
+      <small class="muted">${t('boss_items', { i: HV.lang === 'en' ? b.items.en : b.items.vi })}${b.reward.perm ? ' · ' + effPreview(b.reward) : ''}</small>
+      ${gate ? `<p class="bad-t">${t('gate_warn')}</p>` : ''}
+      <div class="row end"><button class="btn ghost" data-res="0">${t('cancel')}</button><button class="btn gold" data-res="1">⚔ ${t('challenge')}</button></div>
+    </div>`);
+    if (r !== '1') return;
+    if (!HV.Combat.startBoss(S, id)) return;
+    saveLocal();
+    openBossFight();
+  }
+
+  /* ---------- màn hình đánh boss ---------- */
+  const BF = { endAt: 0, seenFx: 0 };
+  function openBossFight() {
+    const F = S._bf, b = F.boss;
+    const tier = HV.BOSS_TIER[b.tier];
+    const ticks = (b.phases || []).map((p) => `<i class="tick" style="left:${p.at * 100}%"></i>`).join('');
+    const acts = C.activesOf(S.cls);
+    F.auto = !!S.autoDef;
+    modal(`<div class="bf">
+      <div class="bf-top"><span class="tier-tag" style="--c:${tier.color}">${HV.nm(tier)}</span><b>${HV.nm(b)}</b><span id="bfPhase" class="chip"></span><span id="bfTime" class="muted"></span></div>
+      <div class="bf-arena" id="bfArena">
+        <div class="bf-row">${bossIcon(b, true)}<div class="bf-st" id="bfEst"></div></div>
+        <div class="bar boss"><div class="fill" id="bfEhp"></div>${ticks}<span id="bfEhpT"></span></div>
+        <div class="castbar" id="bfCast"><div class="fill" id="bfCastF"></div><span id="bfCastT"></span></div>
+        <div class="bf-floats" id="bfFloats"></div>
+        <div class="bf-row me"><div class="bicon" style="--c:${primaryColor()}">${HV.CLASSES[S.cls].icon}</div><div class="bf-st" id="bfPst"></div><div class="mu">${matchup(F.P.el, F.E.el)}</div></div>
+        <div class="bar hp"><div class="fill" id="bfPhp"></div><div class="shield" id="bfPsh"></div><span id="bfPhpT"></span></div>
+      </div>
+      <div class="bf-skills">${acts.map((id) => `<span class="bsk" data-sk="${id}">${HV.nm(HV.SKILLS[id])}<i class="cdv"></i></span>`).join('')}</div>
+      <div class="bf-acts">
+        <button class="bact dodge" data-act="dodge">🌀 ${t('act_dodge')}<small>Q</small><i class="cdv"></i></button>
+        <button class="bact block" data-act="block">🛡 ${t('act_block')}<small>W</small><i class="cdv"></i></button>
+        <button class="bact intr" data-act="intr">✋ ${t('act_intr')}<small>E</small><i class="cdv"></i></button>
+      </div>
+      <div class="row between"><label class="auto"><input type="checkbox" id="bfAuto" ${F.auto ? 'checked' : ''}> ${t('fight_auto')}</label></div>
+      <small class="muted">${t('fight_hint')}</small>
+      <div id="bfResult"></div>
+    </div>`, { dismiss: false, cls: 'bf-modal' });
+    $$('.bact').forEach((btn) => (btn.onpointerdown = (e) => { e.preventDefault(); HV.Combat.act(S._bf, btn.dataset.act); }));
+    $('#bfAuto').onchange = (e) => { S.autoDef = e.target.checked; if (S._bf) S._bf.auto = S.autoDef; };
+    BF.endAt = 0; BF.seenFx = 0; F.fx.length = 0;
+  }
+  window.addEventListener('keydown', (e) => {
+    if (!S || !S._bf || S._bf.done) return;
+    const k = e.key.toLowerCase();
+    const a = k === 'q' || k === ' ' ? 'dodge' : k === 'w' ? 'block' : k === 'e' ? 'intr' : null;
+    if (a) { e.preventDefault(); HV.Combat.act(S._bf, a); }
+  });
+
+  const FX_TXT = { perfect: ['fx_perfect', 'gold'], parry: ['fx_parry', 'gold'], dodge: ['fx_dodge', 'jade'], block: ['fx_block', ''], intr: ['fx_intr', 'gold'], enrage: ['enrage', 'bad'] };
+  function floatTxt(txt, cls, who) {
+    const box = $('#bfFloats'); if (!box) return;
+    const d = document.createElement('div');
+    d.className = 'flt ' + (cls || '') + ' ' + (who || '');
+    d.style.left = 30 + Math.random() * 40 + '%';
+    d.textContent = txt;
+    box.appendChild(d);
+    setTimeout(() => d.remove(), 1100);
+  }
+  function bossFrame(dt) {
+    const F = S._bf;
+    if (!F || !$('#bfArena')) return;
+    if (!F.done) { let left = dt; while (left > 0) { HV.Combat.step(F, Math.min(left, 0.05), S); left -= 0.05; } }
+    // hiệu ứng
+    F.fx.splice(0).forEach((f) => {
+      if (f.t === 'hitE' || f.t === 'crit' || f.t === 'counter') floatTxt((f.t === 'counter' ? t('fx_counter') + ' ' : f.t === 'crit' ? '✦' : '') + fmt(f.v), f.t, 'e');
+      else if (f.t === 'hitP' && f.v >= 1) floatTxt('-' + fmt(f.v), 'hurt', 'p');
+      else if (f.t === 'healP') floatTxt('+' + fmt(f.v), 'heal', 'p');
+      else if (f.t === 'healE') floatTxt('+' + fmt(f.v), 'heal', 'e');
+      else if (FX_TXT[f.t]) floatTxt(t(FX_TXT[f.t][0]), FX_TXT[f.t][1], 'p');
+      else if (f.t === 'phase') { floatTxt(t('phase', { n: f.n }) + ': ' + HV.nm(f.ph), 'phase', 'e'); $('#bfArena').classList.add('shake'); setTimeout(() => $('#bfArena') && $('#bfArena').classList.remove('shake'), 500); }
+    });
+    const P = F.P, E = F.E;
+    $('#bfEhp').style.width = (E.hp / E.max) * 100 + '%';
+    $('#bfEhpT').textContent = `${fmt(E.hp)} / ${fmt(E.max)}`;
+    $('#bfPhp').style.width = (P.hp / P.max) * 100 + '%';
+    $('#bfPsh').style.width = Math.min(100, (P.shield / P.max) * 100) + '%';
+    $('#bfPhpT').textContent = `${fmt(P.hp)} / ${fmt(P.max)}${P.shield > 1 ? ' · 🛡' + fmt(P.shield) : ''}`;
+    $('#bfPhase').textContent = t('phase', { n: E.phase + 1 });
+    $('#bfTime').textContent = Math.max(0, Math.ceil(F.limit - F.t)) + 's';
+    const cb = $('#bfCast');
+    if (E.cast) {
+      cb.classList.add('on'); cb.classList.toggle('unint', !!E.cast.s.unint);
+      $('#bfCastF').style.width = (1 - E.cast.t / E.cast.T) * 100 + '%';
+      $('#bfCastT').textContent = `${t('casting')}: ${HV.nm(E.cast.s)}${E.cast.s.unint ? ' ' + t('unint') : ''}`;
+    } else { cb.classList.remove('on', 'unint'); $('#bfCastF').style.width = '0%'; $('#bfCastT').textContent = ''; }
+    const est = [], pst = [];
+    if (E.staggerT > 0) est.push(t('st_stagger'));
+    if (E.reflectT > 0) est.push('⟲ ' + t('st_reflect'));
+    if (E.buffT > 0) est.push('▲ ' + t('st_buff'));
+    if (F.enraged) est.push('🔥');
+    if (P.dotT > 0) pst.push('☠ ' + t('st_poison'));
+    if (P.stunT > 0) pst.push('⛓ ' + t('st_stun'));
+    if (P.sealT > 0) pst.push('🔒 ' + t('st_seal'));
+    $('#bfEst').innerHTML = est.map((x) => `<span class="chip">${x}</span>`).join('');
+    $('#bfPst').innerHTML = pst.map((x) => `<span class="chip bad">${x}</span>`).join('');
+    $$('.bact').forEach((btn) => {
+      const a = btn.dataset.act, cd = P.acd[a], full = HV.COMBAT_ACT[a].cd;
+      btn.querySelector('.cdv').style.height = (cd / full) * 100 + '%';
+      btn.disabled = F.done || P.stunT > 0 || (a === 'intr' && (!E.cast || E.cast.s.unint));
+      btn.classList.toggle('ready', a === 'intr' && !!E.cast && !E.cast.s.unint && cd <= 0);
+    });
+    $$('.bsk').forEach((x) => {
+      const id = x.dataset.sk, cd = P.skCd[id] || 0, full = HV.SKILLS[id].cd * (1 - P.cdr);
+      x.querySelector('.cdv').style.height = (cd / full) * 100 + '%';
+      x.classList.toggle('sealed', P.sealT > 0);
+    });
+    if (F.done && !BF.endAt) BF.endAt = performance.now() + 900;
+    if (F.done && BF.endAt && performance.now() > BF.endAt && !$('#bfResult').innerHTML) {
+      const b = F.boss;
+      const out = HV.Combat.finishBoss(S);
+      saveLocal();
+      const gate = b.tier === 'gate' || b.tier === 'final';
+      let html;
+      if (out.win) {
+        html = `<div class="trib-res ok"><h3>${b.trial ? t('trial_win', { n: HV.nm(b) }) : t('boss_win', { n: HV.nm(b) })}</h3>
+          <p>${t('boss_items', { i: HV.lang === 'en' ? b.items.en : b.items.vi })}</p><p class="eff good-t">${effText(out.res)}</p>
+          ${b.tier === 'final' ? `<p class="gold-t">${t('ascended')}</p>` : ''}<button class="btn gold" id="bfClose">${t('ok')}</button></div>`;
+      } else if (gate) {
+        html = `<div class="trib-res fail"><h3>✕ ${t('crippled_title')}</h3><p>${t('crippled_desc', { n: HV.nm(b) })}</p>
+          <div class="row center-row"><button class="btn ghost" id="bfClose">${t('close')}</button><button class="btn gold" id="bfReborn">${t('rebirth_now')}</button></div></div>`;
+      } else {
+        html = `<div class="trib-res fail"><h3>${t('boss_lose', { n: HV.nm(b) })}</h3><p>${t('eff_injury', { t: fmtTime(120) })}</p><button class="btn gold" id="bfClose">${t('ok')}</button></div>`;
+      }
+      $('#bfResult').innerHTML = html;
+      $('#bfClose').onclick = () => { closeModal(); renderTab(); };
+      if ($('#bfReborn')) $('#bfReborn').onclick = () => { closeModal(); showCreate('rebirth'); };
+    }
+  }
+
+  /* ---------- ghi chú phiên bản ---------- */
+  function changelogHtml(n) {
+    return HV.CHANGELOG.slice(0, n || 99).map((c) => `<div class="cl"><b>v${c.v}</b> <small class="muted">${c.date}</small><ul>${(HV.lang === 'en' ? c.en : c.vi).map((x) => `<li>${x}</li>`).join('')}</ul></div>`).join('');
+  }
+  function openChangelog() {
+    modal(`<div class="clm"><h3>📜 ${t('whats_new')} · v${HV.VERSION}</h3>${changelogHtml()}<div class="row end"><button class="btn gold" data-res="1">${t('ok')}</button></div></div>`);
+  }
+
   /* ---------------- TAB: NHÂN VẬT ---------------- */
   function viewChar() {
     const c = HV.CLASSES[S.cls];
     const row = (k, ptKey) => `<tr><td>${t(k)}</td><td class="num" data-b="stat:${k}"></td>${ptKey ? `<td class="num pt" data-b="pt:${ptKey}"></td><td><button class="btn xs" data-alloc="${ptKey}" data-n="1" data-dis="hasFree">+1</button><button class="btn xs" data-alloc="${ptKey}" data-n="10" data-dis="hasFree">+10</button></td>` : '<td></td><td></td>'}</tr>`;
     return `
     <section class="char">
-      <div class="panel class-box" style="--c:${c.color}"><div class="ci">${c.icon}</div><div><b>${HV.nm(c)}</b><p class="muted">${HV.ds(c)}</p></div></div>
+      <div class="panel class-box" style="--c:${c.color}"><div class="ci">${c.icon}</div><div><b>${HV.nm(c)}</b><p class="muted">${HV.ds(c)}</p><small>${elBadge(HV.Combat.playerEl(S))} ${t('wuxing_note')}</small></div></div>
       <div class="panel center"><div class="lbl">${t('roots')}</div>${rootBadges(S.roots)}<div class="root-detail">${rootDetail(S.roots)}</div></div>
       <div class="panel">
         <div class="row between"><div><div class="lbl">${t('power')}</div><div class="power" data-b="power"></div></div><div class="muted right">${fullRealm(S.level)}<br><small>${t('skill_global', { n: C.totalSkillLevels(S), p: (C.totalSkillLevels(S) * 0.01).toFixed(2) }).split('→')[1] || ''}</small></div></div>
@@ -761,9 +1206,13 @@
           ${row('crit')}${row('regen')}${row('tribRes')}${row('cdr')}
         </table>
         ${permHtml()}
+        ${dqHtml()}
         <div class="row between"><small class="muted">${t('pts_hint')}<br>${Object.values(HV.POINTS).map((p) => HV.nm(p)).join(' · ')}</small><button class="btn gold sm" id="autoAlloc" data-dis="hasFree">${t('auto_alloc')}</button></div>
       </div>
     </section>`;
+  }
+  function dqHtml() {
+    return `<div class="dqbox"><b>☯ ${t('dq')}: ${fmt(S.dq || 0)}</b><small>${t('dq_eff', { c: fmt(C.dqCult(S)), s: C.dqStat(S).toFixed(2) })}</small></div>`;
   }
   function permHtml() {
     const p = HV.Events.permEff(S);
@@ -878,11 +1327,12 @@
     let html = '';
     HV.TIERS.forEach((tier, ti) => {
       const tierShown = HV.REALMS.some((r, ri) => r.tier === ti && ri <= reveal);
-      if (!tierShown) { html += `<div class="tier-block hidden-tier"><div class="tier-h"><b>${ti + 1}. ???</b><small>${t('hidden_tier')}</small></div></div>`; return; }
-      html += `<div class="tier-block"><div class="tier-h"><b>${ti + 1}. ${HV.nm(tier)}</b><small>${HV.lang === 'en' ? tier.subEn : tier.subVi}</small></div>`;
+      if (!tierShown) { html += `<div class="tier-block hidden-tier"><div class="tier-h"><b>${ti}. ???</b><small>${t('hidden_tier')}</small></div></div>`; return; }
+      html += `<div class="tier-block"><div class="tier-h"><b>${ti}. ${HV.nm(tier)} <small class="tn">${t('tier_n', { n: tier.n })}</small></b><small>${HV.lang === 'en' ? tier.subEn : tier.subVi}</small></div>`;
       HV.REALMS.forEach((r, ri) => {
         if (r.tier !== ti) return;
         if (ri > reveal) {
+          if (r.endless && ri > reveal + 2) return;
           html += `<div class="realm-row lock"><span class="idx">${ri + 1}</span><span class="han">？？</span><div class="rb"><b>???</b><small>${t('hidden_desc')}</small></div><span class="mark"></span></div>`;
           return;
         }
@@ -916,14 +1366,18 @@
   }
   function rankRow(i, e, me) {
     const cls = HV.CLASSES[e.cls] || HV.CLASSES.buffer;
+    const lv = e.lv || e.maxLevel;
+    const extra = `${e.asc ? ' · ☯' : ''}${e.boss ? ` · ⚔${+e.boss}` : ''}${e.dq ? ` · ${t('dq')} ${fmt(+e.dq)}` : ''}`;
     const medal = ['🥇', '🥈', '🥉'][i] || i + 1;
-    return `<div class="rk ${me ? 'me' : ''}"><span class="pos">${medal}</span><div class="rn"><b>${esc(e.name || '?')}</b>${me ? ` <span class="chip gold">${t('rank_you')}</span>` : ''}<small>${cls.icon} ${HV.nm(cls).split('·')[0]} · ${t('rank_rebirth')}: ${+e.rebirths || 0}</small></div><div class="rl"><b>${t('level')} ${+e.maxLevel}</b><small>${fullRealm(Math.max(1, Math.min(HV.MAX_LEVEL, +e.maxLevel)))}</small></div></div>`;
+    return `<div class="rk ${me ? 'me' : ''}"><span class="pos">${medal}</span><div class="rn"><b>${esc(e.name || '?')}</b>${me ? ` <span class="chip gold">${t('rank_you')}</span>` : ''}<small>${cls.icon} ${HV.nm(cls).split('·')[0]} · ${t('rank_rebirth')}: ${+e.rebirths || 0}${extra}</small></div><div class="rl"><b>${t('level')} ${+lv}</b><small>${fullRealm(Math.max(1, Math.min(HV.MAX_LEVEL, +lv)))}</small></div></div>`;
   }
+  const totalBoss = () => Object.values(S.bossKills || {}).reduce((a, b) => a + b, 0);
+  HV.totalBoss = totalBoss;
   async function wireRank() {
     $('#rkRefresh').onclick = wireRank;
     const box = $('#rkList');
     if (!HV.Cloud.enabled()) {
-      box.innerHTML = `<p class="muted">${t('rank_offline')}</p>` + rankRow(0, S, true);
+      box.innerHTML = `<p class="muted">${t('rank_offline')}</p>` + rankRow(0, Object.assign({}, S, { asc: S.ascended, boss: totalBoss(), dq: S.dq }), true);
       return;
     }
     box.innerHTML = `<p class="muted">${t('rank_loading')}</p>`;
@@ -949,6 +1403,7 @@
         <textarea id="ioBox" class="input hidden" rows="4" placeholder="${t('import_ph')}"></textarea>
       </div>
       <div class="panel reb"><h3>♻ ${t('rebirth')}</h3><p>${t('rebirth_desc')}</p><p class="muted">${t('rebirth_req', { r: HV.nm(rr), l: HV.REBIRTH_LEVEL })}</p>
+        ${dqHtml()}<p class="gold-t">${t('dq_next', { n: fmt(C.dqGain(S.level)) })}</p>
         <button class="btn gold" id="doReb" data-dis="canRebirth">♻ ${t('rebirth')}</button></div>
       <div class="panel"><h3>${t('stats_title')}</h3><table class="stats">
         <tr><td>${t('st_max')}</td><td class="num">${S.maxLevel} · ${fullRealm(S.maxLevel)}</td></tr>
@@ -958,6 +1413,7 @@
         <tr><td>${t('st_clicks')}</td><td class="num">${fmt(S.st.clicks)}</td></tr>
         <tr><td>${t('st_play')}</td><td class="num" data-b="playtime"></td></tr>
       </table></div>
+      <div class="panel"><div class="row between"><h3>📜 ${t('changelog')}</h3><span class="chip gold">v${HV.VERSION}</span></div>${changelogHtml(2)}</div>
       <div class="panel">${supportHtml(false)}</div>
       <div class="panel"><button class="btn danger sm" id="wipe">${t('reset')}</button></div>
     </section>`;
@@ -974,7 +1430,8 @@
       try { const s = C.deserialize(decodeURIComponent(escape(atob(b.value.trim())))); S = s; saveLocal(); toast(t('import_ok'), 'good'); renderShell(); }
       catch (e) { toast(t('import_fail'), 'bad'); }
     };
-    $('#doReb').onclick = async () => { if (C.canRebirth(S) && (await confirmBox(t('rebirth_confirm')))) showCreate('rebirth'); };
+    $('#doReb').onclick = async () => {
+      if (S.crippled) { showCreate('rebirth'); return; } if (C.canRebirth(S) && (await confirmBox(t('rebirth_confirm')))) showCreate('rebirth'); };
     $('#wipe').onclick = async () => {
       if (await confirmBox(t('reset_confirm'))) { localStorage.removeItem(HV.CONFIG.SAVE_KEY); localStorage.removeItem('hv_lastsub'); S = null; location.reload(); }
     };
@@ -989,9 +1446,10 @@
     let rerender = false;
     ev.forEach((e) => {
       switch (e.type) {
-        case 'levelup': toast(t('ev_level', { s: fullRealm(e.data.level) })); scheduleSubmit(); break;
+        case 'levelup': AU.pulses.push({ t: 0, d: 0.9 }); toast(t('ev_level', { s: fullRealm(e.data.level) })); scheduleSubmit(); break;
         case 'realmup': {
           toast(t('ev_realm', { r: realmName(e.data.realm) }), 'gold'); scheduleSubmit(); saveLocal(); rerender = true;
+          realmFx(e.data.realm);
           HV.REGIONS.filter((r) => r.realm === e.data.realm).forEach((r) => toast(t('region_unlock', { n: HV.nm(r) }), 'jade'));
           HV.SPOTS.filter((r) => r.realm === e.data.realm).forEach((r) => toast(t('spot_unlock', { n: r.icon + ' ' + HV.nm(r) }), 'jade'));
           break;
@@ -999,9 +1457,12 @@
         case 'event': showEventResult(e.data); break;
         case 'evPending': toast(t('ev_appear', { n: HV.nm(HV.Events.byId(e.data.id)) }), 'gold'); break;
         case 'evExpire': toast(t('ev_expire')); break;
+        case 'mobKill': if (e.data.elite) toast(t('elite_kill', { n: HV.nm(e.data.mob), r: effText(e.data.res) }), 'jade'); break;
+        case 'mobLose': toast(t('hunt_lost', { n: HV.nm(e.data.mob) }) + `<br><small>${t('eff_loseT', { n: fmt(e.data.lost || 0) })}</small>`, 'bad'); break;
+        case 'crippled': rerender = true; break;
         case 'skillup': {
           const sk = HV.SKILLS[e.data.id];
-          if (sk.type === 'active' || e.data.lvl % 10 === 0) toast(t('ev_skill', { n: HV.nm(sk), l: e.data.lvl }), 'jade');
+          if ((sk.type === 'active' && e.data.lvl % 5 === 0) || e.data.lvl % 10 === 0) toast(t('ev_skill', { n: HV.nm(sk), l: e.data.lvl }), 'jade');
           break;
         }
         case 'injured': toast(t('ev_injured', { t: fmt(e.data.lostT), s: fmt(e.data.lostS) }), 'bad'); break;
@@ -1029,6 +1490,7 @@
     lastFrame = now;
     if (S && !$('#app').classList.contains('hidden')) {
       if (S.trib) tribFrame(dt);
+      if (S._bf) bossFrame(dt);
       drainEvents();
       if (tab === 'cult') drawCult(dt);
       if (now - lastBind > 150) { lastBind = now; refresh(); }
@@ -1046,8 +1508,14 @@
       const off = C.offline(S, Date.now());
       showMain();
       if (off) toast(t('offline', { t: fmtTime(off.secs), l: off.levels, s: fmt(off.stones) }), 'gold');
+      if (S.migFrom && !S.migShown) {
+        S.migShown = true; saveLocal();
+        setTimeout(() => modal(`<div class="clm"><h3>☯ ${t('mig_title')}</h3><p>${t('mig_desc', { o: S.migFrom.old, l: S.migFrom.level, r: fullRealm(S.migFrom.level), dq: fmt(S.migFrom.dq) })}</p>${changelogHtml(1)}<div class="row end"><button class="btn gold" data-res="1">${t('ok')}</button></div></div>`), 500);
+        localStorage.setItem('hv_ver', HV.VERSION);
+      } else if (localStorage.getItem('hv_ver') !== HV.VERSION) { localStorage.setItem('hv_ver', HV.VERSION); setTimeout(openChangelog, 600); }
       scheduleSubmit();
     } else {
+      localStorage.setItem('hv_ver', HV.VERSION);
       showCreate('new');
     }
     setInterval(logicLoop, 100);

@@ -6,14 +6,14 @@
  * ============================================================ */
 (function (G) {
   const HV = (G.HV = G.HV || {});
-  const SPR = HV.SPR, MAXL = HV.MAX_LEVEL;
-  HV.TRIB_POWER = HV.TRIB_POWER || 0.27;
+  const MAXL = HV.MAX_LEVEL;
+  HV.TRIB_POWER = HV.TRIB_POWER || 0.42;
 
   /* ---------- Hook mở rộng (map.js, events.js, ... đăng ký vào đây) ----------
    * HV.MODS: f(state) -> { key: value }. Key kết thúc bằng 'X' = nhân, còn lại = cộng.
    *   cultX, stoneX, cult, stones, hp, atk, def, spd, spi, bt, trib, skillxp, eventRate
    * HV.TICKS: f(state, dt)   HV.ON_NEW / HV.ON_LOAD / HV.ON_REBIRTH: f(state) */
-  HV.MODS = HV.MODS || []; HV.TICKS = HV.TICKS || [];
+  HV.MODS = HV.MODS || []; HV.TICKS = HV.TICKS || []; HV.BREAK_GUARDS = HV.BREAK_GUARDS || [];
   HV.ON_NEW = HV.ON_NEW || []; HV.ON_LOAD = HV.ON_LOAD || []; HV.ON_REBIRTH = HV.ON_REBIRTH || [];
   function extMods(state) {
     const m = { cultX: 1, stoneX: 1 };
@@ -28,8 +28,14 @@
   }
 
   /* ---------- helpers ---------- */
-  const realmOf = (L) => Math.floor((L - 1) / SPR);
-  const stageOf = (L) => (L - 1) % SPR;
+  // cảnh giới có số trọng khác nhau → tra bảng REALM_START (tìm nhị phân)
+  function realmOf(L) {
+    let lo = 0, hi = HV.REALMS.length - 1;
+    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (HV.REALM_START[mid] < L) lo = mid; else hi = mid - 1; }
+    return lo;
+  }
+  const stageOf = (L) => L - 1 - HV.REALM_START[realmOf(L)];
+  const tierOf = (L) => HV.REALMS[realmOf(L)].tier;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   function genId() {
@@ -43,7 +49,9 @@
   }
 
   /* ---------- đường cong ---------- */
-  const tuviNeed = (L) => Math.floor(20 * Math.pow(1.14, L - 1) * (1 + 0.4 * Math.floor((L - 1) / HV.SPR)));
+  /* v1.2: tu vi cần tăng nhanh hơn tốc độ tu luyện → cần Trùng Sinh (Đạo Quả) để vượt qua bức tường mỗi đại tầng */
+  HV.TIER_WALL = [1, 1.5, 2.5, 5, 10, 25, 60];
+  const tuviNeed = (L) => Math.floor(15 * Math.pow(1.106, L - 1) * HV.TIER_WALL[tierOf(L)]);
   function baseStats(L) {
     const g = Math.pow(1.12, L - 1);
     return { hp: 100 * g, atk: 10 * g, def: 6 * g, spd: 10 + (L - 1) * 0.6, spi: 10 * Math.pow(1.1, L - 1) };
@@ -128,16 +136,17 @@
     const L = state.level, b = baseStats(L), c = HV.CLASSES[state.cls];
     const rm = rootMods(state);
     const pas = skillVal(state, passiveOf(state.cls));
-    const gm = globalMult(state);
+    const gm = globalMult(state) * dqStat(state);
     const p = state.pts;
     const em = extMods(state);
-    const P = 0.005; // mỗi điểm tiềm năng +0.5%
+    // điểm tiềm năng: +0,5%/điểm tới 200 điểm, sau đó giảm dần (căn bậc hai) để build không lệch quá mức
+    const pb = (n) => (n <= 200 ? 0.005 * n : 1 + 0.07 * (Math.sqrt(n) - Math.sqrt(200)));
     const o = {};
-    o.hp = b.hp * c.mult.hp * (1 + (rm.hp || 0) + (pas.hp || 0) + (em.hp || 0)) * (1 + P * p.vit) * gm;
-    o.atk = b.atk * c.mult.atk * (1 + (rm.atk || 0) + (pas.atk || 0) + (em.atk || 0)) * (1 + P * p.str) * gm;
-    o.def = b.def * c.mult.def * (1 + (rm.def || 0) + (pas.def || 0) + (em.def || 0)) * (1 + P * p.bone) * gm;
+    o.hp = b.hp * c.mult.hp * (1 + (rm.hp || 0) + (pas.hp || 0) + (em.hp || 0)) * (1 + pb(p.vit)) * gm;
+    o.atk = b.atk * c.mult.atk * (1 + (rm.atk || 0) + (pas.atk || 0) + (em.atk || 0)) * (1 + pb(p.str)) * gm;
+    o.def = b.def * c.mult.def * (1 + (rm.def || 0) + (pas.def || 0) + (em.def || 0)) * (1 + pb(p.bone)) * gm;
     o.spd = (b.spd * c.mult.spd + 0.2 * p.agi) * (1 + (rm.spd || 0) + (pas.spd || 0) + (em.spd || 0)) * gm;
-    o.spi = b.spi * c.mult.spi * (1 + (rm.spi || 0) + (pas.spi || 0) + (em.spi || 0)) * (1 + P * p.spi) * gm;
+    o.spi = b.spi * c.mult.spi * (1 + (rm.spi || 0) + (pas.spi || 0) + (em.spi || 0)) * (1 + pb(p.spi)) * gm;
     o.crit = clamp((c.crit || 0) + (rm.crit || 0) + (pas.crit || 0), 0, 0.75);
     o.regen = 0.01 + (rm.regen || 0); // %HP/giây (độ kiếp)
     o.tribRes = clamp((rm.trib || 0) + (em.trib || 0), 0, 0.7);
@@ -155,7 +164,7 @@
     const pas = skillVal(state, passiveOf(state.cls));
     const purity = rootGrade(state.roots).purity;
     const em = extMods(state);
-    let r = Math.pow(1.11, L - 1) * purity * (1 + c.cult + (rm.cult || 0) + (pas.cult || 0) + (em.cult || 0) + state.pts.spi * 0.003) * globalMult(state) * em.cultX;
+    let r = Math.pow(1.08, L - 1) * dqCult(state) * purity * (1 + c.cult + (rm.cult || 0) + (pas.cult || 0) + (em.cult || 0) + state.pts.spi * 0.003) * globalMult(state) * em.cultX;
     if (state.buff.tukhi > 0) r *= 2 * (1 + (rm.pill || 0) * 0.5);
     if (state.injury > 0) r *= 0.5;
     return r;
@@ -165,10 +174,15 @@
     return 0.4 * priceScale(state.level) * em.stoneX * (1 + (em.stones || 0)) * (state.injury > 0 ? 0.5 : 1);
   };
 
+  /* ---------- Đạo Quả (thưởng Trùng Sinh, giữ vĩnh viễn) ---------- */
+  const dqGain = (L, crippled) => Math.floor(3 * Math.pow(1.022, L) * (L < HV.REBIRTH_LEVEL ? 0.5 : 1));
+  const dqCult = (state) => 1 + 0.05 * (state.dq || 0);
+  const dqStat = (state) => 1 + 0.1 * Math.log10(1 + (state.dq || 0));
+
   /* ---------- trạng thái ---------- */
   function newState(name, cls, roots) {
     const s = {
-      v: 1, uid: genId(), name: String(name || 'Đạo Hữu').slice(0, 20), cls, roots: roots || rollRoots(),
+      v: 2, dq: 0, uid: genId(), name: String(name || 'Đạo Hữu').slice(0, 20), cls, roots: roots || rollRoots(),
       level: 1, maxLevel: 1, tuvi: 0, stones: 0,
       pts: { vit: 0, str: 0, bone: 0, agi: 0, spi: 0 }, free: 0,
       skills: {}, pills: { tukhi: 0, phacanh: 0, hoithuong: 0 }, buff: { tukhi: 0 }, injury: 0,
@@ -180,17 +194,35 @@
     HV.ON_NEW.forEach((f) => f(s));
     return s;
   }
+  /* Save v1.0–v1.1 (18 cảnh giới × 11) → v1.2. Giữ nguyên tên cảnh giới, trọng quy đổi theo tỉ lệ.
+     Tặng Đạo Quả bồi hoàn = 50% lượng nhận được nếu trùng sinh ở cấp cao nhất. */
+  function migrateV1(o) {
+    const oldMax = o.maxLevel || o.level || 1;
+    o.level = HV.migrateLevel(o.level || 1);
+    o.maxLevel = Math.max(o.level, HV.migrateLevel(oldMax));
+    o.tuvi = 0;
+    o.dq = Math.floor(dqGain(o.maxLevel) * 0.5);
+    const pts = o.pts || {};
+    const spent = ['vit', 'str', 'bone', 'agi', 'spi'].reduce((a, k) => a + (pts[k] || 0), 0);
+    const total = HV.POINTS_PER_LEVEL * (o.level - 1) + HV.POINTS_PER_REALM * realmOf(o.level);
+    o.free = Math.max(o.free || 0, total - spent);
+    o.migr = 'v1';
+    o.migFrom = { old: oldMax, level: o.maxLevel, dq: o.dq };
+    o.v = 2;
+  }
   function emit(state, type, data) { (state._ev = state._ev || []).push({ type, data }); }
 
   function serialize(state) {
     const o = Object.assign({}, state);
-    delete o._ev; delete o.trib;
+    Object.keys(o).forEach((k) => { if (k[0] === '_') delete o[k]; });
+    delete o.trib;
     o.lastTs = Date.now();
     return JSON.stringify(o);
   }
   function deserialize(str) {
     const o = typeof str === 'string' ? JSON.parse(str) : str;
     if (!o || !o.cls || !HV.CLASSES[o.cls] || !Array.isArray(o.roots)) throw new Error('bad save');
+    if (!o.v || o.v < 2) migrateV1(o);
     const base = newState(o.name, o.cls, o.roots);
     const s = Object.assign(base, o);
     s.pts = Object.assign({ vit: 0, str: 0, bone: 0, agi: 0, spi: 0 }, o.pts);
@@ -208,7 +240,7 @@
   }
 
   /* ---------- tu luyện ---------- */
-  const isBottleneck = (state) => stageOf(state.level) === SPR - 1 || state.level >= MAXL;
+  const isBottleneck = (state) => stageOf(state.level) === HV.stagesOf(realmOf(state.level)) - 1 || state.level >= MAXL;
 
   function addTuvi(state, g) {
     state.tuvi += g;
@@ -307,7 +339,7 @@
   }
 
   /* ---------- đột phá ---------- */
-  const canBreak = (state) => !state.trib && state.level < MAXL && isBottleneck(state) && state.tuvi >= tuviNeed(state.level) && state.injury <= 0;
+  const canBreak = (state) => !state.trib && state.level < MAXL && isBottleneck(state) && state.tuvi >= tuviNeed(state.level) && state.injury <= 0 && HV.BREAK_GUARDS.every((f) => f(state));
   const nextRealm = (state) => realmOf(state.level) + 1;
   const breakKind = (state) => (HV.TRIB_REALMS.includes(nextRealm(state)) ? 'trib' : 'tam');
 
@@ -315,7 +347,7 @@
     const r = nextRealm(state);
     const c = HV.CLASSES[state.cls];
     const pas = skillVal(state, passiveOf(state.cls));
-    let ch = Math.max(0.4, 0.95 - 0.03 * r);
+    let ch = Math.max(0.35, 0.95 - 0.02 * r);
     ch += c.bt + (pas.bt || 0) + (extMods(state).bt || 0) + Math.min(0.15, state.pts.spi * 0.001) + 0.15 * state.pills.phacanh;
     return clamp(ch, 0.05, 0.99);
   }
@@ -349,7 +381,7 @@
   function tribInfo(state) {
     const r = nextRealm(state);
     const tier = HV.REALMS[r].tier;
-    return { r, tier, n: r === 13 ? 15 : 5 + 2 * tier };
+    return { r, tier, n: r === 16 ? 15 : 5 + 2 * tier };
   }
 
   function startTrib(state) {
@@ -474,9 +506,12 @@
   }
 
   /* ---------- Trùng sinh ---------- */
-  const canRebirth = (state) => state.level >= HV.REBIRTH_LEVEL && !state.trib;
+  const canRebirth = (state) => (state.level >= HV.REBIRTH_LEVEL || !!state.crippled) && !state.trib && !state._bf;
   function rebirth(state, cls, roots) {
     if (!canRebirth(state)) return false;
+    const gain = dqGain(state.level);
+    state.dq = (state.dq || 0) + gain;
+    state.lastDq = gain;
     Object.assign(state, {
       cls, roots, level: 1, tuvi: 0, stones: 0,
       pts: { vit: 0, str: 0, bone: 0, agi: 0, spi: 0 }, free: 0,
@@ -491,7 +526,7 @@
   }
 
   HV.Core = {
-    realmOf, stageOf, tuviNeed, baseStats, pillCost, skillXpNeed, trainCost, genId,
+    realmOf, stageOf, tierOf, dqGain, dqCult, dqStat, tuviNeed, baseStats, pillCost, skillXpNeed, trainCost, genId,
     rollRoots, rootGrade, rootMods, ensureSkills, skillLvl, skillVal, totalSkillLevels, globalMult,
     classSkills, passiveOf, activesOf, addSkillXp, trainSkill,
     extMods, stats, cultRate, stoneRate, newState, serialize, deserialize, emit,

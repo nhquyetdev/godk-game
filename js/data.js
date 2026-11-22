@@ -6,53 +6,103 @@
 (function (G) {
   const HV = (G.HV = G.HV || {});
 
-  /* ---------- 6 Đại tầng ---------- */
+  /* ---------- Đại tầng (v1.2) ----------
+   * n = số trọng mỗi cảnh giới. Mỗi cảnh giới có n trọng + 1 Đỉnh Phong.
+   * Muốn thêm cảnh giới ở bản sau: thêm vào HV.REALMS (hoặc tăng ENDLESS_COUNT). */
   HV.TIERS = [
-    { vi: 'Phàm Nhân', en: 'Mortal', subVi: 'Thân xác phàm trần', subEn: 'Flesh of the mortal world' },
-    { vi: 'Tu Sĩ', en: 'Cultivator', subVi: 'Siêu phàm thoát tục', subEn: 'Transcending the mundane' },
-    { vi: 'Địa Tiên', en: 'Earth Immortal', subVi: 'Làm chủ một phương', subEn: 'Master of a land' },
-    { vi: 'Thiên Tiên', en: 'Heavenly Immortal', subVi: 'Chạm tới thiên đạo', subEn: 'Touching the Heavenly Dao' },
-    { vi: 'Thần Cảnh', en: 'Divine Realm', subVi: 'Thần linh phương Nam', subEn: 'Gods of the South' },
-    { vi: 'Tối Thượng', en: 'Supreme', subVi: 'Vượt khỏi thiên địa', subEn: 'Beyond heaven and earth' },
+    { n: 10, vi: 'Phàm Nhân', en: 'Mortal', subVi: 'Xây dựng thể chất, khai mở khả năng tu luyện', subEn: 'Building the body, opening the way to cultivation', aura: '#e8e2d4' },
+    { n: 12, vi: 'Tu Sĩ', en: 'Cultivator', subVi: 'Hình thành và phát triển linh lực', subEn: 'Forming and growing spirit power', aura: '#3fb68b' },
+    { n: 15, vi: 'Đại Tu Sĩ', en: 'Great Cultivator', subVi: 'Can thiệp vào linh hồn, không gian và đại đạo', subEn: 'Touching soul, space and the Great Dao', aura: '#5cb6f0' },
+    { n: 20, vi: 'Độ Kiếp', en: 'Tribulation', subVi: 'Vượt giới hạn phàm nhân, bước vào tiên đạo', subEn: 'Beyond mortal limits, into the immortal path', aura: '#b59cff' },
+    { n: 40, vi: 'Thần Đạo', en: 'Divine Path', subVi: 'Nắm giữ quyền năng và thần quyền', subEn: 'Wielding power and divine authority', aura: '#ffd76a' },
+    { n: 50, vi: 'Bản Nguyên', en: 'Origin', subVi: 'Tiếp cận bản nguyên và nguồn gốc của vạn vật', subEn: 'Approaching the origin of all things', aura: '#ff7d8a' },
+    { n: 50, vi: 'Vô Cực', en: 'Limitless', subVi: 'Vượt khỏi Đạo Tổ — con đường không có điểm cuối', subEn: 'Beyond the Dao Ancestor: a road without end', aura: '#ffffff', endless: true },
   ];
 
-  /* ---------- 18 Đại cảnh giới ---------- */
   HV.REALMS = [
+    // Tier 0 · Phàm Nhân
     { tier: 0, han: '凡體', vi: 'Phàm Thể', en: 'Mortal Body', dVi: 'Cơ thể người bình thường', dEn: 'An ordinary human body' },
     { tier: 0, han: '煉體', vi: 'Luyện Thể', en: 'Body Tempering', dVi: 'Cường hóa da, thịt, xương, tạng phủ', dEn: 'Tempering skin, flesh, bone and organs' },
-    { tier: 0, han: '開脈', vi: 'Khai Mạch', en: 'Meridian Opening', dVi: 'Khai thông kinh mạch, dẫn linh khí', dEn: 'Opening the meridians to let spirit qi flow' },
-    { tier: 1, han: '引氣', vi: 'Dẫn Khí', en: 'Qi Guiding', dVi: 'Hấp thu và vận chuyển linh khí', dEn: 'Absorbing and circulating spirit qi' },
+    { tier: 0, han: '開脈', vi: 'Khai Mạch', en: 'Meridian Opening', dVi: 'Khai thông kinh mạch', dEn: 'Opening the meridians' },
+    { tier: 0, han: '引氣', vi: 'Dẫn Khí', en: 'Qi Guiding', dVi: 'Dẫn linh khí trời đất vào cơ thể', dEn: 'Drawing the qi of heaven and earth into the body' },
+    // Tier 1 · Tu Sĩ
+    { tier: 1, han: '煉氣', vi: 'Luyện Khí', en: 'Qi Refining', dVi: 'Tinh luyện linh khí thành linh lực', dEn: 'Refining qi into spirit power' },
     { tier: 1, han: '聚靈', vi: 'Tụ Linh', en: 'Spirit Gathering', dVi: 'Tích tụ linh lực thành dòng', dEn: 'Gathering spirit power into a current' },
     { tier: 1, han: '築基', vi: 'Trúc Cơ', en: 'Foundation Building', dVi: 'Xây dựng nền móng tu luyện', dEn: 'Laying the foundation of cultivation' },
     { tier: 1, han: '金丹', vi: 'Kim Đan', en: 'Golden Core', dVi: 'Ngưng tụ linh lực thành Kim Đan', dEn: 'Condensing spirit power into a Golden Core' },
     { tier: 1, han: '元嬰', vi: 'Nguyên Anh', en: 'Nascent Soul', dVi: 'Hình thành Nguyên Anh, thần thức độc lập', dEn: 'Forming a Nascent Soul with an independent mind' },
+    // Tier 2 · Đại Tu Sĩ
     { tier: 2, han: '化神', vi: 'Hóa Thần', en: 'Spirit Transformation', dVi: 'Thần thức và linh hồn tiến hóa', dEn: 'Mind and soul evolve' },
     { tier: 2, han: '煉虛', vi: 'Luyện Hư', en: 'Void Refining', dVi: 'Tiếp xúc với không gian và hư vô', dEn: 'Touching space and the void' },
-    { tier: 2, han: '合道', vi: 'Hợp Đạo', en: 'Dao Union', dVi: 'Hợp nhất bản thân với một quy luật', dEn: 'Becoming one with a law of the world' },
+    { tier: 2, han: '合體', vi: 'Hợp Thể', en: 'Body Integration', dVi: 'Hợp nhất nhục thân, linh hồn và hư không', dEn: 'Uniting body, soul and void' },
+    { tier: 2, han: '悟道', vi: 'Ngộ Đạo', en: 'Dao Enlightenment', dVi: 'Lĩnh ngộ đại đạo của riêng mình', dEn: 'Comprehending a Great Dao of your own' },
+    // Tier 3 · Độ Kiếp
+    { tier: 3, han: '合道', vi: 'Hợp Đạo', en: 'Dao Union', dVi: 'Hợp nhất bản thân với một quy luật', dEn: 'Becoming one with a law of the world' },
     { tier: 3, han: '大乘', vi: 'Đại Thừa', en: 'Great Ascension', dVi: 'Hoàn thiện con đường tu luyện', dEn: 'Perfecting the path of cultivation' },
     { tier: 3, han: '渡劫', vi: 'Độ Kiếp', en: 'Tribulation Crossing', dVi: 'Vượt qua thiên kiếp', dEn: 'Crossing the heavenly tribulation' },
     { tier: 3, han: '真仙', vi: 'Chân Tiên', en: 'True Immortal', dVi: 'Thoát khỏi giới hạn sinh tử phàm nhân', dEn: 'Free from mortal life and death' },
+    // Tier 4 · Thần Đạo
+    { tier: 4, han: '金仙', vi: 'Kim Tiên', en: 'Golden Immortal', dVi: 'Tiên thể bất hoại, kim quang hộ thân', dEn: 'An indestructible immortal body wrapped in golden light' },
+    { tier: 4, han: '太乙金仙', vi: 'Thái Ất Kim Tiên', en: 'Taiyi Golden Immortal', dVi: 'Thấu hiểu thái ất, một niệm hóa vạn pháp', dEn: 'Grasping the Taiyi: one thought becomes a myriad laws' },
+    { tier: 4, han: '大羅金仙', vi: 'Đại La Kim Tiên', en: 'Daluo Golden Immortal', dVi: 'Siêu thoát thời gian, không còn bị nhân quả trói buộc', dEn: 'Beyond time, free from karma' },
     { tier: 4, han: '地神', vi: 'Địa Thần', en: 'Earth God', dVi: 'Được một vùng đất công nhận, nắm giữ địa mạch', dEn: 'Recognised by a land, holding its ley lines' },
     { tier: 4, han: '天神', vi: 'Thiên Thần', en: 'Heaven God', dVi: 'Nắm giữ quyền năng thiên địa', dEn: 'Wielding the power of heaven and earth' },
     { tier: 4, han: '神君', vi: 'Thần Quân', en: 'Divine Sovereign', dVi: 'Cai quản một hệ thống thần quyền', dEn: 'Ruling an order of divine authority' },
-    { tier: 5, han: '太初', vi: 'Thái Sơ', en: 'Primordial Origin', dVi: 'Trở về trạng thái nguyên thủy, vượt khỏi quy luật thông thường', dEn: 'Return to the primordial state, beyond all ordinary laws' },
+    // Tier 5 · Bản Nguyên
+    { tier: 5, han: '太初', vi: 'Thái Sơ', en: 'Primordial Origin', dVi: 'Trở về trạng thái nguyên thủy, vượt khỏi quy luật thông thường', dEn: 'Return to the primordial state, beyond ordinary laws' },
+    { tier: 5, han: '道祖', vi: 'Đạo Tổ', en: 'Dao Ancestor', dVi: 'Trở thành cội nguồn của đạo, khai sinh quy luật mới', dEn: 'Become the source of the Dao and give birth to new laws' },
   ];
+  HV.MAIN_REALMS = HV.REALMS.length; // 25
 
-  /* ---------- 11 cấp bậc mỗi cảnh giới ---------- */
-  HV.STAGES = {
-    vi: ['Nhất Trọng', 'Nhị Trọng', 'Tam Trọng', 'Tứ Trọng', 'Ngũ Trọng', 'Lục Trọng', 'Thất Trọng', 'Bát Trọng', 'Cửu Trọng', 'Thập Trọng', 'Đỉnh Phong'],
-    en: ['1st Layer', '2nd Layer', '3rd Layer', '4th Layer', '5th Layer', '6th Layer', '7th Layer', '8th Layer', '9th Layer', '10th Layer', 'Peak'],
+  /* Tier 6 · Vô Cực — cảnh giới vô tận sau Đạo Tổ (sinh tự động). Tăng số này ở bản cập nhật sau. */
+  HV.ENDLESS_COUNT = 40;
+  const HAN_NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+  const hanNum = (n) => (n <= 10 ? HAN_NUM[n] : n < 20 ? '十' + HAN_NUM[n - 10] : HAN_NUM[Math.floor(n / 10)] + '十' + (n % 10 ? HAN_NUM[n % 10] : ''));
+  for (let i = 1; i <= HV.ENDLESS_COUNT; i++) {
+    HV.REALMS.push({ tier: 6, endless: i, han: '無極' + hanNum(i) + '境',
+      vi: 'Vô Cực · Đệ ' + i + ' Cảnh', en: 'Limitless · Realm ' + i,
+      dVi: 'Tầng thứ ' + i + ' của Vô Cực — mỗi bước là một thế giới mới.', dEn: 'Layer ' + i + ' of the Limitless: each step is a new world.' });
+  }
+
+  /* ---------- trọng (cấp nhỏ) ---------- */
+  const VN_NUM = ['', 'Nhất', 'Nhị', 'Tam', 'Tứ', 'Ngũ', 'Lục', 'Thất', 'Bát', 'Cửu', 'Thập'];
+  HV.hanViet = function (n) {
+    if (n <= 10) return VN_NUM[n];
+    if (n < 20) return 'Thập ' + VN_NUM[n - 10];
+    const t = Math.floor(n / 10), u = n % 10;
+    return VN_NUM[t] + ' Thập' + (u ? ' ' + VN_NUM[u] : '');
   };
-  HV.SPR = 11; // stages per realm
-  HV.MAX_LEVEL = HV.REALMS.length * HV.SPR; // 198
+  const ord = (n) => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
+  HV.stagesOf = (r) => HV.TIERS[HV.REALMS[r].tier].n + 1;
+  HV.REALM_START = [];
+  let acc = 0;
+  HV.REALMS.forEach((r, i) => { HV.REALM_START[i] = acc; acc += HV.stagesOf(i); });
+  HV.MAX_LEVEL = acc;                                                              // tổng (kể cả Vô Cực)
+  HV.MAIN_MAX = HV.REALM_START[HV.MAIN_REALMS - 1] + HV.stagesOf(HV.MAIN_REALMS - 1); // 605 = Đạo Tổ Đỉnh Phong
+  HV.stageLabel = function (r, st, lang) {
+    const N = HV.stagesOf(r) - 1;
+    if (st >= N) return lang === 'en' ? 'Peak' : 'Đỉnh Phong';
+    return lang === 'en' ? ord(st + 1) + ' Layer' : HV.hanViet(st + 1) + ' Trọng';
+  };
 
-  /* Cảnh giới phải Độ Thiên Kiếp khi bước vào (index 0-based).
-     Bước sang đại tầng mới + bước vào Chân Tiên. Còn lại: vượt Tâm Ma (tỉ lệ). */
-  HV.TRIB_REALMS = [3, 8, 11, 13, 14, 17];
+  /* Cảnh giới phải Độ Thiên Kiếp khi bước vào (index). Bước sang đại tầng mới + Chân Tiên + mỗi 5 tầng Vô Cực */
+  HV.TRIB_REALMS = [4, 9, 13, 16, 17, 23, 25];
+  for (let i = 30; i < HV.REALMS.length; i += 5) HV.TRIB_REALMS.push(i);
 
-  /* Trùng sinh: cần đạt Trúc Cơ Nhất Trọng */
-  HV.REBIRTH_REALM = 5;
-  HV.REBIRTH_LEVEL = HV.REBIRTH_REALM * HV.SPR + 1; // 56
+  /* Trùng sinh: cần đạt Trúc Cơ Nhất Trọng (hoặc bị Đạo cơ tổn hại) */
+  HV.REBIRTH_REALM = 6;
+  HV.REBIRTH_LEVEL = HV.REALM_START[HV.REBIRTH_REALM] + 1;
+
+  /* Chuyển save cũ (v1.0–v1.1: 18 cảnh giới × 11 cấp) sang hệ mới — giữ nguyên tên cảnh giới */
+  HV.OLD_REALM_MAP = [0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16, 20, 21, 22, 23];
+  HV.migrateLevel = function (oldL) {
+    oldL = Math.max(1, Math.min(198, oldL | 0));
+    const or = Math.floor((oldL - 1) / 11), os = (oldL - 1) % 11;
+    const nr = HV.OLD_REALM_MAP[or];
+    const N = HV.stagesOf(nr) - 1;
+    const ns = os >= 10 ? N : Math.round((os / 10) * N);
+    return HV.REALM_START[nr] + ns + 1;
+  };
 
   /* ---------- Linh căn ---------- */
   // mods: hp/atk/def/spd/spi = % chỉ số; cult = % tốc độ tu luyện;
@@ -101,10 +151,10 @@
     },
     ranger: {
       icon: '➶', vi: 'Ranger · Du Hiệp', en: 'Ranger · Wandering Archer', color: '#5cb6f0',
-      dVi: 'Công kích và tốc độ cao, bạo kích. Né tránh và bắn hạ thiên lôi.',
-      dEn: 'High attack and speed, critical hits. Dodges and shoots down lightning.',
-      mult: { hp: 0.8, atk: 1.6, def: 0.8, spd: 1.4, spi: 1.0 }, cult: 0, bt: 0, crit: 0.15,
-      auto: { vit: 1, str: 2, bone: 0, agi: 2, spi: 0 },
+      dVi: 'Công kích và tốc độ cao, bạo kích, hút máu khi chiến đấu. Né tránh và bắn hạ thiên lôi.',
+      dEn: 'High attack and speed, critical hits, lifesteal in combat. Dodges and shoots down lightning.',
+      mult: { hp: 0.8, atk: 1.6, def: 0.8, spd: 1.4, spi: 1.0 }, cult: 0, bt: 0, crit: 0.15, lifesteal: 0.12,
+      auto: { vit: 2, str: 2, bone: 1, agi: 1, spi: 0 },
     },
   };
   HV.CLASS_IDS = Object.keys(HV.CLASSES);
