@@ -50,7 +50,7 @@
 
   /* ---------- đường cong ---------- */
   /* v1.2: tu vi cần tăng nhanh hơn tốc độ tu luyện → cần Trùng Sinh (Đạo Quả) để vượt qua bức tường mỗi đại tầng */
-  HV.TIER_WALL = [1, 1.5, 2.5, 5, 10, 25, 60];
+  HV.TIER_WALL = [1, 1.5, 2.5, 5, 10, 25, 60, 150];
   const tuviNeed = (L) => Math.floor(15 * Math.pow(1.106, L - 1) * HV.TIER_WALL[tierOf(L)]);
   function baseStats(L) {
     const g = Math.pow(1.12, L - 1);

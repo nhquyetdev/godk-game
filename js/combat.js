@@ -169,7 +169,7 @@
     if (P.ls && !o.petAtk) P.hp = Math.min(P.max, P.hp + d * P.ls);
     fx(F, { t: counter ? 'counter' : crit ? 'crit' : 'hitE', v: d });
     if (E.reflectT > 0) { const r = d * 0.35; dmgPlayer(F, r, true); }
-    if (E.reflP && !o.petAtk) dmgPlayer(F, d * E.reflP, true);
+    if (E.reflP && !o.petAtk) dmgPlayer(F, Math.min(d * E.reflP, F.P.max * 0.035), true); // v1.5: giới hạn phản đòn 3.5% máu tối đa mỗi đòn
   }
 
   function dmgPlayer(F, raw, pure) {
@@ -501,7 +501,7 @@
       if (!first && (b.tier === 'regional' || b.tier === 'mini')) { delete rw.perm; if (Math.random() < 0.3) rw.pill = { phacanh: 1 }; }
       out.first = first;
       out.res = HV.Events.apply(state, rw);
-      if (b.tier === 'gate' || b.tier === 'final') state.gates[b.id] = true;
+      if (b.tier === 'gate' || b.tier === 'final') { state.gates[b.id] = true; state.gateEver[b.id] = true; }
       if (b.tier === 'final') state.ascended = true;
       const resp = (HV.BOSS_TIER[b.tier] || {}).respawn;
       if (resp) state.bossCd[b.id] = now() + resp * 1000;
@@ -534,10 +534,27 @@
     return w / n;
   }
 
+  /* ---------------- v1.5: bỏ qua boss chặn đường đã thắng ở kiếp trước ----------------
+   * state.gateEver giữ qua Trùng Sinh. Khi tới bình cảnh có boss đã từng thắng → vượt luôn, vẫn nhận thưởng lần đầu của kiếp này. */
+  const canSkipGate = (state) => { const b = gateBossFor(state); return !!(b && state.gateEver[b.id] && C.isBottleneck(state) && !state.crippled && !state.trib && !state._bf); };
+  function skipGate(state) {
+    if (!canSkipGate(state)) return null;
+    const b = gateBossFor(state);
+    state.gates[b.id] = true;
+    const first = !state.firstKill[b.id];
+    state.firstKill[b.id] = true;
+    const res = first ? HV.Events.apply(state, b.reward || {}) : [];
+    if (b.tier === 'final') state.ascended = true;
+    C.emit(state, 'gateSkip', { id: b.id, res });
+    return { b, res };
+  }
+  function autoGateTick(state) { if (state.autoGate === false) return; let n = 0; while (n++ < 5 && skipGate(state)); }
+
   /* ---------------- hook ---------------- */
   HV.BREAK_GUARDS.push((s) => !s.crippled && !gateBossFor(s));
   HV.MODS.push((s) => (s.crippled ? { cultX: 0 } : {}));
   HV.TICKS.push(huntTick);
+  HV.TICKS.push(autoGateTick);
   HV.ON_NEW.push((s) => {
     if (!s.gates) s.gates = {};
     if (!s.bossKills) s.bossKills = {};
@@ -547,6 +564,8 @@
     if (s.crippled === undefined) s.crippled = null;
     if (s.hk === undefined) s.hk = 0;
     if (s.danger === undefined) s.danger = 0;
+    if (!s.gateEver) s.gateEver = {};
+    if (s.autoGate === undefined) s.autoGate = true;
   });
   HV.ON_LOAD.push((s) => {
     // save cũ: coi như đã diệt các boss chặn đường ở cảnh giới thấp hơn hiện tại
@@ -556,10 +575,16 @@
       s.crippled = null; s.bfPending = null;
       s.migr = 'done';
     }
+    // v1.5: save cũ — mọi boss chặn đường dưới cảnh giới cao nhất từng đạt coi như đã thắng
+    if (!s.gateEverInit) {
+      const rm = C.realmOf(s.maxLevel || s.level);
+      HV.BOSSES.forEach((b) => { if ((b.tier === 'gate' || b.tier === 'final') && (b.gate < rm || s.gates[b.id])) s.gateEver[b.id] = true; });
+      s.gateEverInit = true;
+    }
     // thoát trang giữa trận boss chặn đường = thua
     if (s.bfPending) { s.crippled = s.bfPending; s.bfPending = null; s.hunt = false; }
   });
   HV.ON_REBIRTH.push((s) => { s.gates = {}; s.firstKill = {}; s.crippled = null; s.bfPending = null; s.hunt = false; s._hf = null; });
 
-  HV.Combat = { dangerOf, peakOf, BOSS, bossLevel, playerEl, newFight, step, run, act, mobDef, gateBossFor, bossAvailable, respawnLeft, localBosses, startBoss, finishBoss, predict };
+  HV.Combat = { dangerOf, peakOf, BOSS, bossLevel, playerEl, newFight, step, run, act, mobDef, gateBossFor, canSkipGate, skipGate, bossAvailable, respawnLeft, localBosses, startBoss, finishBoss, predict };
 })(typeof window !== 'undefined' ? window : globalThis);

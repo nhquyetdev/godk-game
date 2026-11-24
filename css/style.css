@@ -506,3 +506,10 @@ table.stats td:last-child .btn { margin-left: 3px; }
 .affixes { display: grid; gap: 4px; margin: 6px 0 10px; padding: 8px 10px; border: 1px solid rgba(232,90,140,.35); border-radius: 10px; background: rgba(42,22,34,.5); text-align: left; }
 .towerbox { border-color: rgba(255,215,106,.4); background: linear-gradient(180deg, rgba(255,215,106,.06), transparent); }
 .col-btns { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
+
+/* v1.5 */
+.jade-t { color: #8ff0c6; display: block; }
+label.check { display: flex; gap: 8px; align-items: center; margin: 10px 0 2px; cursor: pointer; }
+.mapsw button { font-size: .85rem; padding: 8px 4px; }
+.vnmap.tg .tgcloud ellipse { fill: #e8e2f4; opacity: .12; }
+.vnmap.tg .isl { fill: #d8b56a; opacity: .55; font-size: 11px; letter-spacing: 2px; text-anchor: start; font-style: normal; }

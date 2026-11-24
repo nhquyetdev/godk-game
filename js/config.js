@@ -7,7 +7,7 @@
 (function (G) {
   const HV = (G.HV = G.HV || {});
   HV.CONFIG = {
-    FIREBASE_DB_URL: 'https://huyen-viet-default-rtdb.asia-southeast1.firebasedatabase.app/',
+    FIREBASE_DB_URL: '',
     LEADERBOARD_SIZE: 50,
     SAVE_KEY: 'huyenviet_save_v1',
     // Nút "Ủng hộ" — sửa link tại đây

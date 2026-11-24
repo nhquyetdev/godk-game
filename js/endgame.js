@@ -33,9 +33,31 @@
   HV.BOSSES.forEach((b) => {
     if (!/^vocuc\d+$/.test(b.id)) return;
     const n = +b.id.slice(5);
-    b.affixes = pickAffixes(1000 + n, Math.min(4, 1 + Math.floor((n + 1) / 4)));
-    b.hpM *= 1 + 0.03 * n;
-    b.atkM *= 1 + 0.015 * n;
+    b.affixes = pickAffixes(1000 + n, Math.min(4, 1 + Math.floor((n + 1) / 4)) + (b.lord ? 1 : 0));
+    b.hpM *= (1 + 0.03 * n) * (b.lord ? 1.25 : 1);
+    b.atkM *= (1 + 0.015 * n) * (b.lord ? 1.08 : 1);
+    if (b.lord) b.reward = { perm: { hp: 0.1, atk: 0.1, def: 0.1 }, stones: 5000, sxp: 400 };
+  });
+
+  /* ---------- v1.5 · Hồng Hoang: boss chặn đường mỗi cảnh giới (4–5 Ác Tính) ---------- */
+  const sk5 = (vi, en, kind, m, cast, x) => Object.assign({ vi, en, kind, m, cast }, x || {});
+  const HH = [
+    ['🪓', 'Khai Thiên Cự Thần', 'Sky-Cleaving Titan', 'kim'], ['🌋', 'Tịch Địa Hỏa Mẫu', 'Earth-Parting Fire Mother', 'hoa'], ['🗿', 'Trụ Thiên Cổ Thần', 'Ancient Sky-Pillar God', 'tho'],
+    ['🐋', 'Định Hải Cự Kình', 'Sea-Calming Leviathan', 'thuy'], ['☀', 'Kim Ô Thập Nhật', 'Ten Golden Sun-Crows', 'hoa'], ['🌌', 'Tinh Hà Thôn Phệ Thú', 'Star-Devouring Beast', 'thuy'],
+    ['🌀', 'Vạn Giới Lữ Khách', 'Wanderer of Myriad Worlds', 'moc'], ['📜', 'Thánh Nhân Ảnh Thân', 'Shadow of the Sage', 'kim'], ['💀', 'Bất Hủ Cốt Vương', 'Undying Bone King', 'tho'],
+    ['🌑', 'Hỗn Độn Thần Ma', 'Chaos God-Demon', null], ['🌠', 'Siêu Thoát Tâm Ma', 'Heart Demon of Transcendence', 'hoa'], ['☯', 'Huyền Việt Thủy Tổ Chi Ảnh', 'Shadow of the First Ancestor', null],
+  ];
+  HV.REALMS.forEach((r, i) => {
+    if (!r.primeval) return;
+    const k = r.primeval, v = HH[k - 1];
+    const b = { id: 'hh' + k, tier: 'gate', gate: i, icon: v[0], el: v[3], hVi: 'Hồng Hoang', hEn: 'Primeval', lord: k % 4 === 0,
+      vi: v[1], en: v[2], aVi: r.vi, aEn: r.en, dVi: 'Kẻ canh giữ cảnh giới ' + r.vi + ' của Hồng Hoang.', dEn: 'Guardian of the ' + r.en + ' realm of the Primeval.',
+      hpM: (24 + 1.6 * k) * (k % 4 === 0 ? 1.25 : 1), atkM: 1.3 + 0.035 * k, castEvery: 3.4, affixes: pickAffixes(5000 + k, Math.min(5, 4 + Math.floor(k / 6))),
+      skills: [sk5('Khai Thiên Trảm', 'Sky-Cleave', 'hit', 3.4, 1.3), sk5('Hồng Hoang Ấn', 'Primeval Seal', 'seal', 1.6, 1.4, { dur: 5 }), sk5('Định Thân', 'Bind', 'bind', 1.6, 1.3, { dur: 1.8 }), sk5('Hỗn Mang Khí', 'Chaos Qi', 'dot', 1.4, 1.3, { v: 0.6, dur: 5 }), sk5('Tự Lành', 'Mend', 'heal', 0, 1.8, { v: 0.05 })],
+      phases: [{ at: 0.75, vi: 'Trời đất rung chuyển', en: 'Heaven and earth shake', env: { dot: 0.006, fog: 1 } }, { at: 0.5, vi: 'Hồng hoang chi lực', en: 'Power of the Primeval', power: { atk: 1.7, cast: 1.5 } },
+        { at: 0.25, vi: 'Diệt Thế', en: 'World End', ult: sk5('Diệt Thế', 'World End', 'ult', 6.0, 1.9, { unint: true }) }],
+      reward: { perm: { hp: 0.12, atk: 0.12, def: 0.12 }, stones: 8000, sxp: 600 }, items: { vi: 'Hồng Hoang Tinh Phách', en: 'Primeval Soul Crystal' } };
+    HV.BOSSES.push(b); HV.Combat.BOSS[b.id] = b;
   });
 
   /* ---------- Thông Thiên Tháp: tháp vô tận ----------

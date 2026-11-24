@@ -975,8 +975,9 @@
       const L = HV.Combat.bossLevel(b, S);
       return `<div class="bossrow gate">${bossIcon(b)}<div class="bi"><b>${HV.nm(b)}</b><small>${t('boss_lv', { l: L })} · ${HV.lang === 'en' ? b.hEn : b.hVi} · ${HV.lang === 'en' ? b.aEn : b.aVi}</small>${affixChips(b.affixes)}
         ${done ? `<small class="good-t">${t('gate_done')}</small>` : avail ? `<small class="bad-t">${t('gate_warn')}</small>` : `<small class="muted">${t('gate_wait', { s: realmName(r) + ' · ' + stageName(r, 99) })}</small>`}
-        ${pr != null && !done ? `<small class="gold-s">${t('predict_res', { p: Math.round(pr * 100) })}</small>` : ''}</div>
-        <div class="ba">${done ? '✓' : `<button class="btn xs" data-predict="${b.id}" ${S.crippled ? 'disabled' : ''}>${t('predict')}</button><button class="btn gold xs" data-boss="${b.id}" ${avail ? '' : 'disabled'}>${t('challenge')}</button>`}</div></div>`;
+        ${pr != null && !done ? `<small class="gold-s">${t('predict_res', { p: Math.round(pr * 100) })}</small>` : ''}
+        ${!done && S.gateEver[b.id] ? `<small class="jade-t">⏭ ${t('gate_ever')}</small>` : ''}</div>
+        <div class="ba">${done ? '✓' : `<button class="btn xs" data-predict="${b.id}" ${S.crippled ? 'disabled' : ''}>${t('predict')}</button><button class="btn gold xs" data-boss="${b.id}" ${avail ? '' : 'disabled'}>${t('challenge')}</button>${S.gateEver[b.id] ? `<button class="btn jade xs" data-skipgate="1" ${HV.Combat.canSkipGate(S) ? '' : 'disabled'}>⏭ ${t('gate_skip')}</button>` : ''}`}</div></div>`;
     }).join('');
   }
   function localBossesHtml() {
@@ -1048,6 +1049,8 @@
       if (dgb && !dgb.disabled) { if (HV.Dungeon.start(S)) { saveLocal(); openBossFight(); } return; }
       const db = e.target.closest('[data-danger]');
       if (db) { S.danger = +db.dataset.danger; S._hf = null; renderTab(); return; }
+      const sgb = e.target.closest('[data-skipgate]');
+      if (sgb && !sgb.disabled) { HV.Combat.skipGate(S); saveLocal(); refresh(true); return; }
       const pb = e.target.closest('[data-predict]');
       if (pb && !pb.disabled) {
         pb.disabled = true;
@@ -1435,12 +1438,16 @@
     return (list || []).map((a) => { const A = HV.AFFIXES[a]; return A ? `<span class="chip affix" title="${esc(HV.ds(A))}">${A.icon} ${HV.nm(A)}</span>` : ''; }).join('');
   }
   function viewMap() {
-    const m2 = HV.Map.map2Open(S);
-    const w = m2 ? (mapWorld || HV.Map.mapOf(S.loc)) : 1;
-    const sel0 = mapSel && HV.Map.mapOf(mapSel) === w ? mapSel : (HV.Map.mapOf(S.loc) === w ? S.loc : (w === 2 ? 'lao' : 'bacbo'));
-    const tog = `<div class="seg mapsw"><button data-mw="1" class="${w === 1 ? 'on' : ''}">🇻🇳 ${t('map_vn')}</button><button data-mw="2" class="${w === 2 ? 'on' : ''}" ${m2 ? '' : 'disabled'}>🌏 ${t('map_sea')}${m2 ? '' : ' 🔒'}</button></div>`;
-    if (w === 2) return `${tog}<div class="map-wrap">${HV.Map.svg2(S, sel0)}</div><div id="mapDetail">${regionDetail(sel0)}</div>`;
-    return `${tog}${m2 ? '' : `<small class="muted center-block">${t('map_sea_lock', { r: realmName(HV.MAP2_REALM) })}</small>`}` + viewMap1();
+    const maps = HV.MAPS;
+    let w = mapWorld || HV.Map.mapOf(S.loc);
+    const M = maps.find((m) => m.id === w && m.open(S)) || maps[0];
+    w = M.id;
+    const sel0 = mapSel && HV.Map.mapOf(mapSel) === w ? mapSel : (HV.Map.mapOf(S.loc) === w ? S.loc : M.def);
+    const tog = `<div class="seg mapsw">${maps.map((m) => { const op = m.open(S); return `<button data-mw="${m.id}" class="${w === m.id ? 'on' : ''}" ${op ? '' : 'disabled'}>${m.icon} ${HV.nm(m)}${op ? '' : ' 🔒'}</button>`; }).join('')}</div>`;
+    const nextLock = maps.find((m) => !m.open(S));
+    const hint = nextLock ? `<small class="muted center-block">${t('map_lock', { m: HV.nm(nextLock), r: reqText(nextLock.realm).replace(/^[^:]*:\s*/, '') })}</small>` : '';
+    if (w === 1) return tog + hint + viewMap1();
+    return `${tog}${hint}<div class="map-wrap">${M.svg(S, sel0)}</div><div id="mapDetail">${regionDetail(sel0)}</div>`;
   }
   function viewMap1() {
     const sel = mapSel || S.loc;
@@ -1574,6 +1581,8 @@
       </div>
       <div class="panel reb"><h3>♻ ${t('rebirth')}</h3><p>${t('rebirth_desc')}</p><p class="muted">${t('rebirth_req', { r: HV.nm(rr), l: HV.REBIRTH_LEVEL })}</p>
         ${dqHtml()}<p class="gold-t">${t('dq_next', { n: fmt(C.dqGain(S.level)) })}</p>
+        <label class="check"><input type="checkbox" id="autoGate" ${S.autoGate !== false ? 'checked' : ''}> ${t('auto_gate')}</label>
+        <small class="muted">${t('auto_gate_desc', { n: Object.keys(S.gateEver || {}).length })}</small>
         <button class="btn gold" id="doReb" data-dis="canRebirth">♻ ${t('rebirth')}</button></div>
       <div class="panel"><h3>${t('stats_title')}</h3><table class="stats">
         <tr><td>${t('st_max')}</td><td class="num">${S.maxLevel} · ${fullRealm(S.maxLevel)}</td></tr>
@@ -1600,6 +1609,7 @@
       try { const s = C.deserialize(decodeURIComponent(escape(atob(b.value.trim())))); S = s; saveLocal(); toast(t('import_ok'), 'good'); renderShell(); }
       catch (e) { toast(t('import_fail'), 'bad'); }
     };
+    $('#autoGate').onchange = (e) => { S.autoGate = e.target.checked; saveLocal(); };
     $('#doReb').onclick = async () => {
       if (S.crippled) { showCreate('rebirth'); return; } if (C.canRebirth(S) && (await confirmBox(t('rebirth_confirm')))) showCreate('rebirth'); };
     $('#wipe').onclick = async () => {
@@ -1630,6 +1640,7 @@
         case 'mobKill': if (e.data.elite) toast(t('elite_kill', { n: HV.nm(e.data.mob), r: effText(e.data.res) }), 'jade'); break;
         case 'mobLose': toast(t('hunt_lost', { n: HV.nm(e.data.mob) }) + `<br><small>${t('eff_loseT', { n: fmt(e.data.lost || 0) })}</small>`, 'bad'); break;
         case 'crippled': rerender = true; break;
+        case 'gateSkip': { const b = HV.Combat.BOSS[e.data.id]; toast(t('gate_skipped', { n: HV.nm(b) }) + (e.data.res && e.data.res.length ? `<br><small>${effText(e.data.res)}</small>` : ''), 'jade'); rerender = true; break; }
         case 'questDone': toast(t('quest_done'), 'gold'); break;
         case 'dgFloor': toast(t('dg_floor_up', { f: e.data.floor }), 'jade'); break;
         case 'skillup': {

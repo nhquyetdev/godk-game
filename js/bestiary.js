@@ -247,14 +247,27 @@
   /* ===== Vô Cực: boss chặn đường sinh tự động cho mỗi cảnh giới vô tận ===== */
   const VC = [
     ['👤', 'Hư Không Ma Ảnh', 'Void Phantom', 'thuy'], ['😈', 'Vạn Kiếp Tâm Ma', 'Myriad Calamity Demon', 'hoa'],
-    ['🦣', 'Hỗn Nguyên Cự Thú', 'Primordial Behemoth', 'tho'], ['🗡', 'Thái Hư Thần Tướng', 'Great Void General', 'kim'], ['🐉', 'Diệt Thế Ma Long', 'World-Ending Dragon', 'moc'],
+    ['🦣', 'Cổ Hoang Cự Thú', 'Ancient Wild Behemoth', 'tho'], ['🗡', 'Thiên Ngoại Thần Tướng', 'Outer-Heaven General', 'kim'], ['🐉', 'Diệt Thế Ma Long', 'World-Ending Dragon', 'moc'],
   ];
+  // v1.5: Đạo Cảnh Chủ — boss cuối mỗi Đạo Cảnh (tầng 5, 10, … 40), mạnh hơn và có thêm 1 Ác Tính
+  const LORDS = {
+    1: ['🐲', 'Vô Cực Ma Long Chi Tổ', 'Ancestral Dragon of the Limitless', 'moc', 'Tổ của mọi ma long, canh giữ cửa ra của Vô Cực.', 'Ancestor of all demon dragons, guarding the exit of the Limitless.'],
+    2: ['🧙', 'Hỗn Nguyên Lão Tổ', 'Elder of Primal Unity', 'tho', 'Lão tổ đã hợp nhất âm dương từ trước khi có Huyền Việt.', 'An elder who merged yin and yang before Huyền Việt existed.'],
+    3: ['🦄', 'Hồng Mông Kỳ Lân', 'Qilin of the Primordial Mist', 'hoa', 'Thánh thú sinh ra từ màn sương đầu tiên của trời đất.', 'A holy beast born from the first mist of the world.'],
+    4: ['⚔', 'Thái Hư Kiếm Đế', 'Sword Emperor of the Great Void', 'kim', 'Một kiếm chém đứt thời gian.', 'One stroke of his sword cuts time.'],
+    5: ['🌺', 'Tạo Hóa Ảnh Mẫu', 'Shadow Mother of Creation', 'moc', 'Cái bóng của đấng tạo hóa, sinh ra vạn vật rồi nuốt lại.', 'The shadow of creation, birthing all things and devouring them again.'],
+    6: ['☸', 'Luân Hồi Chuyển Thế Vương', 'King of the Turning Wheel', 'thuy', 'Kẻ xoay bánh xe luân hồi, phán ai được tái sinh.', 'He turns the wheel of rebirth and judges who returns.'],
+    7: ['⏳', 'Vĩnh Hằng Thời Thần', 'Eternal Lord of Time', 'tho', 'Thần thời gian — đánh bại ngài nghĩa là vượt khỏi năm tháng.', 'The god of time: to defeat him is to step beyond the years.'],
+    8: ['👿', 'Chí Tôn Thiên Ma', 'Supreme Heavenly Demon', 'hoa', 'Ma đầu ngồi trên đỉnh Vô Cực, chờ kẻ đến thay thế mình.', 'The demon on the summit of the Limitless, waiting for a successor.'],
+  };
   HV.REALMS.forEach((r, i) => {
     if (!r.endless) return;
-    const v = VC[(r.endless - 1) % VC.length], n = r.endless;
-    HV.BOSSES.push({ id: 'vocuc' + n, tier: 'gate', gate: i, icon: v[0], el: v[3], hVi: 'Vô Cực', hEn: 'Limitless',
-      vi: v[1] + ' · Đệ ' + n, en: v[2] + ' · ' + n, aVi: r.vi, aEn: r.en,
-      dVi: 'Kẻ canh giữ tầng thứ ' + n + ' của Vô Cực.', dEn: 'Guardian of Limitless layer ' + n + '.',
+    const n = r.endless, lord = LORDS[n / 5];
+    const v = lord || VC[(n - 1) % VC.length];
+    const ln = HV.VC_LINES[r.line] || HV.VC_LINES[0];
+    HV.BOSSES.push({ id: 'vocuc' + n, tier: 'gate', gate: i, icon: v[0], el: v[3], hVi: lord ? 'Đạo Cảnh Chủ' : 'Vô Cực', hEn: lord ? 'Stage Lord' : 'Limitless', lord: !!lord,
+      vi: lord ? '👑 ' + v[1] : v[1] + ' · ' + r.vi, en: lord ? '👑 ' + v[2] : v[2] + ' · ' + r.en, aVi: r.vi, aEn: r.en,
+      dVi: lord ? v[4] : 'Kẻ canh giữ ' + r.vi + ' (Vô Cực tầng ' + n + ').', dEn: lord ? v[5] : 'Guardian of ' + r.en + ' (Limitless layer ' + n + ').',
       hpM: 6.5 + 0.1 * n, atkM: 0.62 + 0.004 * n, castEvery: 3.8,
       skills: [sk('Hư Không Trảm', 'Void Slash', 'hit', 3.2, 1.3), sk('Vô Cực Phong Ấn', 'Limitless Seal', 'seal', 1.6, 1.4, { dur: 5 }), sk('Hỗn Độn Hồi Nguyên', 'Chaos Restore', 'heal', 0, 1.8, { v: 0.06 }), sk('Diệt Thế Khí', 'Doom Qi', 'dot', 1.4, 1.3, { v: 0.55, dur: 5 })],
       phases: [P2('Hư không sụp đổ', 'The void collapses', { dot: 0.006, fog: 1 }), P3('Vô Cực chi lực', 'Power of the Limitless', 1.65, 1.45), P4('Tận Thế', 'The End', sk('Tận Thế', 'Apocalypse', 'ult', 5.6, 1.9, { unint: true }))],

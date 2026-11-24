@@ -133,7 +133,7 @@
 
   /* ---------- tính toán ---------- */
   const P = {
-    total(s) { return 3 + HV.Core.realmOf(s.maxLevel || s.level || 1) + (s.rebirths || 0); },
+    total(s) { return 3 + HV.Core.realmOf(s.maxLevel || s.level || 1) + (s.rebirths || 0) + Math.floor((s.towerBest || 0) / 25); }, // v1.5: +1 điểm mỗi 25 tầng Tháp
     used(s) { return HV.PATH_IDS.reduce((a, id) => a + (s.paths.pts[id] || 0), 0); },
     free(s) { return Math.max(0, P.total(s) - P.used(s)); },
     eff(s, id) { return s.paths.main === id ? 1 : s.paths.sub === id ? 0.5 : 0; },

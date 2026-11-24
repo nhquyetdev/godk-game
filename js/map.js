@@ -148,7 +148,7 @@
       <text x="${P([114.3, 11.0])[0]}" y="${P([114.3, 11.0])[1]}" class="isl">Trường Sa</text>`;
     // khu vực
     HV.REGIONS.forEach((r) => {
-      if (r.map === 2) return;
+      if (r.map && r.map !== 1) return;
       const [x, y] = P(r.pos);
       const open = regionOpen(state, r);
       const isCur = cur === r.id, isSel = sel === r.id;
@@ -160,7 +160,7 @@
       </g>`;
     });
     HV.SPOTS.forEach((sp) => {
-      if (!spotOpen(state, sp) || region(sp.region).map === 2) return;
+      if (!spotOpen(state, sp) || (region(sp.region).map || 1) !== 1) return;
       const [x, y] = P(sp.pos);
       s += `<g class="sp ${state.spot === sp.id ? 'cur' : ''}" data-region="${sp.region}" data-spot="${sp.id}"><rect x="${x - 5}" y="${y - 5}" width="10" height="10" transform="rotate(45 ${x} ${y})"/><circle cx="${x}" cy="${y}" r="11" fill="transparent"/></g>`;
     });

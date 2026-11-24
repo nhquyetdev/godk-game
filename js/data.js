@@ -58,11 +58,43 @@
   HV.ENDLESS_COUNT = 40;
   const HAN_NUM = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
   const hanNum = (n) => (n <= 10 ? HAN_NUM[n] : n < 20 ? '十' + HAN_NUM[n - 10] : HAN_NUM[Math.floor(n / 10)] + '十' + (n % 10 ? HAN_NUM[n % 10] : ''));
+  /* v1.5: 40 tầng Vô Cực chia thành 8 Đạo Cảnh (mỗi Đạo Cảnh 5 cảnh giới). Chỉ đổi tên — cấp độ giữ nguyên. */
+  HV.VC_LINES = [
+    { han: '無極', vi: 'Vô Cực', en: 'Limitless', dVi: 'Bước qua Đạo Tổ, con đường không còn điểm cuối.', dEn: 'Past the Dao Ancestor, the road has no end.' },
+    { han: '混元', vi: 'Hỗn Nguyên', en: 'Primal Unity', dVi: 'Âm dương hợp nhất, vạn pháp quy về một.', dEn: 'Yin and yang merge; every law returns to one.' },
+    { han: '鴻蒙', vi: 'Hồng Mông', en: 'Primordial Mist', dVi: 'Màn sương nguyên thủy trước khi trời đất phân chia.', dEn: 'The first mist, before heaven and earth parted.' },
+    { han: '太虛', vi: 'Thái Hư', en: 'Great Void', dVi: 'Hư không vô tận — nơi thời gian không chảy.', dEn: 'An endless void where time does not flow.' },
+    { han: '造化', vi: 'Tạo Hóa', en: 'Creation', dVi: 'Nắm quyền tạo hóa, một niệm sinh ra thế giới.', dEn: 'Holding creation: one thought births a world.' },
+    { han: '輪迴', vi: 'Luân Hồi', en: 'Samsara', dVi: 'Đứng trên vòng luân hồi, nhìn sinh tử như bọt nước.', dEn: 'Standing above the wheel of rebirth.' },
+    { han: '永恆', vi: 'Vĩnh Hằng', en: 'Eternity', dVi: 'Bất diệt cùng thời gian.', dEn: 'Undying alongside time itself.' },
+    { han: '至尊', vi: 'Chí Tôn', en: 'Supreme', dVi: 'Đỉnh cao của Vô Cực — chỉ một người được đứng ở đây.', dEn: 'The summit of the Limitless: room for one alone.' },
+  ];
+  const SUB_VI = ['Nhất', 'Nhị', 'Tam', 'Tứ', 'Ngũ'], SUB_HAN = ['一', '二', '三', '四', '五'];
   for (let i = 1; i <= HV.ENDLESS_COUNT; i++) {
-    HV.REALMS.push({ tier: 6, endless: i, han: '無極' + hanNum(i) + '境',
-      vi: 'Vô Cực · Đệ ' + i + ' Cảnh', en: 'Limitless · Realm ' + i,
-      dVi: 'Tầng thứ ' + i + ' của Vô Cực — mỗi bước là một thế giới mới.', dEn: 'Layer ' + i + ' of the Limitless: each step is a new world.' });
+    const ln = HV.VC_LINES[Math.floor((i - 1) / 5)] || HV.VC_LINES[HV.VC_LINES.length - 1], k = (i - 1) % 5;
+    HV.REALMS.push({ tier: 6, endless: i, line: Math.floor((i - 1) / 5), han: ln.han + SUB_HAN[k] + '境',
+      vi: ln.vi + ' · ' + SUB_VI[k] + ' Cảnh', en: ln.en + ' · Realm ' + (k + 1),
+      dVi: 'Vô Cực tầng ' + i + ' — ' + ln.dVi, dEn: 'Limitless layer ' + i + ': ' + ln.dEn });
   }
+  void hanNum;
+
+  /* v1.5 · Tier 7 · Hồng Hoang — sau Vô Cực 40. Thêm cảnh giới mới: thêm vào CUỐI mảng này. */
+  HV.TIERS.push({ n: 60, vi: 'Hồng Hoang', en: 'Primeval', subVi: 'Thời hồng hoang trước khi có trời đất — tự tay khai mở thế giới', subEn: 'The age before heaven and earth: opening a world by your own hand', aura: '#c08bff' });
+  [
+    ['開天', 'Khai Thiên', 'Sky-Opening', 'Chém mở bầu trời đầu tiên', 'Cleaving open the first sky'],
+    ['闢地', 'Tịch Địa', 'Earth-Parting', 'Tách mặt đất khỏi hỗn mang', 'Parting the earth from chaos'],
+    ['柱天', 'Trụ Thiên', 'Heaven Pillar', 'Như Thần Trụ Trời, đội trời đứng giữa đất', 'Like the Sky-Pillar God, holding up the heavens'],
+    ['定海', 'Định Hải', 'Sea-Calming', 'Trấn định tứ hải, sóng dữ phải lặng', 'Calming the four seas'],
+    ['日月', 'Nhật Nguyệt', 'Sun and Moon', 'Thắp mặt trời, treo mặt trăng', 'Lighting the sun, hanging the moon'],
+    ['星河', 'Tinh Hà', 'Star River', 'Rải sao thành sông Ngân', 'Scattering stars into the Milky Way'],
+    ['萬界', 'Vạn Giới', 'Myriad Worlds', 'Một thân xuyên qua vạn giới', 'One body crossing ten thousand worlds'],
+    ['聖人', 'Thánh Nhân', 'Sage', 'Lời nói thành pháp tắc', 'Words become law'],
+    ['不朽', 'Bất Hủ', 'Undying', 'Không gì có thể bào mòn', 'Nothing can wear you away'],
+    ['混沌', 'Hỗn Độn', 'Chaos', 'Trở về hỗn độn, rồi vượt lên nó', 'Returning to chaos, then rising above it'],
+    ['超脫', 'Siêu Thoát', 'Transcendence', 'Thoát khỏi mọi ràng buộc của Tam Giới', 'Free of every bond of the Three Realms'],
+    ['玄越始祖', 'Huyền Việt Thủy Tổ', 'First Ancestor of Huyền Việt', 'Trở thành tổ của cả thế giới Huyền Việt', 'Become the ancestor of the whole Huyền Việt world'],
+  ].forEach(([han, vi, en, dVi, dEn], k) => HV.REALMS.push({ tier: 7, primeval: k + 1, han, vi, en, dVi, dEn }));
+  HV.HH_START = HV.MAIN_REALMS + HV.ENDLESS_COUNT; // index cảnh giới đầu tiên của Hồng Hoang (65)
 
   /* ---------- trọng (cấp nhỏ) ---------- */
   const VN_NUM = ['', 'Nhất', 'Nhị', 'Tam', 'Tứ', 'Ngũ', 'Lục', 'Thất', 'Bát', 'Cửu', 'Thập'];
