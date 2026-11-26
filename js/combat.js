@@ -137,7 +137,13 @@
   function newFight(state, def, L, kind) {
     const F = { kind, t: 0, P: makePlayer(state), E: makeEnemy(def, L), done: false, win: false, fx: [], log: [], auto: true, aiSkill: 0.55, plan: null, limit: kind === 'mob' ? 60 : 150, enraged: false, uses: {}, traps: 0 };
     applyPaths(F, state);
-    if (def.affixes && def.affixes.length) applyAffixes(F, def.affixes);
+    (HV.FIGHT_HOOKS || []).forEach((h) => h(F, state));
+    if (def.affixes && def.affixes.length) {
+      const imm = HV.affixImmune ? HV.affixImmune(state) : {};
+      const list = def.affixes.filter((a) => !imm[a]);
+      F.immuned = def.affixes.filter((a) => imm[a]);
+      if (list.length) applyAffixes(F, list);
+    }
     return F;
   }
 
@@ -330,7 +336,7 @@
     }
     if (P.tali && P.stunT <= 0) {
       P.tali.t -= dt;
-      if (P.tali.t <= 0) { P.tali.t = 3; const pr = P.pierce; P.pierce = Math.max(pr, 0.5); playerHit(F, P.tali.m, false, {}); P.pierce = pr; fx(F, { t: 'tali' }); }
+      if (P.tali.t <= 0) { P.tali.t = P.taliItv || 3; const pr = P.pierce; P.pierce = Math.max(pr, 0.5); playerHit(F, P.tali.m, false, {}); P.pierce = pr; fx(F, { t: 'tali' }); }
     }
     // hiệu ứng nguyên tố trên địch
     if (E.burnT > 0) { E.hp -= E.burnV * dt; E.burnT -= dt; }
@@ -545,6 +551,7 @@
     state.firstKill[b.id] = true;
     const res = first ? HV.Events.apply(state, b.reward || {}) : [];
     if (b.tier === 'final') state.ascended = true;
+    (HV.KILL_HOOKS || []).forEach((f) => f(state, 'gateSkip', b));
     C.emit(state, 'gateSkip', { id: b.id, res });
     return { b, res };
   }

@@ -302,6 +302,12 @@
       case 'huntLbl': return S.hunt ? '⏸ ' + t('hunt_stop') : '▶ ' + t('hunt_off');
       case 'hk': return fmt(S.hk || 0);
       case 'localBosses': return localBossesHtml();
+      case 'hellStatus': {
+        if (!HV.Hell.open(S)) return `<p class="muted">🔒 ${reqText(HV.HELL.realm)}</p>`;
+        const cd = HV.Hell.cdLeft(S), d = HV.Hell.floorDef(S, 1), dl = HV.Hell.floorDef(S, HV.HELL.floors);
+        return `<small>${t('hell_today')}: ${affixChips(dl.affixes)}</small><small class="muted">${t('hell_eq', { a: HV.Hell.towerEq(S, 1), b: HV.Hell.towerEq(S, HV.HELL.floors) })}</small>
+          <div class="row between"><small>${t('hell_reward')}</small><button class="btn gold sm" data-hell="1" ${HV.Hell.canStart(S) && S.injury <= 0 ? '' : 'disabled'}>${cd > 0 ? t('respawn', { t: fmtTime(cd) }) : t('dg_enter')}</button></div>`;
+      }
       case 'towerStatus': {
         if (!HV.Tower.open(S)) return `<p class="muted">🔒 ${t('req', { r: realmName(HV.Tower.realm) })}</p>`;
         const f = HV.Tower.next(S), d = HV.Tower.floorDef(f);
@@ -352,6 +358,7 @@
       case 'skglobal': { const n = C.totalSkillLevels(S); return t('skill_global', { n, p: (n * 0.01).toFixed(2) }); }
       case 'pown': return S.pills[b] + (HV.PILLS[b].max ? '/' + HV.PILLS[b].max : '');
       case 'pcost': return fmt(C.pillCost(b, S.level));
+      case 'forge': return HV.Equip.canForge(S, b);
       case 'canbuy': return S.stones >= C.pillCost(b, S.level) && !(HV.PILLS[b].max && S.pills[b] >= HV.PILLS[b].max);
       case 'canuse': return b === 'tukhi' ? S.pills.tukhi > 0 : b === 'hoithuong' ? S.pills.hoithuong > 0 && S.injury > 0 : false;
       case 'canRebirth': return C.canRebirth(S);
@@ -1027,6 +1034,8 @@
         <div data-h="huntLive"></div>
         <small class="muted">${t('hunt_kills')}: <b data-b="hk"></b></small>
       </div>
+      <div class="panel hellbox"><div class="row between"><h3>${HV.HELL.icon} ${HV.nm(HV.HELL)}</h3><span class="chip bad">${t('hell_best', { n: S.hellBest || 0 })}</span></div>
+        <small class="muted">${HV.ds(HV.HELL)}</small><div data-h="hellStatus"></div></div>
       <div class="panel towerbox"><div class="row between"><h3>🗼 ${t('tw_title')}</h3><span class="chip gold">${t('tw_best', { n: S.towerBest || 0 })}</span></div>
         <small class="muted">${t('tw_desc')}</small><div data-h="towerStatus"></div></div>
       <div class="panel dgbox"><div class="row between"><h3>${HV.DUNGEON.icon} ${HV.nm(HV.DUNGEON)}</h3><span class="chip">${t('dg_best', { n: S.dgBest || 0 })}</span></div>
@@ -1043,6 +1052,8 @@
     $('#view').onclick = async (e) => {
       const rb = e.target.closest('[data-reborn]');
       if (rb) { showCreate('rebirth'); return; }
+      const hlb = e.target.closest('[data-hell]');
+      if (hlb && !hlb.disabled) { if (HV.Hell.start(S)) { saveLocal(); openBossFight(); } return; }
       const twb = e.target.closest('[data-tw]');
       if (twb && !twb.disabled) { if (HV.Tower.start(S)) openBossFight(); return; }
       const dgb = e.target.closest('[data-dg]');
@@ -1080,7 +1091,7 @@
       <small>${t('boss_lv', { l: HV.Combat.bossLevel(b, S) })} · ${HV.lang === 'en' ? b.hEn : b.hVi}${b.aVi ? ' · ' + (HV.lang === 'en' ? b.aEn : b.aVi) : ''}</small>
       <p>${HV.ds(b)}</p>
       <div class="row center-row">${elBadge(pe)} vs ${elBadge(b.el)} ${matchup(pe, b.el)}</div>
-      ${b.affixes && b.affixes.length ? `<div class="lbl">${t('affixes')}</div><div class="affixes">${b.affixes.map((a) => { const A = HV.AFFIXES[a]; return `<div><b>${A.icon} ${HV.nm(A)}</b> <small class="muted">${HV.ds(A)}</small></div>`; }).join('')}</div>` : ''}
+      ${b.affixes && b.affixes.length ? `<div class="lbl">${t('affixes')}</div><div class="affixes">${b.affixes.map((a) => { const A = HV.AFFIXES[a], im = (HV.affixImmune ? HV.affixImmune(S) : {})[a]; return `<div class="${im ? 'immune' : ''}"><b>${A.icon} ${HV.nm(A)}</b> <small class="muted">${HV.ds(A)}</small>${im ? ` <small class="jade-t inl">🛡 ${t('kb_immune')}</small>` : ''}</div>`; }).join('')}</div>` : ''}
       <div class="cols"><div><div class="lbl">Skills</div><ul>${skills}</ul></div>${phases ? `<div><div class="lbl">Phases</div><ul><li><b>P1</b> —</li>${phases}</ul></div>` : ''}</div>
       <small class="muted">${t('boss_items', { i: HV.lang === 'en' ? b.items.en : b.items.vi })}${b.reward.perm ? ' · ' + effPreview(b.reward) : ''}</small>
       ${gate ? `<p class="bad-t">${t('gate_warn')}</p>` : ''}
@@ -1100,7 +1111,7 @@
     const ticks = (b.phases || []).map((p) => `<i class="tick" style="left:${p.at * 100}%"></i>`).join('');
     const acts = C.activesOf(S);
     F.auto = !!S.autoDef;
-    const dgTxt = F.tower ? '' : S._dg ? `<span class="chip gold">${HV.DUNGEON.icon} ${t('dg_floor', { f: S._dg.floor, n: HV.DUNGEON.floors, i: S._dg.idx + 1, m: HV.Dungeon.fightsPer })}</span>` : '';
+    const dgTxt = F.hell ? `<span class="chip bad">${HV.HELL.icon} ${t('hell_floor', { f: F.hell, n: HV.HELL.floors })}</span>` : F.tower ? '' : S._dg ? `<span class="chip gold">${HV.DUNGEON.icon} ${t('dg_floor', { f: S._dg.floor, n: HV.DUNGEON.floors, i: S._dg.idx + 1, m: HV.Dungeon.fightsPer })}</span>` : '';
     modal(`<div class="bf">
       <div class="bf-top">${dgTxt}<span class="tier-tag" style="--c:${tier.color}">${HV.nm(tier)}</span><b>${HV.nm(b)}</b><span id="bfPhase" class="chip"></span><span id="bfTime" class="muted"></span></div>
       <div class="bf-arena" id="bfArena">
@@ -1182,6 +1193,7 @@
     if (E.sealT > 0) est.push('🔒 ' + t('st_seal'));
     if (F.traps > 0) est.push('🕸 ×' + F.traps);
     (E.affixes || []).forEach((a) => { if (a === 'batkhuat' && !E.revive) return; est.push(HV.AFFIXES[a].icon); });
+    if (F.immuned && F.immuned.length) est.push('🛡' + F.immuned.map((a) => HV.AFFIXES[a].icon).join(''));
     if (P.combo > 1) pst.push('🗡 ×' + P.combo);
     if (E.reflectT > 0) est.push('⟲ ' + t('st_reflect'));
     if (E.buffT > 0) est.push('▲ ' + t('st_buff'));
@@ -1221,7 +1233,16 @@
       if ($('#bfNext')) $('#bfNext').onclick = () => { if (HV.Tower.start(S)) openBossFight(); else { closeModal(); renderTab(); } };
       return;
     }
-    if (F.done && !F.dg && !F.tower && BF.endAt && performance.now() > BF.endAt && !$('#bfResult').innerHTML) {
+    if (F.done && F.hell && BF.endAt && performance.now() > BF.endAt && !$('#bfResult').innerHTML) {
+      const o = HV.Hell.finish(S); saveLocal();
+      $('#bfResult').innerHTML = `<div class="trib-res ${o.win ? 'ok' : 'fail'}"><h3>${HV.HELL.icon} ${o.win ? (o.last ? t('hell_clear') : t('hell_win', { f: o.floor })) : t('hell_lose', { f: o.floor })}</h3>
+        <p class="eff good-t">${o.win ? effText(o.res) : t('eff_injury', { t: fmtTime(60) })}</p>${o.win && !o.last ? `<small class="muted">${t('hell_hp', { p: Math.round(S._hell.hpR * 100) })}</small>` : ''}
+        <div class="row center-row"><button class="btn ghost" id="bfClose">${o.win && !o.last ? t('hell_leave') : t('close')}</button>${o.win && !o.last ? `<button class="btn gold" id="bfNext">${t('tw_next')} ▼</button>` : ''}</div></div>`;
+      $('#bfClose').onclick = async () => { if (S._hell && !(await confirmBox(t('hell_leave_confirm')))) return; HV.Hell.abandon(S); saveLocal(); closeModal(); renderTab(); };
+      if ($('#bfNext')) $('#bfNext').onclick = () => { if (HV.Hell.next(S)) openBossFight(); else { closeModal(); renderTab(); } };
+      return;
+    }
+    if (F.done && !F.dg && !F.tower && !F.hell && BF.endAt && performance.now() > BF.endAt && !$('#bfResult').innerHTML) {
       const b = F.boss;
       const out = HV.Combat.finishBoss(S);
       saveLocal();
@@ -1283,6 +1304,16 @@
     return `<div class="perm"><div class="lbl">${t('loc_bonus')}</div><small>${t('cult_x')} ×${em.cultX.toFixed(2)} · ${t('stone_x')} ×${(em.stoneX || 1).toFixed(2)}${['atk', 'def', 'spi', 'bt', 'trib'].filter((k) => em[k]).map((k) => ` · ${k === 'trib' ? t('tribRes') : STAT_NAME(k)} +${Math.round(em[k] * 100)}%`).join('')}</small>
       <div class="lbl">${t('perm_title')}</div><small>${keys.length ? keys.map((k) => `${STAT_NAME(k)} +${(p[k] * 100).toFixed(1)}%`).join(' · ') : '—'}</small></div>`;
   }
+  /* v1.6: giữ nút để lặp liên tục (tăng tốc dần). fn trả về false để dừng. */
+  function holdRepeat(btn, fn) {
+    let tm = null, n = 0;
+    const stop = () => { if (tm) { clearTimeout(tm); tm = null; } };
+    const loop = () => { if (btn.disabled || fn() === false) return stop(); n++; tm = setTimeout(loop, Math.max(25, 160 - n * 12)); };
+    btn.onpointerdown = (e) => { if (btn.disabled) return; e.preventDefault(); n = 0; stop(); if (fn() === false) return; tm = setTimeout(loop, 380); };
+    ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach((ev) => btn.addEventListener(ev, stop));
+    btn.onclick = (e) => { if (e.detail === 0) fn(); }; // bàn phím (Enter/Space)
+    btn.oncontextmenu = (e) => e.preventDefault();
+  }
   /* ---------- Đạo Lộ ---------- */
   const pathResetCost = () => (S.pathFreeReset ? 0 : Math.ceil(C.stoneRate(S) * 600));
   function pathsPanelHtml() {
@@ -1290,7 +1321,7 @@
     const rows = HV.PATH_IDS.map((id) => {
       const D = HV.PATHS[id], n = Pa.pts(S, id), role = S.paths.main === id ? 'main' : S.paths.sub === id ? 'sub' : '';
       const nxt = HV.PATH_UNLOCK.find((u) => u > n);
-      const mile = n >= HV.PATH_GREAT ? t('path_great') : n >= HV.PATH_SMALL ? t('path_small') : nxt ? t('path_next', { n: nxt }) : t('path_small_at', { n: HV.PATH_SMALL });
+      const mile = n >= HV.PATH_PERFECT ? t('path_perfect') : n >= HV.PATH_GREAT ? t('path_great') : n >= HV.PATH_SMALL ? t('path_small') : nxt ? t('path_next', { n: nxt }) : t('path_small_at', { n: HV.PATH_SMALL });
       return `<div class="prow ${role}" style="--c:${D.color}">
         <div class="pi">${D.icon}</div>
         <div class="pn"><b>${HV.nm(D)}</b> ${role ? `<span class="chip ${role === 'main' ? 'gold' : ''}">${t(role === 'main' ? 'path_main' : 'path_sub')}</span>` : ''}<small>${n} ${t('path_pts')} · ${mile}</small></div>
@@ -1338,7 +1369,7 @@
       }
       if (ch) { C.ensureSkills(S); saveLocal(); renderShell(); }
     };
-    $$('[data-alloc]').forEach((b) => (b.onclick = () => { C.allocate(S, b.dataset.alloc, +b.dataset.n); refresh(); }));
+    $$('[data-alloc]').forEach((b) => holdRepeat(b, () => { const n = C.allocate(S, b.dataset.alloc, +b.dataset.n); refresh(); return n !== 0 && S.free > 0; }));
     $('#autoAlloc').onclick = () => { C.autoAllocate(S); refresh(); };
     $('#ptsReset').onclick = async (e) => { e.stopPropagation(); if (!(await confirmBox(t('pts_reset_confirm')))) return; if (C.resetPoints(S)) { saveLocal(); renderTab(); } else toast(t('not_enough'), 'warn'); };
   }
@@ -1369,13 +1400,79 @@
     </section>`;
   }
   function wireSkill() {
-    $$('[data-train]').forEach((b) => (b.onclick = () => { if (!C.trainSkill(S, b.dataset.train, +b.dataset.n)) toast(t('not_enough'), 'warn'); refresh(); }));
+    $$('[data-train]').forEach((b) => holdRepeat(b, () => { const ok = C.trainSkill(S, b.dataset.train, +b.dataset.n); if (!ok) toast(t('not_enough'), 'warn'); refresh(); return !!ok; }));
   }
 
   /* ---------------- TAB: ĐAN CÁC ---------------- */
+  function pctMods(m) {
+    const L = { atk: t('atk'), hp: t('hp'), def: t('def'), spi: t('spi'), spd: t('spd'), stones: t('stones'), crit: t('crit'), bt: t('eq_bt'), cult: t('eq_cult'), trib: t('eq_trib') };
+    return Object.keys(m).map((k) => `${L[k] || k} ${m[k] >= 0 ? '+' : ''}${(m[k] * 100).toFixed(m[k] * 100 % 1 ? 1 : 0)}%`).join(' · ');
+  }
+  function forgeHtml() {
+    const E = HV.Equip, lang = HV.lang;
+    const mats = HV.MAT_IDS.map((k) => `<span class="chip mat" title="${esc(HV.ds(HV.MATS[k]))}">${HV.MATS[k].icon} ${HV.nm(HV.MATS[k])} <b>${fmt(S.mats[k] || 0)}</b></span>`).join('');
+    const slots = HV.EQ_SLOT_IDS.map((k) => {
+      const SL = HV.EQ_SLOTS[k], it = S.equip[k], ti = E.tierInfo(it), c = E.nextCost(S, k);
+      const col = ti ? ti.color : 'var(--muted)';
+      const cur = it.g ? pctMods(E.slotMods(k, it)) : t('eq_none', { s: lang === 'en' ? SL.mainEn : SL.mainVi });
+      let nx = '';
+      if (!c) nx = `<p class="gold-t">✦ ${t('eq_max')}</p>`;
+      else {
+        const nit = { g: c.g, ma: it.ma };
+        const costs = Object.keys(c.mats).map((m) => `<span class="${(S.mats[m] || 0) >= c.mats[m] ? '' : 'bad-t'}">${HV.MATS[m].icon} ${fmt(S.mats[m] || 0)}/${fmt(c.mats[m])}</span>`).join(' ');
+        const kn = E.known(S, c.g);
+        nx = `<div class="eq-next"><small>▲ <b style="color:${kn ? E.tierInfo(nit).color : 'var(--muted)'}">${kn ? E.gradeLabel(c.g, it.ma, lang) : '？？？'}</b>${c.tierUp ? ` <span class="chip gold">${t('eq_tierup')}</span>` : ''}</small>
+          <small class="muted">${kn ? pctMods(E.slotMods(k, nit)) : t('eq_hidden')}</small>
+          <small>${costs} · <span class="${S.stones >= c.stones ? '' : 'bad-t'}">💎 ${fmt(c.stones)}</span></small>
+          <small>${t('eq_chance', { p: Math.round(c.ch * 100) })}${it.fail ? ` · <span class="jade-t inl">${t('eq_pity', { n: it.fail })}</span>` : ''}</small>
+          ${c.realmOk ? '' : `<small class="bad-t">🔒 ${reqText(c.realm)}</small>`}</div>`;
+      }
+      const maSw = it.g === 0 && k ? `<div class="seg eqma"><button data-eqma="${k}" data-v="0" class="${!it.ma ? 'on' : ''}">☯ ${HV.nm(HV.EQ_TIERS.linh)}</button><button data-eqma="${k}" data-v="1" class="${it.ma ? 'on' : ''}">😈 ${HV.nm(HV.EQ_TIERS.linh.ma)}</button></div><small class="muted">${t('eq_ma_desc')}</small>` : '';
+      const glyph = k === 'pb' ? `<small class="${E.glyphPower(S) ? 'gold-t' : 'muted'}">✦ ${t('eq_glyph')}: ${E.glyphPower(S) ? (HV.lang === 'en' ? HV.DAO_GLYPH[S.paths.main].en : HV.DAO_GLYPH[S.paths.main].vi) + ' ×' + E.glyphPower(S) : t('eq_glyph_lock')}</small>` : '';
+      return `<div class="eqslot" style="--c:${col}"><div class="eq-ic">${SL.icon}</div><div class="eq-b">
+        <b style="color:${col}">${E.itemName(k, it, lang)}</b><small>${HV.nm(SL)} · ${E.gradeLabel(it.g, it.ma, lang)}</small>
+        <small class="good-t">${cur}</small>${glyph}${maSw}${nx}</div>
+        <div class="eq-a">${c ? `<button class="btn gold sm" data-forge="${k}" data-dis="forge:${k}">⚒ ${t('eq_forge')}</button>` : ''}</div></div>`;
+    }).join('');
+    return `<div class="panel forge"><div class="row between"><h3>⚒ ${t('eq_title')}</h3></div><small class="muted">${t('eq_desc')}</small>
+      <div class="mats">${mats}</div>${slots}</div>`;
+  }
+  function kbName(k) { return S.kb.own[k.id] ? HV.nm(k) : '？？？'; }
+  function kbRar(r) { const R = HV.KB_RARITY[r]; return `<span class="kbr ${R.rainbow ? 'rainbow' : ''}" style="--c:${R.color}">${HV.nm(R)}</span>`; }
+  function kbCard(k, eqd) {
+    const n = S.kb.own[k.id] || 0, R = HV.KB_RARITY[k.r];
+    if (!n) return `<div class="kbc unk" style="--c:${R.color}"><div class="kbi">？</div><small>${k.r >= 4 ? '？？？' : kbRar(k.r)}</small></div>`;
+    return `<div class="kbc ${eqd ? 'eqd' : ''} ${R.rainbow ? 'rainbow' : ''}" style="--c:${R.color}" data-kb="${k.id}" title="${esc(HV.ds(k))}"><div class="kbi">${k.icon}</div><b>${HV.nm(k)}</b><small>${kbRar(k.r)} ${'★'.repeat(n)}</small>
+      <small class="good-t">${pctMods(HV.KyBao.itemMods(k, n))}${k.fx.shield ? ' · ' + t('kb_fx_shield', { p: Math.round(k.fx.shield * HV.KyBao.starMul(n) * 100) }) : ''}${k.fx.dmgMul ? ' · ' + t('kb_fx_dmg', { p: Math.round(k.fx.dmgMul * HV.KyBao.starMul(n) * 100) }) : ''}${k.fx.ls ? ' · ' + t('kb_fx_ls', { p: Math.round(k.fx.ls * HV.KyBao.starMul(n) * 100) }) : ''}</small>
+      ${(k.imm || []).length ? `<small class="jade-t">🛡 ${t('kb_immune')}: ${k.imm.map((a) => HV.AFFIXES[a].icon + ' ' + HV.nm(HV.AFFIXES[a])).join(', ')}</small>` : ''}${eqd ? `<span class="chip gold">${t('kb_worn')}</span>` : ''}</div>`;
+  }
+  function kybaoHtml() {
+    const KB = HV.KyBao, eq = KB.equipped(S), own = Object.keys(S.kb.own).length;
+    const odds = HV.kbRarityOdds(S);
+    return `<div class="panel kbp"><div class="row between"><h3>🏺 ${t('kb_title')}</h3><span class="chip gold">${own} / ${KB.LIST.length}</span></div>
+      <small class="muted">${t('kb_desc', { n: KB.slots(S) })}</small>
+      <small class="muted">${t('kb_codex', { p: (KB.codexBonus(S) * 100).toFixed(1) })} · ${t('kb_odds')}: ${[1, 2, 3, 4, 5].map((r) => odds[r] > 0 ? `${r >= 4 && !KB.LIST.some((k) => k.r === r && S.kb.own[k.id]) ? '？？？' : kbRar(r)} ${(odds[r] * 100).toFixed(odds[r] < 0.1 ? 1 : 0)}%` : '').filter(Boolean).join(' · ')}</small>
+      <div class="lbl">${t('kb_worn')} (${eq.length}/${KB.slots(S)})</div><div class="kbgrid">${eq.length ? eq.map((id) => kbCard(HV.KYBAO[id], true)).join('') : `<p class="muted">${t('kb_none')}</p>`}</div>
+      <div class="lbl">${t('kb_codex_t')}</div><div class="kbgrid">${KB.LIST.filter((k) => !eq.includes(k.id)).sort((a, b) => (S.kb.own[b.id] ? 1 : 0) - (S.kb.own[a.id] ? 1 : 0) || b.r - a.r).map((k) => kbCard(k, false)).join('')}</div></div>`;
+  }
+  const kbQueue = [];
+  function kbReveal(d) { kbQueue.push(d); if (kbQueue.length === 1) kbShow(); }
+  function kbShow() {
+    const d = kbQueue[0]; if (!d) return;
+    const k = HV.KYBAO[d.id], R = HV.KB_RARITY[k.r];
+    const el = document.createElement('div');
+    el.className = 'kbreveal r' + k.r + (R.rainbow ? ' rainbow' : '');
+    el.style.setProperty('--c', R.color);
+    el.innerHTML = `<div class="kbr-in"><small>${d.maxed ? t('kb_maxed', { n: d.dh }) : d.dup ? t('kb_dup') : t('kb_new')}</small><div class="kbr-ic">${k.icon}</div>
+      <h2>${HV.nm(k)}</h2><div>${kbRar(k.r)} ${d.stars ? '★'.repeat(d.stars) : ''}</div><p class="muted">${HV.ds(k)}</p><button class="btn gold">${t('ok')}</button></div>`;
+    document.body.appendChild(el);
+    el.querySelector('button').onclick = () => { el.remove(); kbQueue.shift(); if (kbQueue.length) setTimeout(kbShow, 150); else if (tab === 'shop') renderTab(); };
+    if (k.r >= 3) AU.pulses && AU.pulses.push({ t: 0, d: 1.5 });
+  }
   function viewShop() {
     return `<section class="shop">
       <div class="panel row between"><span>💎 ${t('stones')}: <b data-b="stones"></b> <small data-b="srate"></small></span></div>
+      ${forgeHtml()}${kybaoHtml()}
       ${Object.keys(HV.PILLS).map((id) => {
         const p = HV.PILLS[id];
         return `<div class="panel pill">
@@ -1391,6 +1488,15 @@
   }
   function wireShop() {
     $$('[data-buy]').forEach((b) => (b.onclick = () => { C.buyPill(S, b.dataset.buy, +b.dataset.n); refresh(); }));
+    $$('[data-kb]').forEach((b) => (b.onclick = () => { if (!HV.KyBao.toggle(S, b.dataset.kb)) toast(t('kb_full'), 'warn'); saveLocal(); renderTab(); }));
+    $$('[data-eqma]').forEach((b) => (b.onclick = () => { const it = S.equip[b.dataset.eqma]; if (it.g === 0) { it.ma = b.dataset.v === '1'; saveLocal(); renderTab(); } }));
+    $$('[data-forge]').forEach((b) => (b.onclick = () => {
+      const r = HV.Equip.forge(S, b.dataset.forge);
+      if (!r) return toast(t('not_enough'), 'warn');
+      const k = b.dataset.forge;
+      toast(r.ok ? t('eq_ok', { n: HV.Equip.itemName(k, S.equip[k], HV.lang), g: HV.Equip.gradeLabel(r.g, S.equip[k].ma, HV.lang) }) : t('eq_fail', { p: Math.round(r.ch * 100) }), r.ok ? 'gold' : 'bad');
+      saveLocal(); renderTab();
+    }));
     $$('[data-use]').forEach((b) => (b.onclick = () => { C.usePill(S, b.dataset.use); refresh(); }));
   }
 
@@ -1435,7 +1541,8 @@
   }
 
   function affixChips(list) {
-    return (list || []).map((a) => { const A = HV.AFFIXES[a]; return A ? `<span class="chip affix" title="${esc(HV.ds(A))}">${A.icon} ${HV.nm(A)}</span>` : ''; }).join('');
+    const imm = HV.affixImmune ? HV.affixImmune(S) : {};
+    return (list || []).map((a) => { const A = HV.AFFIXES[a]; return A ? `<span class="chip affix ${imm[a] ? 'immune' : ''}" title="${esc(HV.ds(A))}${imm[a] ? ' · ' + t('kb_immune') : ''}">${A.icon} ${HV.nm(A)}</span>` : ''; }).join('');
   }
   function viewMap() {
     const maps = HV.MAPS;
@@ -1640,6 +1747,7 @@
         case 'mobKill': if (e.data.elite) toast(t('elite_kill', { n: HV.nm(e.data.mob), r: effText(e.data.res) }), 'jade'); break;
         case 'mobLose': toast(t('hunt_lost', { n: HV.nm(e.data.mob) }) + `<br><small>${t('eff_loseT', { n: fmt(e.data.lost || 0) })}</small>`, 'bad'); break;
         case 'crippled': rerender = true; break;
+        case 'kybao': kbReveal(e.data); break;
         case 'gateSkip': { const b = HV.Combat.BOSS[e.data.id]; toast(t('gate_skipped', { n: HV.nm(b) }) + (e.data.res && e.data.res.length ? `<br><small>${effText(e.data.res)}</small>` : ''), 'jade'); rerender = true; break; }
         case 'questDone': toast(t('quest_done'), 'gold'); break;
         case 'dgFloor': toast(t('dg_floor_up', { f: e.data.floor }), 'jade'); break;
@@ -1692,6 +1800,7 @@
       const off = C.offline(S, Date.now());
       showMain();
       if (off) toast(t('offline', { t: fmtTime(off.secs), l: off.levels, s: fmt(off.stones) }), 'gold');
+      if (S.eqGift) { const g = S.eqGift; S.eqGift = null; saveLocal(); setTimeout(() => toast(t('eq_gift', { a: fmt(g.tt), b: fmt(g.th), c: fmt(g.dh) }), 'gold'), 1500); }
       if (S.migV4 && !S.migV4Shown && !S.migV3 && !S.migFrom) {
         S.migV4Shown = true; saveLocal();
         setTimeout(() => modal(`<div class="clm"><h3>🌏 ${t('mig4_title')}</h3><p>${t('mig4_desc')}</p>${changelogHtml(1)}<div class="row end"><button class="btn gold" data-res="1">${t('ok')}</button></div></div>`), 500);

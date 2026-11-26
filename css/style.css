@@ -513,3 +513,37 @@ label.check { display: flex; gap: 8px; align-items: center; margin: 10px 0 2px; 
 .mapsw button { font-size: .85rem; padding: 8px 4px; }
 .vnmap.tg .tgcloud ellipse { fill: #e8e2f4; opacity: .12; }
 .vnmap.tg .isl { fill: #d8b56a; opacity: .55; font-size: 11px; letter-spacing: 2px; text-anchor: start; font-style: normal; }
+
+/* v1.6 · Luyện Khí Các */
+.forge .mats { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.chip.mat b { color: var(--gold2); }
+.eqslot { display: grid; grid-template-columns: 46px 1fr auto; gap: 10px; align-items: start; padding: 10px; margin-top: 8px; border: 1px solid var(--c); border-radius: 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 10%, transparent), transparent); }
+.eq-ic { font-size: 1.6rem; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--c); box-shadow: 0 0 12px color-mix(in srgb, var(--c) 45%, transparent); }
+.eq-b { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.eq-next { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 2px; }
+.eqma { margin: 6px 0 2px; } .eqma button { font-size: .8rem; padding: 5px; }
+.jade-t.inl { display: inline; }
+[data-alloc], [data-train] { touch-action: none; user-select: none; -webkit-user-select: none; }
+
+/* v1.7 · Kỳ Bảo & Địa Ngục */
+.hellbox { border-color: rgba(255,106,90,.45); background: linear-gradient(180deg, rgba(120,20,20,.18), transparent); }
+.hellbox small { display: block; margin: 3px 0; }
+.chip.affix.immune { text-decoration: line-through; opacity: .55; }
+.affixes .immune b { text-decoration: line-through; opacity: .6; }
+.kbr { color: var(--c); font-weight: 700; }
+.kbr.rainbow, .kbc.rainbow b { background: linear-gradient(90deg,#ff6a5a,#ffd76a,#8ff0c6,#5cb6f0,#c08bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.kbgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 6px 0 10px; }
+.kbc { border: 1px solid var(--c); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 3px; background: color-mix(in srgb, var(--c) 8%, transparent); cursor: pointer; }
+.kbc.eqd { box-shadow: 0 0 14px color-mix(in srgb, var(--c) 50%, transparent); }
+.kbc.unk { opacity: .45; cursor: default; border-style: dashed; align-items: center; }
+.kbc.rainbow { border-image: linear-gradient(90deg,#ff6a5a,#ffd76a,#8ff0c6,#5cb6f0,#c08bff) 1; }
+.kbi { font-size: 1.8rem; text-align: center; }
+.kbreveal { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: radial-gradient(circle, color-mix(in srgb, var(--c) 35%, transparent), rgba(0,0,0,.88) 65%); animation: kbIn .5s ease-out; }
+.kbreveal .kbr-in { text-align: center; max-width: 320px; padding: 20px; }
+.kbreveal .kbr-ic { font-size: 4.5rem; margin: 10px 0; filter: drop-shadow(0 0 18px var(--c)); animation: kbSpin 1.2s ease-out; }
+.kbreveal h2 { color: var(--c); margin: 6px 0; }
+.kbreveal.r4 .kbr-ic, .kbreveal.r5 .kbr-ic { animation: kbSpin 1.6s ease-out, kbPulse 1.4s 1.6s infinite; }
+.kbreveal.rainbow h2 { background: linear-gradient(90deg,#ff6a5a,#ffd76a,#8ff0c6,#5cb6f0,#c08bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@keyframes kbIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes kbSpin { from { transform: scale(.2) rotate(-200deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes kbPulse { 50% { transform: scale(1.12); } }
