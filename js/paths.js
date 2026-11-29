@@ -59,7 +59,7 @@
   };
   HV.PATH_IDS = Object.keys(HV.PATHS);
   HV.PATH_UNLOCK = [1, 2, 3, 6, 10];   // mốc mở 5 công pháp của đạo lộ
-  HV.PATH_SMALL = 20; HV.PATH_GREAT = 35; // Tiểu Thành / Đại Thành
+  HV.PATH_SMALL = 20; HV.PATH_GREAT = 35; HV.PATH_PERFECT = 50; // v1.6: Viên Mãn // Tiểu Thành / Đại Thành
   HV.LEGACY_PATH = { buffer: 'phu', tanker: 'the', ranger: 'kiem' };
 
   // Lớp tương thích: HV.CLASSES[pathId] hoạt động như class cũ (icon, tên, màu, auto…)
@@ -139,7 +139,7 @@
     eff(s, id) { return s.paths.main === id ? 1 : s.paths.sub === id ? 0.5 : 0; },
     pts(s, id) { return s.paths.pts[id] || 0; },
     // mức thành tựu của đạo lộ chính: 1 / 1.15 (Tiểu Thành) / 1.3 (Đại Thành)
-    mastery(s, id) { const n = P.pts(s, id); return n >= HV.PATH_GREAT ? 1.3 : n >= HV.PATH_SMALL ? 1.15 : 1; },
+    mastery(s, id) { const n = P.pts(s, id); return n >= HV.PATH_PERFECT ? 1.45 : n >= HV.PATH_GREAT ? 1.3 : n >= HV.PATH_SMALL ? 1.15 : 1; },
     // hệ số chỉ số tổng hợp từ đạo lộ (thay cho class cũ)
     mods(s) {
       const o = { hp: 1, atk: 1, def: 1, spd: 1, spi: 1, cult: 0, bt: 0, crit: 0.05, lifesteal: 0 };
@@ -165,7 +165,7 @@
       HV.PETS.forEach((x) => { if (n >= x.min) p = x; });
       return p;
     },
-    formSlots(s) { return s.paths.main === 'phu' ? (P.pts(s, 'phu') >= HV.PATH_SMALL ? 3 : 2) : P.eff(s, 'phu') > 0 ? 1 : 0; },
+    formSlots(s) { return s.paths.main === 'phu' ? (P.pts(s, 'phu') >= HV.PATH_PERFECT ? 4 : P.pts(s, 'phu') >= HV.PATH_SMALL ? 3 : 2) : P.eff(s, 'phu') > 0 ? 1 : 0; },
     add(s, id, n) { n = Math.min(n || 1, P.free(s)); if (n <= 0) return 0; s.paths.pts[id] = (s.paths.pts[id] || 0) + n; HV.Core.ensureSkills(s); return n; },
     reset(s) { HV.PATH_IDS.forEach((id) => (s.paths.pts[id] = 0)); },
     setMain(s, id) { if (!HV.PATHS[id]) return; if (s.paths.sub === id) s.paths.sub = s.paths.main; s.paths.main = id; s.cls = id; HV.Core.ensureSkills(s); },

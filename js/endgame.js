@@ -60,6 +60,27 @@
     HV.BOSSES.push(b); HV.Combat.BOSS[b.id] = b;
   });
 
+  /* ---------- v1.8 · Thái Cổ Thần Vực: boss chặn đường (5 Ác Tính) ---------- */
+  const TC = [
+    ['🦖', 'Thái Cổ Hung Thú', 'Primordial Beast', 'tho'], ['👁', 'Thần Vực Chi Nhãn', 'Eye of the Domain', null], ['⚖', 'Đạo Quân Phán Quyết', 'Dao Lord\'s Verdict', 'kim'],
+    ['👑', 'Thiên Đế Ảnh Tử', 'Shadow of the Heaven Emperor', 'hoa'], ['📿', 'Thánh Tổ Tàn Niệm', 'Lingering Will of the Sage Ancestor', 'moc'], ['♾', 'Vô Lượng Kiếp Thú', 'Immeasurable Calamity Beast', 'thuy'],
+    ['🕯', 'Tịch Diệt Ma Tôn', 'Lord of Extinction', 'hoa'], ['🔥', 'Niết Bàn Hỏa Phượng', 'Nirvana Fire Phoenix', 'hoa'], ['⏳', 'Vĩnh Kiếp Thời Long', 'Eternal Time Dragon', 'tho'],
+    ['🌌', 'Vạn Giới Chi Chủ Chi Ảnh', 'Shadow of the Lord of Myriad Worlds', null],
+  ];
+  const sk8 = (vi, en, kind, m, cast, x) => Object.assign({ vi, en, kind, m, cast }, x || {});
+  HV.REALMS.forEach((r, i) => {
+    if (!r.taico) return;
+    const k = r.taico, v = TC[k - 1];
+    const b = { id: 'tc' + k, tier: 'gate', gate: i, icon: v[0], el: v[3], hVi: 'Thái Cổ', hEn: 'Primordial', lord: k % 5 === 0,
+      vi: v[1], en: v[2], aVi: r.vi, aEn: r.en, dVi: 'Kẻ canh giữ ' + r.vi + ' của Thái Cổ Thần Vực.', dEn: 'Guardian of the ' + r.en + ' realm of the Primordial Domain.',
+      hpM: (60 + 5 * k) * (k % 5 === 0 ? 1.3 : 1), atkM: 1.8 + 0.05 * k, castEvery: 3.1, affixes: pickAffixes(7000 + k, 5),
+      skills: [sk8('Thái Cổ Trảm', 'Primordial Cleave', 'hit', 3.6, 1.3), sk8('Thần Vực Phong Tỏa', 'Domain Lock', 'seal', 1.8, 1.4, { dur: 5 }), sk8('Định Thân', 'Bind', 'bind', 1.8, 1.3, { dur: 2 }), sk8('Kiếp Hỏa', 'Calamity Fire', 'dot', 1.6, 1.3, { v: 0.7, dur: 5 }), sk8('Tự Lành', 'Mend', 'heal', 0, 1.8, { v: 0.05 })],
+      phases: [{ at: 0.75, vi: 'Thần vực sụp đổ', en: 'The domain collapses', env: { dot: 0.007, fog: 1 } }, { at: 0.5, vi: 'Thái cổ chi lực', en: 'Primordial power', power: { atk: 1.8, cast: 1.55 } },
+        { at: 0.25, vi: 'Vạn Giới Diệt', en: 'End of All Worlds', ult: sk8('Vạn Giới Diệt', 'End of Worlds', 'ult', 6.6, 1.9, { unint: true }) }],
+      reward: { perm: { hp: 0.15, atk: 0.15, def: 0.15 }, stones: 15000, sxp: 900 }, items: { vi: 'Thái Cổ Thần Cốt', en: 'Primordial God Bone' } };
+    HV.BOSSES.push(b); HV.Combat.BOSS[b.id] = b;
+  });
+
   /* ---------- Thông Thiên Tháp: tháp vô tận ----------
    * Mở khi vào Vô Cực. Mỗi tầng 1 trận boss có ác tính, mạnh dần.
    * Lần đầu qua tầng: linh thạch + Đạo Quả (+0,4% ĐQ hiện có). Mỗi 5 tầng cao nhất: +2% sinh lực/công/thủ vĩnh viễn (giữ qua Trùng Sinh).
@@ -116,6 +137,7 @@
         out.res = HV.Events.apply(state, { stones: 200 + 30 * f, sxp: 20 + f });
       } else out.res = HV.Events.apply(state, { stones: 60 + 10 * f });
       (HV.KILL_HOOKS || []).forEach((h) => h(state, 'boss', { tier: 'mini', reward: {} }));
+      (HV.KILL_HOOKS || []).forEach((h) => h(state, 'tower', { floor: f, first: out.first }));
     } else {
       state.injury = Math.max(state.injury, 60);
     }

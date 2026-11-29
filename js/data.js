@@ -96,6 +96,22 @@
   ].forEach(([han, vi, en, dVi, dEn], k) => HV.REALMS.push({ tier: 7, primeval: k + 1, han, vi, en, dVi, dEn }));
   HV.HH_START = HV.MAIN_REALMS + HV.ENDLESS_COUNT; // index cảnh giới đầu tiên của Hồng Hoang (65)
 
+  /* v1.8 · Tier 8 · Thái Cổ Thần Vực — sau Huyền Việt Thủy Tổ. Thêm cảnh giới mới: thêm vào CUỐI. */
+  HV.TIERS.push({ n: 80, vi: 'Thái Cổ Thần Vực', en: 'Primordial Divine Domain', subVi: 'Vượt khỏi thế giới Huyền Việt — nơi các vị tổ của vạn giới tranh đạo', subEn: 'Beyond the world of Huyền Việt: where the ancestors of all worlds contend for the Dao', aura: '#7ef9ff' });
+  [
+    ['太古', 'Thái Cổ', 'Primordial Age', 'Bước ra khỏi Huyền Việt, đối mặt thời Thái Cổ', 'Step out of Huyền Việt and face the Primordial Age'],
+    ['神域', 'Thần Vực', 'Divine Domain', 'Mở ra thần vực của riêng mình', 'Open a divine domain of your own'],
+    ['道君', 'Đạo Quân', 'Dao Lord', 'Một lời ban ra, đạo tắc vạn giới phải nghe', 'One word, and the laws of all worlds obey'],
+    ['天帝', 'Thiên Đế', 'Heaven Emperor', 'Ngồi trên ngai của chư thiên', 'Seated on the throne of all heavens'],
+    ['聖祖', 'Thánh Tổ', 'Sage Ancestor', 'Tổ của các thánh nhân', 'Ancestor of all sages'],
+    ['無量', 'Vô Lượng', 'Immeasurable', 'Sức mạnh không còn đo đếm được', 'Power beyond measure'],
+    ['寂滅', 'Tịch Diệt', 'Extinction', 'Đi qua cái chết của vạn vật', 'Walking through the death of all things'],
+    ['涅槃', 'Niết Bàn', 'Nirvana', 'Từ tro tàn tái sinh', 'Reborn from the ashes'],
+    ['永劫', 'Vĩnh Kiếp', 'Eternal Kalpa', 'Sống qua vô số kiếp trời đất', 'Living through countless kalpas'],
+    ['萬界之主', 'Vạn Giới Chi Chủ', 'Lord of Myriad Worlds', 'Chủ nhân của mọi thế giới', 'Master of every world'],
+  ].forEach(([han, vi, en, dVi, dEn], k) => HV.REALMS.push({ tier: 8, taico: k + 1, han, vi, en, dVi, dEn }));
+  HV.TC_START = HV.HH_START + 12; // 77
+
   /* ---------- trọng (cấp nhỏ) ---------- */
   const VN_NUM = ['', 'Nhất', 'Nhị', 'Tam', 'Tứ', 'Ngũ', 'Lục', 'Thất', 'Bát', 'Cửu', 'Thập'];
   HV.hanViet = function (n) {
