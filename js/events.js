@@ -266,6 +266,7 @@
       C.classSkills(state.cls).forEach((id) => C.addSkillXp(state, id, eff.sxp));
       r.push({ k: 'sxp', v: eff.sxp });
     }
+    if (eff.mtEgg && HV.MaThu) for (let i = 0; i < eff.mtEgg; i++) HV.MaThu.addEgg(state, { reg: state.loc }); // v1.9
     if (eff.perm) for (const k in eff.perm) { state.perm[k] = (state.perm[k] || 0) + eff.perm[k]; r.push({ k: 'perm', id: k, v: eff.perm[k] }); }
     return r;
   }

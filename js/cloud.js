@@ -23,7 +23,7 @@
 
     async submitScore(state) {
       if (!this.enabled()) return false;
-      await req('PUT', 'leaderboard/' + state.uid, {
+      const rec = {
         name: String(state.name).slice(0, 20),
         maxLevel: state.maxLevel,
         cls: state.cls,
@@ -34,7 +34,13 @@
         dq: Math.min(1e300, Math.floor(state.dq || 0)),
         tw: state.towerBest || 0,
         ts: { '.sv': 'timestamp' },
-      });
+      };
+      // v1.9: Ma Thú mạnh nhất (trường mới). Nếu rules chưa publish → gửi lại không có trường này.
+      const mt = HV.MaThu ? HV.MaThu.lbCode(state) : 0;
+      if (mt && !this._noMt) {
+        try { await req('PUT', 'leaderboard/' + state.uid, Object.assign({ mt }, rec)); return true; } catch (e) { this._noMt = true; }
+      }
+      await req('PUT', 'leaderboard/' + state.uid, rec);
       return true;
     },
 

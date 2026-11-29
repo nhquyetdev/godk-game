@@ -77,7 +77,7 @@
     const kills = s.bossKills || {};
     let reg = 0, gate = 0;
     Object.keys(kills).forEach((id) => { const b = HV.Combat.BOSS[id]; if (!b) return; if (b.tier === 'regional' || b.tier === 'mini') reg += kills[id]; });
-    Object.keys(s.gateEver || {}).forEach((id) => { const b = HV.Combat.BOSS[id]; if (b && /^(vocuc|hh)/.test(id)) gate += b.lord ? 5 : 2; });
+    Object.keys(s.gateEver || {}).forEach((id) => { const b = HV.Combat.BOSS[id]; if (b && /^(vocuc|hh|tc)/.test(id)) gate += b.lord ? 5 : 2; });
     const tw = s.towerBest || 0;
     s.mats.tt += Math.floor(Math.min(8000, (s.hk || 0) * 0.04));
     s.mats.th += Math.min(400, reg + Math.floor(tw / 5) * 2);
@@ -173,7 +173,7 @@
   HV.KILL_HOOKS.push((s, kind, info) => {
     if (!s.mats) return;
     if (kind === 'mob') {
-      const mapM = [1, 1, 2, 3][HV.Map.mapOf(s.loc)] || 1;
+      const mapM = [1, 1, 2, 3, 4][HV.Map.mapOf(s.loc)] || 1;
       const dm = [1, 1.5, 2, 3][s.danger || 0] || 1;
       const base = (info && info.tier === 'elite' ? 5 : 1) * mapM * dm;
       addMat(s, 'tt', base + (Math.random() < base % 1 ? 1 : 0));
@@ -184,10 +184,10 @@
       if (b.tier === 'mini') addMat(s, 'th', 1);
       if (b.tier === 'mythic') addMat(s, 'th', 3);
       if (b.trial && mapM === 3) addMat(s, 'dh', 2);
-      if ((b.tier === 'gate' || b.tier === 'final') && /^(vocuc|hh)/.test(id)) addMat(s, 'dh', b.lord ? 6 : 3);
-      if (/^hh/.test(id)) addMat(s, 'hd', b.lord ? 4 : 2);
+      if ((b.tier === 'gate' || b.tier === 'final') && /^(vocuc|hh|tc)/.test(id)) addMat(s, 'dh', b.lord ? 6 : 3);
+      if (/^(hh|tc)/.test(id)) addMat(s, 'hd', b.lord ? 4 : 2);
       if (id === 'honmangthan') addMat(s, 'hd', 1);
-      if ((b.tier === 'gate' || b.tier === 'final') && !/^(vocuc|hh)/.test(id)) addMat(s, 'tt', 40);
+      if ((b.tier === 'gate' || b.tier === 'final') && !/^(vocuc|hh|tc)/.test(id)) addMat(s, 'tt', 40);
     } else if (kind === 'tower' && info) {
       const f = info.floor, near = f >= (s.towerBest || 0) - 5;
       if (info.first) {
@@ -199,7 +199,7 @@
         if (f % 10 === 0) addMat(s, 'dh', 1);
       }
       addMat(s, 'tt', 5 + f);
-    } else if (kind === 'gateSkip' && info && /^(vocuc|hh)/.test(info.id)) {
+    } else if (kind === 'gateSkip' && info && /^(vocuc|hh|tc)/.test(info.id)) {
       addMat(s, 'dh', info.lord ? 3 : 1); // v1.7: bỏ qua boss vẫn nhận ~1/3 Đế Hồn
     } else if (kind === 'hell' && info) {
       addMat(s, 'dh', 1 + Math.floor(info.floor / 6));

@@ -224,7 +224,7 @@
    * KHUNG CHÍNH
    * ============================================================ */
   const TABS = [
-    ['cult', '☯'], ['hunt', '⚔'], ['char', '人'], ['skill', '📜'], ['shop', '⚗'], ['world', '🗺'], ['rank', '🏆'], ['sys', '⚙'],
+    ['cult', '☯'], ['hunt', '⚔'], ['beast', '🐲'], ['char', '人'], ['skill', '📜'], ['shop', '⚗'], ['world', '🗺'], ['rank', '🏆'], ['sys', '⚙'],
   ];
   function langButtons() {
     return ['vi', 'en'].map((l) => `<button data-lang="${l}" class="${HV.lang === l ? 'on' : ''}">${l.toUpperCase()}</button>`).join('');
@@ -256,8 +256,8 @@
     const v = $('#view');
     v.onclick = null;
     v.className = 'tab-' + tab;
-    v.innerHTML = ({ cult: viewCult, hunt: viewHunt, char: viewChar, skill: viewSkill, shop: viewShop, world: viewWorld, rank: viewRank, sys: viewSys }[tab])();
-    ({ cult: wireCult, hunt: wireHunt, char: wireChar, skill: wireSkill, shop: wireShop, world: wireWorld, rank: wireRank, sys: wireSys }[tab])();
+    v.innerHTML = ({ cult: viewCult, hunt: viewHunt, beast: viewBeast, char: viewChar, skill: viewSkill, shop: viewShop, world: viewWorld, rank: viewRank, sys: viewSys }[tab])();
+    ({ cult: wireCult, hunt: wireHunt, beast: wireBeast, char: wireChar, skill: wireSkill, shop: wireShop, world: wireWorld, rank: wireRank, sys: wireSys }[tab])();
     refresh(true);
   }
 
@@ -302,6 +302,7 @@
       case 'huntLbl': return S.hunt ? '⏸ ' + t('hunt_stop') : '▶ ' + t('hunt_off');
       case 'hk': return fmt(S.hk || 0);
       case 'localBosses': return localBossesHtml();
+      case 'mtInc': return mtIncHtml();
       case 'hellStatus': {
         if (!HV.Hell.open(S)) return `<p class="muted">🔒 ${reqText(HV.HELL.realm)}</p>`;
         const cd = HV.Hell.cdLeft(S), d = HV.Hell.floorDef(S, 1), dl = HV.Hell.floorDef(S, HV.HELL.floors);
@@ -1034,6 +1035,10 @@
         <div data-h="huntLive"></div>
         <small class="muted">${t('hunt_kills')}: <b data-b="hk"></b></small>
       </div>
+      ${HV.YeuTo.open(S) ? `<div class="panel ytbox"><div class="row between"><h3>☠ ${t('yt_title')}</h3></div><small class="muted">${t('yt_desc')}</small>
+        ${HV.YeuTo.LIST.map((b) => { const ok = HV.YeuTo.unlocked(S, b), left = HV.Combat.respawnLeft(S, b), av = HV.Combat.bossAvailable(S, b);
+          return `<div class="bossrow">${bossIcon(ok ? b : { icon: '？', tier: 'forbidden' })}<div class="bi"><b>${ok ? HV.nm(b) : '？？？'}</b><small>${ok ? t('yt_eq', { f: HV.YeuTo.towerEq(S, b.k) }) + ' · ⚔×' + ((S.bossKills || {})[b.id] || 0) : t('yt_locked')}</small>${ok ? affixChips(b.affixes) : ''}</div>
+          <div class="ba">${ok ? `<button class="btn gold xs" data-boss="${b.id}" ${av ? '' : 'disabled'}>${left > 0 ? fmtTime(left) : t('challenge')}</button>` : ''}</div></div>`; }).join('')}</div>` : ''}
       <div class="panel hellbox"><div class="row between"><h3>${HV.HELL.icon} ${HV.nm(HV.HELL)}</h3><span class="chip bad">${t('hell_best', { n: S.hellBest || 0 })}</span></div>
         <small class="muted">${HV.ds(HV.HELL)}</small><div data-h="hellStatus"></div></div>
       <div class="panel towerbox"><div class="row between"><h3>🗼 ${t('tw_title')}</h3><span class="chip gold">${t('tw_best', { n: S.towerBest || 0 })}</span></div>
@@ -1145,7 +1150,7 @@
   });
 
   const FX_TXT = { perfect: ['fx_perfect', 'gold'], parry: ['fx_parry', 'gold'], dodge: ['fx_dodge', 'jade'], block: ['fx_block', ''], intr: ['fx_intr', 'gold'], enrage: ['enrage', 'bad'],
-    poise: ['fx_poise', 'gold'], trap: ['fx_trap', 'gold'], qi: ['fx_qi', 'jade'], petDown: ['fx_petdown', 'bad'],
+    poise: ['fx_poise', 'gold'], trap: ['fx_trap', 'gold'], qi: ['fx_qi', 'jade'], petDown: ['fx_petdown', 'bad'], mtIgnore: ['fx_mtignore', ''], mtBetray: ['fx_mtbetray', 'bad'], mtSkill: ['fx_mtskill', 'gold'],
     miss: ['fx_miss', ''], summon: ['fx_summon', 'bad'], revive: ['fx_revive', 'bad'] };
   function floatTxt(txt, cls, who) {
     const box = $('#bfFloats'); if (!box) return;
@@ -1456,18 +1461,147 @@
       <div class="lbl">${t('kb_codex_t')}</div><div class="kbgrid">${KB.LIST.filter((k) => !eq.includes(k.id)).sort((a, b) => (S.kb.own[b.id] ? 1 : 0) - (S.kb.own[a.id] ? 1 : 0) || b.r - a.r).map((k) => kbCard(k, false)).join('')}</div></div>`;
   }
   const kbQueue = [];
-  function kbReveal(d) { kbQueue.push(d); if (kbQueue.length === 1) kbShow(); }
+  function kbReveal(d) { kbQueue.push(Object.assign({ kind: 'kb' }, d)); if (kbQueue.length === 1) kbShow(); }
+  function mtReveal(d) { kbQueue.push(Object.assign({ kind: 'mt' }, d)); if (kbQueue.length === 1) kbShow(); }
   function kbShow() {
     const d = kbQueue[0]; if (!d) return;
-    const k = HV.KYBAO[d.id], R = HV.KB_RARITY[k.r];
     const el = document.createElement('div');
-    el.className = 'kbreveal r' + k.r + (R.rainbow ? ' rainbow' : '');
-    el.style.setProperty('--c', R.color);
-    el.innerHTML = `<div class="kbr-in"><small>${d.maxed ? t('kb_maxed', { n: d.dh }) : d.dup ? t('kb_dup') : t('kb_new')}</small><div class="kbr-ic">${k.icon}</div>
-      <h2>${HV.nm(k)}</h2><div>${kbRar(k.r)} ${d.stars ? '★'.repeat(d.stars) : ''}</div><p class="muted">${HV.ds(k)}</p><button class="btn gold">${t('ok')}</button></div>`;
+    let big = false;
+    if (d.kind === 'mt') {
+      const b = HV.MaThu.byId(S, d.id); if (!b) { kbQueue.shift(); return kbShow(); }
+      const R = HV.MT_RARITY[b.r], sp = HV.MT_SPECIES[b.sp] || {};
+      el.className = 'kbreveal mt r' + Math.min(5, b.r) + (b.sh ? ' shiny' : '') + (b.vr ? ' virus' : '');
+      el.style.setProperty('--c', b.vr ? '#a3ff3d' : b.sh ? '#fff27a' : R.color);
+      el.innerHTML = `<div class="kbr-in"><small>${b.vr ? t('mt_virus_new') : b.sh ? t('mt_shiny_new') : t('mt_hatch_new')}</small><div class="kbr-ic">${mtPortrait(b, 150)}</div>
+        <h2>${HV.nm(sp)}</h2><div><span class="kbr" style="--c:${R.color}">${HV.nm(R)}</span></div>
+        <p>${b.tr.map((x) => HV.MT_TRAITS[x].icon + ' ' + HV.nm(HV.MT_TRAITS[x])).join(' · ')}</p><button class="btn gold">${t('ok')}</button></div>`;
+      big = b.r >= 4 || b.sh || b.vr;
+    } else {
+      const k = HV.KYBAO[d.id], R = HV.KB_RARITY[k.r];
+      el.className = 'kbreveal r' + k.r + (R.rainbow ? ' rainbow' : '');
+      el.style.setProperty('--c', R.color);
+      el.innerHTML = `<div class="kbr-in"><small>${d.maxed ? t('kb_maxed', { n: d.dh }) : d.dup ? t('kb_dup') : t('kb_new')}</small><div class="kbr-ic">${k.icon}</div>
+        <h2>${HV.nm(k)}</h2><div>${kbRar(k.r)} ${d.stars ? '★'.repeat(d.stars) : ''}</div><p class="muted">${HV.ds(k)}</p><button class="btn gold">${t('ok')}</button></div>`;
+      big = k.r >= 3;
+    }
     document.body.appendChild(el);
-    el.querySelector('button').onclick = () => { el.remove(); kbQueue.shift(); if (kbQueue.length) setTimeout(kbShow, 150); else if (tab === 'shop') renderTab(); };
-    if (k.r >= 3) AU.pulses && AU.pulses.push({ t: 0, d: 1.5 });
+    el.querySelector('button').onclick = () => { el.remove(); kbQueue.shift(); if (kbQueue.length) setTimeout(kbShow, 150); else if (tab === 'shop' || tab === 'beast') renderTab(); };
+    if (big) AU.pulses && AU.pulses.push({ t: 0, d: 1.5 });
+  }
+
+  /* ---------------- TAB: MA THÚ (v1.8) ---------------- */
+  let mtSel = null, mtMate = null;
+  // v1.9: chân dung Ma Thú (SVG) — tiến hóa theo cấp bậc: sừng → cánh → vương miện → hào quang → lửa thần → tinh cầu
+  const EL_COL = { hoa: ['#ff8a3d', '#6a1a08'], thuy: ['#5cc6ff', '#08304f'], moc: ['#5ee08a', '#0d3a1c'], kim: ['#ffe27a', '#4a3a08'], tho: ['#d6a060', '#3a2410'], null: ['#c9a0ff', '#24103f'] };
+  let pid = 0;
+  function mtPortrait(b, size) {
+    size = size || 64;
+    const sp = HV.MT_SPECIES[b.sp] || {}, R = HV.MT_RARITY[b.r], t = MT().tierOfG(b.g), id = 'mp' + (++pid);
+    const [c1, c0] = EL_COL[sp.el] || EL_COL.null, rc = R.color;
+    const spec = sp.boss ? (String(sp.id).startsWith('yt_') ? 2 : 1) : 0;
+    let g = `<defs><radialGradient id="${id}b" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="${c1}" stop-opacity=".55"/><stop offset="1" stop-color="${c0}"/></radialGradient>
+      ${b.sh ? `<linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff27a"/><stop offset=".33" stop-color="#ff9ad5"/><stop offset=".66" stop-color="#8ff0ff"/><stop offset="1" stop-color="#fff27a"/></linearGradient>` : ''}
+      ${b.vr ? `<filter id="${id}v"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.5"/></filter>` : ''}</defs>`;
+    if (t >= 9) g += `<g class="mpspin"><path d="${Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2, r0 = i % 2 ? 44 : 49; return (i ? 'L' : 'M') + (50 + r0 * Math.cos(a)).toFixed(1) + ' ' + (50 + r0 * Math.sin(a)).toFixed(1); }).join(' ')}Z" fill="${c1}" opacity=".35"/></g>`;
+    if (spec) g += `<path d="${Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2 + 0.39, r0 = i % 2 ? 40 : 47; return (i ? 'L' : 'M') + (50 + r0 * Math.cos(a)).toFixed(1) + ' ' + (50 + r0 * Math.sin(a)).toFixed(1); }).join(' ')}Z" fill="none" stroke="${spec === 2 ? '#ff3df0' : '#ffd76a'}" stroke-width="1.6" opacity=".8"/>`;
+    g += `<circle cx="50" cy="52" r="36" fill="url(#${id}b)"/>`;
+    if (t >= 3) g += `<path d="M14 52 C 2 34, 6 22, 22 30 C 18 38, 20 44, 24 50 Z M86 52 C 98 34, 94 22, 78 30 C 82 38, 80 44, 76 50 Z" fill="${c1}" opacity=".75"/>`; // cánh
+    if (t >= 1) g += `<path d="M34 22 L 30 8 L 40 19 Z M66 22 L 70 8 L 60 19 Z" fill="${t >= 5 ? '#ffd76a' : '#e8e2d4'}"/>`; // sừng
+    if (t >= 5) g += `<path d="M36 18 L 40 8 L 45 15 L 50 5 L 55 15 L 60 8 L 64 18 Z" fill="#ffd76a" stroke="#a8781a" stroke-width=".8"/>`; // vương miện
+    if (t >= 7) g += `<ellipse cx="50" cy="8" rx="17" ry="4" fill="none" stroke="#fff5c0" stroke-width="2" class="mphalo"/>`; // hào quang
+    g += `<circle cx="50" cy="52" r="37" fill="none" stroke="${b.sh ? `url(#${id}s)` : rc}" stroke-width="${1.5 + b.r * 0.5}"/>`;
+    if (b.r >= 5) g += `<circle cx="50" cy="52" r="42" fill="none" stroke="${rc}" stroke-width="1" stroke-dasharray="3 4" class="mpspin"/>`;
+    g += `<text x="50" y="${52 + 13}" text-anchor="middle" font-size="36" ${b.vr ? `filter="url(#${id}v)"` : ''}>${sp.icon || '🐾'}</text>`;
+    if (t >= 10) g += `<g class="mpspin">${[0, 1, 2].map((i) => `<circle cx="${50 + 44 * Math.cos(i * 2.09)}" cy="${52 + 44 * Math.sin(i * 2.09)}" r="3.5" fill="${['#ff6a5a', '#5cb6f0', '#ffd76a'][i]}"/>`).join('')}</g>`;
+    if (b.sh) g += `<text x="80" y="24" font-size="14" class="mptw">✨</text><text x="16" y="86" font-size="10" class="mptw d2">✨</text>`;
+    if (b.vr) g += [[20, 30], [82, 70], [74, 22], [26, 78], [50, 92]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${2 + (i % 2)}" fill="#a3ff3d" class="mptw d${i % 3}"/>`).join('');
+    return `<svg class="mtp ${b.sh ? 'shiny' : ''} ${b.vr ? 'virus' : ''}" width="${size}" height="${size}" viewBox="0 0 100 100">${g}</svg>`;
+  }
+  const MT = () => HV.MaThu;
+  function mtRar(r) { const R = HV.MT_RARITY[r]; return MT().rarityKnown(S, r) ? `<span class="kbr" style="--c:${R.color}">${HV.nm(R)}</span>` : '<span class="kbr" style="--c:#888">？？？</span>'; }
+  function mtName(b) { return (b.sh ? '✨ ' : '') + (b.vr ? '🦠 ' : '') + (MT().tierKnown(S, b.g) ? MT().formName(b, HV.lang) : HV.nm(HV.MT_SPECIES[b.sp] || {})); }
+  function mtCard(b) {
+    const sp = HV.MT_SPECIES[b.sp] || {}, R = HV.MT_RARITY[b.r], dis = MT().disobey(S, b), act = S.mt.act.includes(b.id);
+    return `<div class="mtc ${act ? 'act' : ''} ${b.sh ? 'shiny' : ''} ${b.vr ? 'virus' : ''} ${mtSel === b.id ? 'sel' : ''}" style="--c:${R.color}" data-mt="${b.id}">
+      <div class="kbi">${mtPortrait(b, 64)}</div><b>${mtName(b)}</b><small>${mtRar(b.r)}${b.lock ? ' 🔒' : ''}</small><small>${MT().gradeLabel(b.g, HV.lang)}</small>
+      ${dis ? `<small class="bad-t">⚠ ${t('mt_disobey', { p: Math.round(dis * 100) })}</small>` : ''}${act ? `<span class="chip gold">${t('mt_active')}</span>` : ''}</div>`;
+  }
+  function mtDetail(b) {
+    if (!b) return `<p class="muted">${t('mt_pick')}</p>`;
+    const M = MT(), sp = HV.MT_SPECIES[b.sp] || {}, need = M.xpNeed(b.g), wall = M.atWall(b) && b.xp >= need, dis = M.disobey(S, b);
+    const bc = M.bloodCost(M.tierOfG(b.g) + 1);
+    const pw = (M.power(b) * 0.08 * 100).toFixed(0);
+    const sk = M.skillTier(b), skn = HV.MT_SKILL[sp.el] || HV.MT_SKILL.null;
+    const mates = S.mt.list.filter((x) => x.id !== b.id && x.g >= M.BREED_G);
+    const mate = mates.find((x) => x.id === mtMate) || mates[0];
+    const bl = Math.max(M.breedLeft(b), mate ? M.breedLeft(mate) : 0);
+    return `<div class="mtd"><div class="row"><div class="kbi big">${mtPortrait(b, 110)}</div><div><h3>${mtName(b)}</h3><small>${mtRar(b.r)} · ${elBadge(sp.el)} · ${HV.nm(HV.Map.region(sp.region) || {})}</small>
+      <small>${M.gradeLabel(b.g, HV.lang)} (${b.g}/${HV.MT_MAXG})</small></div></div>
+      <div class="bar"><i style="width:${Math.min(100, (b.xp / need) * 100)}%"></i></div><small class="muted mtxp">${b.g >= HV.MT_MAXG ? t('eq_max') : t('mt_xp', { a: fmt(b.xp), b: fmt(need) })} · 🟣 ${fmt(S.mats.yd || 0)}</small>
+      <small>${t('mt_power', { p: pw })} · ${t('mt_eff', { g: M.effG(b), c: M.ctrlCap(S) })}</small>
+      ${dis ? `<small class="bad-t">⚠ ${t('mt_disobey_desc', { p: Math.round(dis * 100) })}</small>` : `<small class="good-t">✓ ${t('mt_obey')}</small>`}
+      <div class="lbl">${t('mt_traits')}</div>${b.tr.map((x) => { const T = HV.MT_TRAITS[x]; return `<small>${T.icon} <b>${HV.nm(T)}</b> — ${(HV.lang === 'en' ? T.dEn : T.dVi).replace('{v}', M.traitVal(b, x).toFixed(1))}</small>`; }).join('')}
+      ${b.vr ? `<small class="jade-t">🦠 ${t('mt_virus_desc')}</small>` : ''}${b.sh ? `<small class="gold-t sm">✨ ${t('mt_shiny_desc')}</small>` : ''}
+      <small class="${sk ? 'gold-t sm' : 'muted'}">⚔ ${t('mt_skill')}: ${sk ? (HV.lang === 'en' ? skn[1] : skn[0]) + ' — ' + t(sk === 2 ? 'mt_skill2' : 'mt_skill1') : t('mt_skill_lock')}</small>
+      <div class="lbl">💞 ${t('mt_breed')}</div>
+      ${b.g < M.BREED_G ? `<small class="muted">${t('mt_breed_need', { g: M.BREED_G })}</small>` : !mates.length ? `<small class="muted">${t('mt_breed_nomate')}</small>` :
+        `<div class="row wrap"><select class="input sm" id="mtMate">${mates.map((x) => `<option value="${x.id}" ${mate && x.id === mate.id ? 'selected' : ''}>${esc(mtName(x).replace(/<[^>]+>/g, ''))} · G${x.g}</option>`).join('')}</select>
+        <button class="btn jade sm" data-mtbreed="${b.id}" ${M.canBreed(S, b.id, mate.id) ? '' : 'disabled'}>💞 ${bl > 0 ? fmtTime(bl) : '🟣 ' + fmt(M.breedCost(b, mate).yd)}</button></div><small class="muted">${t('mt_breed_desc')}</small>`}
+      <div class="row wrap">
+        <button class="btn gold sm" data-mtact="${b.id}">${S.mt.act.includes(b.id) ? t('mt_unset') : t('mt_set')}</button>
+        <button class="btn sm" data-mtfeed="${b.id}" data-n="1" ${wall || b.g >= HV.MT_MAXG || !(S.mats.yd > 0) ? 'disabled' : ''}>🟣 ×1</button>
+        <button class="btn sm" data-mtfeed="${b.id}" data-n="10" ${wall || b.g >= HV.MT_MAXG || !(S.mats.yd > 0) ? 'disabled' : ''}>🟣 ×10</button>
+        <button class="btn ghost sm" data-mtlock="${b.id}">${b.lock ? '🔓' : '🔒'}</button>
+        <button class="btn danger sm" data-mtrel="${b.id}" ${b.lock ? 'disabled' : ''}>${t('mt_release')}</button>
+      </div>
+      ${wall ? `<div class="eq-next"><small>🩸 <b>${t('mt_blood')}</b> → ${M.tierKnown(S, b.g + 1) ? M.gradeLabel(b.g + 1, HV.lang) : '？？？'}</small><small>${Object.keys(bc).map((k) => `<span class="${(S.mats[k] || 0) >= bc[k] ? '' : 'bad-t'}">${HV.MATS[k].icon} ${fmt(S.mats[k] || 0)}/${fmt(bc[k])}</span>`).join(' ')}</small>
+        <button class="btn gold sm" data-mtbreak="${b.id}" ${M.canBreak(S, b.id) ? '' : 'disabled'}>${t('mt_blood_btn')}</button></div>` : ''}</div>`;
+  }
+  function mtIncHtml() {
+    const M = MT(), now = Date.now();
+    const inc = S.mt.inc.map((x) => { const left = Math.max(0, (x.end - now) / 1000), tot = M.hatchSecs(x.egg); return `<div class="inc"><span>🥚 ${HV.nm(HV.Map.region(x.egg.reg) || {})}${x.egg.sp ? ' ⭐' : ''}</span><div class="bar"><i style="width:${100 - (left / tot) * 100}%"></i></div><small>${fmtTime(left)}</small></div>`; }).join('');
+    const empty = Array.from({ length: M.incSlots(S) - S.mt.inc.length }, () => `<div class="inc empty"><span>— ${t('mt_inc_empty')} —</span></div>`).join('');
+    return inc + empty;
+  }
+  function viewBeast() {
+    const M = MT();
+    const eggs = {};
+    S.mt.eggs.forEach((e, i) => { const k = e.bred ? 'bred' + i : e.reg + (e.sp ? '*' + e.sp : ''); (eggs[k] = eggs[k] || { e, idx: [] }).idx.push(i); });
+    const act = M.active(S);
+    return `<section class="beast">
+      <div class="panel"><div class="row between"><h3>🐲 ${t('mt_title')}</h3><span class="chip gold">${t('mt_cap', { c: M.ctrlCap(S) })}</span></div>
+        <small class="muted">${t('mt_desc', { n: M.actSlots(S) })}</small>
+        <small>🟣 ${t('mt_yd')}: <b>${fmt(S.mats.yd || 0)}</b> · ${t('mt_stat', { a: S.mt.stat.hatched, b: S.mt.stat.shiny, c: S.mt.stat.virus })}</small></div>
+      <div class="panel"><h3>${t('mt_active')} (${act.length}/${M.actSlots(S)})</h3><div class="kbgrid">${act.length ? act.map(mtCard).join('') : `<p class="muted">${t('mt_none')}</p>`}</div></div>
+      <div class="panel"><h3>🥚 ${t('mt_hatchery')}</h3><div data-h="mtInc"></div>
+        <div class="lbl">${t('mt_eggs', { n: S.mt.eggs.length })}</div>
+        ${Object.keys(eggs).length ? Object.values(eggs).map((g) => `<div class="row between egg"><span>🥚 ${HV.nm(HV.Map.region(g.e.reg) || {})}${g.e.bred ? ' 💞 ' + t('mt_egg_bred') : g.e.sp ? ' ⭐ ' + t('mt_egg_special') : ''} ×${g.idx.length}</span><button class="btn gold xs" data-mthatch="${g.idx[0]}" ${S.mt.inc.length >= M.incSlots(S) ? 'disabled' : ''}>${t('mt_hatch')}</button></div>`).join('') : `<p class="muted">${t('mt_no_eggs')}</p>`}</div>
+      <div class="panel" id="mtDetail">${mtDetail(M.byId(S, mtSel))}</div>
+      <div class="panel"><h3>${t('mt_herd', { n: S.mt.list.length })}</h3><div class="kbgrid">${S.mt.list.slice().sort((a, b) => b.r - a.r || b.g - a.g).map(mtCard).join('') || `<p class="muted">${t('mt_none')}</p>`}</div></div>
+    </section>`;
+  }
+  function wireBeast() {
+    const v = $('#view');
+    v.onclick = async (e) => {
+      const h = e.target.closest('[data-mthatch]'); if (h && !h.disabled) { MT().startHatch(S, +h.dataset.mthatch); saveLocal(); return renderTab(); }
+      const a = e.target.closest('[data-mtact]'); if (a) { MT().setActive(S, +a.dataset.mtact); saveLocal(); return renderTab(); }
+      const l = e.target.closest('[data-mtlock]'); if (l) { const b = MT().byId(S, +l.dataset.mtlock); b.lock = !b.lock; saveLocal(); return renderTab(); }
+      const r = e.target.closest('[data-mtrel]'); if (r && !r.disabled) { if (!(await confirmBox(t('mt_release_confirm')))) return; const g = MT().release(S, +r.dataset.mtrel); mtSel = null; toast('🟣 +' + fmt(g), 'jade'); saveLocal(); return renderTab(); }
+      const bk = e.target.closest('[data-mtbreak]'); if (bk && !bk.disabled) { if (MT().breakBlood(S, +bk.dataset.mtbreak)) toast(t('mt_blood_ok'), 'gold'); saveLocal(); return renderTab(); }
+      const br = e.target.closest('[data-mtbreed]'); if (br && !br.disabled) { const m = +$('#mtMate').value; if (MT().breed(S, +br.dataset.mtbreed, m)) toast(t('mt_breed_ok'), 'gold'); saveLocal(); return renderTab(); }
+      const c = e.target.closest('[data-mt]'); if (c) { mtSel = +c.dataset.mt; renderTab(); const d = $('#mtDetail'); d && d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    };
+    const ms = $('#mtMate'); if (ms) ms.onchange = () => { mtMate = +ms.value; renderTab(); };
+    $$('[data-mtfeed]').forEach((btn) => holdRepeat(btn, () => {
+      const bst = MT().byId(S, +btn.dataset.mtfeed); if (!bst) return false;
+      const g0 = bst.g, n = MT().feed(S, bst.id, +btn.dataset.n);
+      if (!n) { renderTab(); return false; }
+      if (bst.g !== g0 || MT().atWall(bst)) { setTimeout(renderTab, 0); return false; }
+      const need = MT().xpNeed(bst.g); const bar = $('.mtd .bar i'), tx = $('.mtd .mtxp');
+      if (bar) bar.style.width = Math.min(100, (bst.xp / need) * 100) + '%';
+      if (tx) tx.textContent = t('mt_xp', { a: fmt(bst.xp), b: fmt(need) }) + ' · 🟣 ' + fmt(S.mats.yd);
+      return true;
+    }));
   }
   function viewShop() {
     return `<section class="shop">
@@ -1651,7 +1785,7 @@
   function rankRow(i, e, me) {
     const cls = HV.CLASSES[e.cls] || HV.CLASSES.buffer;
     const lv = e.lv || e.maxLevel;
-    const extra = `${e.asc ? ' · ☯' : ''}${e.boss ? ` · ⚔${+e.boss}` : ''}${e.tw ? ` · 🗼${+e.tw}` : ''}${e.dq ? ` · ${t('dq')} ${fmt(+e.dq)}` : ''}`;
+    const extra = `${e.asc ? ' · ☯' : ''}${e.boss ? ` · ⚔${+e.boss}` : ''}${e.tw ? ` · 🗼${+e.tw}` : ''}${e.mt ? ` · 🐲${(+e.mt >= 2000 ? '🦠' : '') + (+e.mt % 2000 >= 1000 ? '✨' : '')}G${+e.mt % 100 || 99}` : ''}${e.dq ? ` · ${t('dq')} ${fmt(+e.dq)}` : ''}`;
     const medal = ['🥇', '🥈', '🥉'][i] || i + 1;
     return `<div class="rk ${me ? 'me' : ''}"><span class="pos">${medal}</span><div class="rn"><b>${esc(e.name || '?')}</b>${me ? ` <span class="chip gold">${t('rank_you')}</span>` : ''}<small>${cls.icon} ${HV.nm(cls).split('·')[0]} · ${t('rank_rebirth')}: ${+e.rebirths || 0}${extra}</small></div><div class="rl"><b>${t('level')} ${+lv}</b><small>${fullRealm(Math.max(1, Math.min(HV.MAX_LEVEL, +lv)))}</small></div></div>`;
   }
@@ -1661,7 +1795,7 @@
     $('#rkRefresh').onclick = wireRank;
     const box = $('#rkList');
     if (!HV.Cloud.enabled()) {
-      box.innerHTML = `<p class="muted">${t('rank_offline')}</p>` + rankRow(0, Object.assign({}, S, { asc: S.ascended, boss: totalBoss(), dq: S.dq, tw: S.towerBest }), true);
+      box.innerHTML = `<p class="muted">${t('rank_offline')}</p>` + rankRow(0, Object.assign({}, S, { asc: S.ascended, boss: totalBoss(), dq: S.dq, tw: S.towerBest, mt: HV.MaThu.lbCode(S) }), true);
       return;
     }
     box.innerHTML = `<p class="muted">${t('rank_loading')}</p>`;
@@ -1748,6 +1882,8 @@
         case 'mobLose': toast(t('hunt_lost', { n: HV.nm(e.data.mob) }) + `<br><small>${t('eff_loseT', { n: fmt(e.data.lost || 0) })}</small>`, 'bad'); break;
         case 'crippled': rerender = true; break;
         case 'kybao': kbReveal(e.data); break;
+        case 'mtHatch': mtReveal(e.data); break;
+        case 'mtEgg': toast(t('mt_egg_drop', { r: HV.nm(HV.Map.region(e.data.reg) || {}) }) , e.data.sp ? 'gold' : 'jade'); break;
         case 'gateSkip': { const b = HV.Combat.BOSS[e.data.id]; toast(t('gate_skipped', { n: HV.nm(b) }) + (e.data.res && e.data.res.length ? `<br><small>${effText(e.data.res)}</small>` : ''), 'jade'); rerender = true; break; }
         case 'questDone': toast(t('quest_done'), 'gold'); break;
         case 'dgFloor': toast(t('dg_floor_up', { f: e.data.floor }), 'jade'); break;

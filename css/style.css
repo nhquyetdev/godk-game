@@ -547,3 +547,41 @@ label.check { display: flex; gap: 8px; align-items: center; margin: 10px 0 2px; 
 @keyframes kbIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes kbSpin { from { transform: scale(.2) rotate(-200deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
 @keyframes kbPulse { 50% { transform: scale(1.12); } }
+
+/* v1.8 · Ma Thú */
+#tabs { grid-template-columns: repeat(9, 1fr); }
+#tabs button small { font-size: 0.56rem; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mtc { border: 1px solid var(--c); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 2px; background: color-mix(in srgb, var(--c) 8%, transparent); cursor: pointer; position: relative; }
+.mtc.act { box-shadow: 0 0 12px color-mix(in srgb, var(--c) 55%, transparent); }
+.mtc.sel { outline: 2px solid var(--gold2); }
+.mtc.shiny { background: linear-gradient(135deg, rgba(255,242,122,.18), rgba(255,255,255,.05), rgba(255,242,122,.18)); animation: mtShine 3s linear infinite; background-size: 200% 200%; }
+.mtc.virus { border-color: #a3ff3d; box-shadow: 0 0 14px rgba(163,255,61,.45); }
+@keyframes mtShine { to { background-position: 200% 0; } }
+.kbi.big { font-size: 2.6rem; margin-right: 10px; }
+.mtd { display: flex; flex-direction: column; gap: 4px; }
+.mtd small { display: block; }
+.mtd .bar, .inc .bar { height: 6px; background: #1d2433; border-radius: 6px; overflow: hidden; } .mtd .bar i, .inc .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+.inc { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.inc.empty { opacity: .45; grid-template-columns: 1fr; text-align: center; }
+.egg { padding: 4px 0; }
+.kbreveal.shiny .kbr-ic { filter: drop-shadow(0 0 22px #fff27a) hue-rotate(40deg) saturate(1.6); }
+.kbreveal.virus .kbr-ic { filter: drop-shadow(0 0 22px #a3ff3d) hue-rotate(80deg); }
+.kbreveal .spark { font-style: normal; font-size: 1.6rem; vertical-align: top; }
+.ytbox { border-color: rgba(255,61,240,.5); background: linear-gradient(180deg, rgba(120,20,110,.2), transparent); }
+[data-mtfeed] { touch-action: none; user-select: none; -webkit-user-select: none; }
+
+/* v1.9 · chân dung Ma Thú */
+.mtp { display: block; margin: 0 auto; overflow: visible; }
+.mtp .mpspin { transform-origin: 50px 52px; animation: mpSpin 12s linear infinite; }
+.mtp .mphalo { animation: mpGlow 2s ease-in-out infinite; }
+.mtp .mptw { animation: mpTw 1.6s ease-in-out infinite; } .mtp .d1 { animation-delay: .5s; } .mtp .d2 { animation-delay: 1s; }
+.mtp.shiny { animation: mpHue 6s linear infinite; }
+.mtp.virus { filter: drop-shadow(0 0 6px #a3ff3d); }
+@keyframes mpSpin { to { transform: rotate(360deg); } }
+@keyframes mpGlow { 50% { opacity: .4; } }
+@keyframes mpTw { 50% { opacity: .2; transform: scale(.8); } }
+@keyframes mpHue { to { filter: hue-rotate(360deg); } }
+.kbreveal .kbr-ic .mtp { filter: drop-shadow(0 0 18px var(--c)); }
+.gold-t.sm { font-size: .8rem; }
+.input.sm { padding: 6px 8px; font-size: .85rem; max-width: 220px; }
+.vnmap.hg .isl { fill: #ffb36a; opacity: .6; font-size: 11px; letter-spacing: 2px; text-anchor: start; font-style: normal; }
