@@ -38,6 +38,8 @@
       // v1.9: Ma Thú mạnh nhất (trường mới). Nếu rules chưa publish → gửi lại không có trường này.
       const mt = HV.MaThu ? HV.MaThu.lbCode(state) : 0;
       if (mt && !this._noMt) {
+        const bb = HV.Arena && HV.Arena.bestBeast(state), mtp = bb ? HV.Arena.encode(bb) : '';
+        if (mtp && !this._noMtp) { try { await req('PUT', 'leaderboard/' + state.uid, Object.assign({ mt, mtp }, rec)); return true; } catch (e) { this._noMtp = true; } }
         try { await req('PUT', 'leaderboard/' + state.uid, Object.assign({ mt }, rec)); return true; } catch (e) { this._noMt = true; }
       }
       await req('PUT', 'leaderboard/' + state.uid, rec);

@@ -1511,7 +1511,8 @@
     if (t >= 7) g += `<ellipse cx="50" cy="8" rx="17" ry="4" fill="none" stroke="#fff5c0" stroke-width="2" class="mphalo"/>`; // hào quang
     g += `<circle cx="50" cy="52" r="37" fill="none" stroke="${b.sh ? `url(#${id}s)` : rc}" stroke-width="${1.5 + b.r * 0.5}"/>`;
     if (b.r >= 5) g += `<circle cx="50" cy="52" r="42" fill="none" stroke="${rc}" stroke-width="1" stroke-dasharray="3 4" class="mpspin"/>`;
-    g += `<text x="50" y="${52 + 13}" text-anchor="middle" font-size="36" ${b.vr ? `filter="url(#${id}v)"` : ''}>${sp.icon || '🐾'}</text>`;
+    const art = HV.MT_ART && HV.MT_ART[b.sp];
+    g += art ? `<g transform="translate(8 9) scale(.84)" ${b.vr ? `filter="url(#${id}v)"` : ''}>${art}</g>` : `<text x="50" y="${52 + 13}" text-anchor="middle" font-size="36" ${b.vr ? `filter="url(#${id}v)"` : ''}>${sp.icon || '🐾'}</text>`;
     if (t >= 10) g += `<g class="mpspin">${[0, 1, 2].map((i) => `<circle cx="${50 + 44 * Math.cos(i * 2.09)}" cy="${52 + 44 * Math.sin(i * 2.09)}" r="3.5" fill="${['#ff6a5a', '#5cb6f0', '#ffd76a'][i]}"/>`).join('')}</g>`;
     if (b.sh) g += `<text x="80" y="24" font-size="14" class="mptw">✨</text><text x="16" y="86" font-size="10" class="mptw d2">✨</text>`;
     if (b.vr) g += [[20, 30], [82, 70], [74, 22], [26, 78], [50, 92]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${2 + (i % 2)}" fill="#a3ff3d" class="mptw d${i % 3}"/>`).join('');
@@ -1524,7 +1525,7 @@
     const sp = HV.MT_SPECIES[b.sp] || {}, R = HV.MT_RARITY[b.r], dis = MT().disobey(S, b), act = S.mt.act.includes(b.id);
     return `<div class="mtc ${act ? 'act' : ''} ${b.sh ? 'shiny' : ''} ${b.vr ? 'virus' : ''} ${mtSel === b.id ? 'sel' : ''}" style="--c:${R.color}" data-mt="${b.id}">
       <div class="kbi">${mtPortrait(b, 64)}</div><b>${mtName(b)}</b><small>${mtRar(b.r)}${b.lock ? ' 🔒' : ''}</small><small>${MT().gradeLabel(b.g, HV.lang)}</small>
-      ${dis ? `<small class="bad-t">⚠ ${t('mt_disobey', { p: Math.round(dis * 100) })}</small>` : ''}${act ? `<span class="chip gold">${t('mt_active')}</span>` : ''}</div>`;
+      ${dis ? `<small class="bad-t">⚠ ${t('mt_disobey', { p: Math.round(dis * 100) })}</small>` : ''}${act ? `<span class="chip gold">${t('mt_active')}</span>` : ''}${S.mt.mount === b.id ? `<span class="chip jade">🐎 ${t('mt_mounted')}</span>` : ''}</div>`;
   }
   function mtDetail(b) {
     if (!b) return `<p class="muted">${t('mt_pick')}</p>`;
@@ -1540,6 +1541,7 @@
       <div class="bar"><i style="width:${Math.min(100, (b.xp / need) * 100)}%"></i></div><small class="muted mtxp">${b.g >= HV.MT_MAXG ? t('eq_max') : t('mt_xp', { a: fmt(b.xp), b: fmt(need) })} · 🟣 ${fmt(S.mats.yd || 0)}</small>
       <small>${t('mt_power', { p: pw })} · ${t('mt_eff', { g: M.effG(b), c: M.ctrlCap(S) })}</small>
       ${dis ? `<small class="bad-t">⚠ ${t('mt_disobey_desc', { p: Math.round(dis * 100) })}</small>` : `<small class="good-t">✓ ${t('mt_obey')}</small>`}
+      <small class="muted">🐎 ${t('mt_mount_eff', { p: Math.round((1 + Math.min(0.8, (0.1 + 0.006 * b.g) * Math.sqrt(HV.MT_RARITY[b.r].m) * (b.sh ? 1.2 : 1))) * 100 - 100) })}</small>
       <div class="lbl">${t('mt_traits')}</div>${b.tr.map((x) => { const T = HV.MT_TRAITS[x]; return `<small>${T.icon} <b>${HV.nm(T)}</b> — ${(HV.lang === 'en' ? T.dEn : T.dVi).replace('{v}', M.traitVal(b, x).toFixed(1))}</small>`; }).join('')}
       ${b.vr ? `<small class="jade-t">🦠 ${t('mt_virus_desc')}</small>` : ''}${b.sh ? `<small class="gold-t sm">✨ ${t('mt_shiny_desc')}</small>` : ''}
       <small class="${sk ? 'gold-t sm' : 'muted'}">⚔ ${t('mt_skill')}: ${sk ? (HV.lang === 'en' ? skn[1] : skn[0]) + ' — ' + t(sk === 2 ? 'mt_skill2' : 'mt_skill1') : t('mt_skill_lock')}</small>
@@ -1549,6 +1551,7 @@
         <button class="btn jade sm" data-mtbreed="${b.id}" ${M.canBreed(S, b.id, mate.id) ? '' : 'disabled'}>💞 ${bl > 0 ? fmtTime(bl) : '🟣 ' + fmt(M.breedCost(b, mate).yd)}</button></div><small class="muted">${t('mt_breed_desc')}</small>`}
       <div class="row wrap">
         <button class="btn gold sm" data-mtact="${b.id}">${S.mt.act.includes(b.id) ? t('mt_unset') : t('mt_set')}</button>
+        <button class="btn sm" data-mtmount="${b.id}">🐎 ${S.mt.mount === b.id ? t('mt_dismount') : t('mt_mount')}</button>
         <button class="btn sm" data-mtfeed="${b.id}" data-n="1" ${wall || b.g >= HV.MT_MAXG || !(S.mats.yd > 0) ? 'disabled' : ''}>🟣 ×1</button>
         <button class="btn sm" data-mtfeed="${b.id}" data-n="10" ${wall || b.g >= HV.MT_MAXG || !(S.mats.yd > 0) ? 'disabled' : ''}>🟣 ×10</button>
         <button class="btn ghost sm" data-mtlock="${b.id}">${b.lock ? '🔓' : '🔒'}</button>
@@ -1563,6 +1566,51 @@
     const empty = Array.from({ length: M.incSlots(S) - S.mt.inc.length }, () => `<div class="inc empty"><span>— ${t('mt_inc_empty')} —</span></div>`).join('');
     return inc + empty;
   }
+  /* ---------- Đấu Trường Ma Thú (v2.0) ---------- */
+  let arOpps = [], arOnline = null;
+  function arenaHtml() {
+    const A = HV.Arena; A.refreshDay(S);
+    const me = MT().active(S)[0] || A.bestBeast(S), R = A.rankOf(S.ar.rating);
+    if (!me) return `<div class="panel arena"><h3>⚔ ${t('ar_title')}</h3><p class="muted">${t('ar_need')}</p></div>`;
+    arOpps = A.npcs(S).concat(arOnline || []);
+    const myP = A.powerRating(me);
+    const row = (o) => { const rp = A.powerRating(o.b), diff = rp - myP; return `<div class="bossrow"><div class="kbi">${mtPortrait(o.b, 46)}</div><div class="bi"><b>${esc(o.owner || '?')}</b><small>${o.npc ? '🤖 NPC' : '🌐 ' + t('ar_player')} · ${esc(MT().formName(o.b, HV.lang))} · G${o.b.g}</small>
+      <small class="${diff > 60 ? 'bad-t' : diff < -60 ? 'good-t' : 'gold-s'}">${t('ar_power', { p: rp })}</small></div><div class="ba"><button class="btn gold xs" data-arfight="${o.id}" ${S.ar.left > 0 ? '' : 'disabled'}>${t('ar_fight')}</button></div></div>`; };
+    return `<div class="panel arena"><div class="row between"><h3>⚔ ${t('ar_title')}</h3><span class="chip gold">${R.icon} ${HV.nm(R)} · ${S.ar.rating}</span></div>
+      <small class="muted">${t('ar_desc', { n: A.DAILY })}</small>
+      <small>${t('ar_stat', { w: S.ar.w, l: S.ar.l, left: S.ar.left, n: A.DAILY })} · ${t('ar_mine', { n: esc(MT().formName(me, HV.lang)), p: myP })}</small>
+      ${arOpps.map(row).join('')}
+      <div class="row center-row"><button class="btn sm" id="arOnline" ${HV.Cloud.enabled() ? '' : 'disabled'}>🌐 ${arOnline ? t('ar_refresh') : t('ar_find')}</button></div></div>`;
+  }
+  async function arLoadOnline() {
+    try { const list = await HV.Cloud.top(50); arOnline = HV.Arena.fromLeaderboard(list, S).slice(0, 8); if (!arOnline.length) toast(t('ar_noone'), 'warn'); }
+    catch (e) { toast(t('rank_offline'), 'bad'); arOnline = []; }
+    if (tab === 'beast') renderTab();
+  }
+  function arenaFight(o) {
+    const r = HV.Arena.fight(S, o); if (!r) return toast(t('not_enough'), 'warn');
+    saveLocal();
+    const side = (f, i) => `<div class="arf"><div class="kbi">${mtPortrait(i ? o.b : r.mine, 84)}</div><b>${esc(f.name)}</b><small>${esc(f.owner || '')}</small><div class="bar hp"><i id="arHp${i}" style="width:100%"></i></div><div class="arlog" id="arLog${i}"></div></div>`;
+    modal(`<div class="arenafight"><h3>⚔ ${t('ar_title')}</h3><div class="arvs">${side(r.A, 0)}<b class="vs">VS</b>${side(r.B, 1)}</div><div id="arRes"></div></div>`);
+    const L = r.res.log, dur = Math.min(9000, Math.max(3000, L.length * 120)), t0 = performance.now();
+    let k = 0;
+    const tick = () => {
+      if (!$('#arRes')) return;
+      const p = (performance.now() - t0) / dur, upto = Math.floor(p * L.length);
+      for (; k < Math.min(upto, L.length); k++) {
+        const e = L[k];
+        $('#arHp0').style.width = e.hp[0] * 100 + '%'; $('#arHp1').style.width = e.hp[1] * 100 + '%';
+        const tgt = $('#arLog' + (1 - e.i));
+        if (tgt) { const sp = document.createElement('span'); sp.className = 'arhit ' + e.k; sp.textContent = (e.k === 'skill' ? '💥 ' : e.k === 'crit' ? '⚡ ' : '-') + fmt(e.d); tgt.appendChild(sp); setTimeout(() => sp.remove(), 900); }
+      }
+      if (k < L.length) return requestAnimationFrame(tick);
+      const R2 = HV.Arena.rankOf(S.ar.rating);
+      $('#arRes').innerHTML = `<div class="trib-res ${r.res.win ? 'ok' : 'fail'}"><h3>${r.res.win ? t('ar_win') : t('ar_lose')}</h3><p>${t('ar_delta', { d: (r.delta >= 0 ? '+' : '') + r.delta, r: S.ar.rating })} · 🟣 +${r.yd}</p>
+        ${r.gifts.map((g) => `<p class="gold-t">${g.icon} ${t('ar_rankup', { n: HV.nm(g) })}</p>`).join('')}<small class="muted">${HV.nm(R2)}</small><div class="row center-row"><button class="btn gold" id="arClose">${t('close')}</button></div></div>`;
+      $('#arClose').onclick = () => { closeModal(); renderTab(); };
+    };
+    requestAnimationFrame(tick);
+  }
   function viewBeast() {
     const M = MT();
     const eggs = {};
@@ -1572,6 +1620,8 @@
       <div class="panel"><div class="row between"><h3>🐲 ${t('mt_title')}</h3><span class="chip gold">${t('mt_cap', { c: M.ctrlCap(S) })}</span></div>
         <small class="muted">${t('mt_desc', { n: M.actSlots(S) })}</small>
         <small>🟣 ${t('mt_yd')}: <b>${fmt(S.mats.yd || 0)}</b> · ${t('mt_stat', { a: S.mt.stat.hatched, b: S.mt.stat.shiny, c: S.mt.stat.virus })}</small></div>
+      ${arenaHtml()}
+      <div class="panel"><h3>🐎 ${t('mt_mount_t')}</h3>${M.mount(S) ? `<div class="kbgrid">${mtCard(M.mount(S))}</div><small class="${M.huntSpeed(S) > 1 ? 'good-t' : 'bad-t'}">${M.huntSpeed(S) > 1 ? t('mt_hunt_speed', { p: Math.round((M.huntSpeed(S) - 1) * 100) }) : t('mt_mount_dis')}</small>` : `<p class="muted">${t('mt_mount_none')}</p>`}</div>
       <div class="panel"><h3>${t('mt_active')} (${act.length}/${M.actSlots(S)})</h3><div class="kbgrid">${act.length ? act.map(mtCard).join('') : `<p class="muted">${t('mt_none')}</p>`}</div></div>
       <div class="panel"><h3>🥚 ${t('mt_hatchery')}</h3><div data-h="mtInc"></div>
         <div class="lbl">${t('mt_eggs', { n: S.mt.eggs.length })}</div>
@@ -1584,6 +1634,9 @@
     const v = $('#view');
     v.onclick = async (e) => {
       const h = e.target.closest('[data-mthatch]'); if (h && !h.disabled) { MT().startHatch(S, +h.dataset.mthatch); saveLocal(); return renderTab(); }
+      const mo = e.target.closest('[data-mtmount]'); if (mo) { MT().setMount(S, +mo.dataset.mtmount); saveLocal(); return renderTab(); }
+      const af = e.target.closest('[data-arfight]'); if (af && !af.disabled) { const o = arOpps.find((x) => String(x.id) === af.dataset.arfight); if (o) arenaFight(o); return; }
+      if (e.target.closest('#arOnline')) { arLoadOnline(); return; }
       const a = e.target.closest('[data-mtact]'); if (a) { MT().setActive(S, +a.dataset.mtact); saveLocal(); return renderTab(); }
       const l = e.target.closest('[data-mtlock]'); if (l) { const b = MT().byId(S, +l.dataset.mtlock); b.lock = !b.lock; saveLocal(); return renderTab(); }
       const r = e.target.closest('[data-mtrel]'); if (r && !r.disabled) { if (!(await confirmBox(t('mt_release_confirm')))) return; const g = MT().release(S, +r.dataset.mtrel); mtSel = null; toast('🟣 +' + fmt(g), 'jade'); saveLocal(); return renderTab(); }

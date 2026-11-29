@@ -23,6 +23,7 @@
   const peakOf = (r) => HV.REALM_START[r] + HV.stagesOf(r);
   function bossLevel(b, state) {
     if (b.tier === 'gate' || b.tier === 'final') return peakOf(b.gate);
+    if (b.tier === 'forbidden') return Math.max(state ? state.level : 1, HV.REALM_START[HV.HH_START] + 1);
     if (b.tier === 'mythic' || b.tier === 'dungeon') return Math.max(state ? state.level : 1, b.tier === 'mythic' ? HV.REALM_START[HV.FACTION_REALM] + 1 : 1);
     const r = b.spot ? HV.Map.spot(b.spot).realm : HV.Map.region(b.region).realm;
     return b.tier === 'mini' ? HV.REALM_START[r + 1] + 5 : peakOf(r + 1);
@@ -329,6 +330,7 @@
       if (P.atkT <= 0) { playerHit(F, 1, false, { basic: true }); P.atkT = P.itv * (1 + (E.env.slow || 0)); }
     }
     // linh thú
+    (HV.STEP_HOOKS || []).forEach((h) => h(F, dt, state));
     if (P.pet) {
       const pet = P.pet;
       if (pet.dead > 0) { pet.dead -= dt; if (pet.dead <= 0) { pet.hp = pet.max; fx(F, { t: 'petBack' }); } }
@@ -414,7 +416,8 @@
     const W = HV.worldMobMod ? HV.worldMobMod(state) : { pow: 1 };
     const elite = Math.random() < D.elite;
     const m = elite ? pool.elite : pool.list[Math.floor(Math.random() * pool.list.length)];
-    const hpP = Math.sqrt(D.pow * W.pow), atkP = Math.pow(D.pow * W.pow, 1.35);
+    const mapP = 1 + 0.12 * ((HV.Map.mapOf(state.loc) || 1) - 1); // v1.8: bản đồ cao hơn → quái mạnh hơn
+    const hpP = Math.sqrt(D.pow * W.pow) * mapP, atkP = Math.pow(D.pow * W.pow, 1.35) * mapP;
     return Object.assign({ tier: elite ? 'elite' : 'mob' }, m,
       elite ? { hpM: 1.2 * hpP, atkM: 0.14 * atkP, castEvery: 6, skills: [m.skill], aspd: 1.7 } : { hpM: 0.45 * hpP, atkM: 0.1 * atkP, aspd: 1.9, skills: D.pow > 3 ? [sk1(m)] : [] });
   }
@@ -436,13 +439,15 @@
       if (state._hr > 0) return;
       const d = mobDef(state);
       state._hf = newFight(state, d, state.level, 'mob');
-      state._hf.mob = d;
+      state._hf.mob = d; state._hf.loc = state.loc;
     }
     const F = state._hf;
-    run(F, state, Math.min(dt, 20), 0.05);
+    if (F.loc && F.loc !== state.loc) { state._hf = null; return; } // v1.8: đổi khu vực → quái mới ngay
+    const hs = HV.HUNT_SPEED ? HV.HUNT_SPEED(state) : 1; // v2.0: tọa kỵ
+    run(F, state, Math.min(dt * hs, 20), 0.05);
     if (!F.done) return;
     state._hf = null;
-    state._hr = 1.2;
+    state._hr = 1.2 / (HV.HUNT_SPEED ? HV.HUNT_SPEED(state) : 1);
     const elite = F.mob.tier === 'elite';
     Object.keys(F.uses).forEach((id) => C.addSkillXp(state, id, F.uses[id] * 0.5));
     if (F.win) {
@@ -472,6 +477,7 @@
     if (state.crippled || state.trib || state._bf) return false;
     if (b.tier === 'gate' || b.tier === 'final') return gateBossFor(state) === b && C.isBottleneck(state);
     if (b.tier === 'mythic') return state.faction === b.faction && respawnLeft(state, b) <= 0;
+    if (b.tier === 'forbidden') return C.realmOf(state.maxLevel || state.level) >= (b.realm || 0) && respawnLeft(state, b) <= 0;
     const here = b.spot ? state.spot === b.spot : state.loc === b.region;
     return here && respawnLeft(state, b) <= 0;
   }
@@ -483,6 +489,7 @@
   function startBoss(state, id) {
     const b = BOSS[id];
     if (!b || !bossAvailable(state, b)) return null;
+    (HV.BOSS_PREP || []).forEach((h) => h(b, state));
     const F = newFight(state, b, bossLevel(b, state), b.tier);
     F.boss = b;
     state._bf = F;
@@ -504,7 +511,7 @@
       const first = !state.firstKill[b.id];
       state.firstKill[b.id] = true;
       const rw = Object.assign({}, b.reward);
-      if (!first && (b.tier === 'regional' || b.tier === 'mini')) { delete rw.perm; if (Math.random() < 0.3) rw.pill = { phacanh: 1 }; }
+      if (!first && (b.tier === 'regional' || b.tier === 'mini' || b.tier === 'forbidden')) { delete rw.perm; if (Math.random() < 0.3) rw.pill = { phacanh: 1 }; }
       out.first = first;
       out.res = HV.Events.apply(state, rw);
       if (b.tier === 'gate' || b.tier === 'final') { state.gates[b.id] = true; state.gateEver[b.id] = true; }
@@ -530,6 +537,7 @@
   function predict(state, id, n) {
     const b = BOSS[id];
     n = n || 30;
+    (HV.BOSS_PREP || []).forEach((h) => h(b, state));
     let w = 0;
     for (let i = 0; i < n; i++) {
       const F = newFight(state, b, bossLevel(b, state), b.tier);
@@ -593,5 +601,5 @@
   });
   HV.ON_REBIRTH.push((s) => { s.gates = {}; s.firstKill = {}; s.crippled = null; s.bfPending = null; s.hunt = false; s._hf = null; });
 
-  HV.Combat = { dangerOf, peakOf, BOSS, bossLevel, playerEl, newFight, step, run, act, mobDef, gateBossFor, canSkipGate, skipGate, bossAvailable, respawnLeft, localBosses, startBoss, finishBoss, predict };
+  HV.Combat = { _hit: playerHit, _dmgP: dmgPlayer, _fx: fx, dangerOf, peakOf, BOSS, bossLevel, playerEl, newFight, step, run, act, mobDef, gateBossFor, canSkipGate, skipGate, bossAvailable, respawnLeft, localBosses, startBoss, finishBoss, predict };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -213,14 +213,14 @@
     const i = s.mt.list.findIndex((b) => b.id === id); if (i < 0) return 0;
     const b = s.mt.list[i]; if (b.lock) return 0;
     const gain = Math.round(5 * b.r * (1 + b.g / 5));
-    s.mt.list.splice(i, 1); s.mt.act = s.mt.act.filter((x) => x !== id);
+    s.mt.list.splice(i, 1); s.mt.act = s.mt.act.filter((x) => x !== id); if (s.mt.mount === id) s.mt.mount = null;
     HV.Equip.addMat(s, 'yd', gain); return gain;
   }
   function setActive(s, id) {
     const i = s.mt.act.indexOf(id);
     if (i >= 0) { s.mt.act.splice(i, 1); return true; }
     if (!byId(s, id)) return false;
-    s.mt.act.push(id);
+    s.mt.act.push(id); if (s.mt.mount === id) s.mt.mount = null;
     while (s.mt.act.length > actSlots(s)) s.mt.act.shift();
     return true;
   }
@@ -261,6 +261,20 @@
     return b.g + b.r * 100 + (b.sh ? 1000 : 0) + (b.vr ? 2000 : 0);
   }
 
+  /* ---------- tọa kỵ (v2.0): 1 Ma Thú làm thú cưỡi, tăng tốc độ săn quái ---------- */
+  const mount = (s) => (s.mt && s.mt.mount ? byId(s, s.mt.mount) : null);
+  function setMount(s, id) {
+    if (s.mt.mount === id) { s.mt.mount = null; return true; }
+    if (!byId(s, id)) return false;
+    s.mt.mount = id; s.mt.act = s.mt.act.filter((x) => x !== id); // không vừa cưỡi vừa mang theo đánh
+    return true;
+  }
+  function huntSpeed(s) {
+    const b = mount(s); if (!b || disobey(s, b) > 0) return 1;
+    return 1 + Math.min(0.8, (0.1 + 0.006 * b.g) * Math.sqrt(HV.MT_RARITY[b.r].m) * (b.sh ? 1.2 : 1));
+  }
+  HV.HUNT_SPEED = huntSpeed;
+
   /* ---------- chỉ số bị động (chỉ khi Ma Thú vâng lời) ---------- */
   HV.MODS.push((s) => {
     if (!s.mt) return {};
@@ -275,6 +289,8 @@
         if (t === 'thamlam') o.stones = (o.stones || 0) + traitVal(b, t) / 100;
       });
     });
+    const mb = mount(s);
+    if (mb && !disobey(s, mb)) o.spd = (o.spd || 0) + 0.002 * mb.g;
     return o;
   });
 
@@ -320,6 +336,6 @@
   buildSpecies();
   HV.MT_EXTRA_SPECIES.forEach((sp) => (HV.MT_SPECIES[sp.id] = sp));
 
-  HV.MaThu = { breed, canBreed, breedCost, breedLeft, BREED_G, skillTier, formName, lbCode, passive, incSlots, actSlots, hatchSecs, ctrlCap, effG, disobey, active, byId, power, traitVal, gradeLabel, tierKnown, rarityKnown, xpNeed, atWall, bloodCost, tierOfG,
+  HV.MaThu = { mount, setMount, huntSpeed, breed, canBreed, breedCost, breedLeft, BREED_G, skillTier, formName, lbCode, passive, incSlots, actSlots, hatchSecs, ctrlCap, effG, disobey, active, byId, power, traitVal, gradeLabel, tierKnown, rarityKnown, xpNeed, atWall, bloodCost, tierOfG,
     startHatch, hatch, feed, canBreak, breakBlood, release, setActive, addEgg, gainXp, buildSpecies };
 })(typeof window !== 'undefined' ? window : globalThis);

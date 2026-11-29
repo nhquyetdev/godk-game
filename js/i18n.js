@@ -92,6 +92,11 @@
       path_small: '✦ Tiểu Thành', path_great: '✦✦ Đại Thành', path_set_main: 'Chính', path_set_sub: 'Phụ', path_unset: 'Bỏ phụ', path_reset: 'Phân lại điểm', free: 'miễn phí',
       phap_el: 'Nguyên tố Pháp tu', st_hoa: 'Thiêu đốt', st_thuy: 'Đóng băng', st_kim: 'Phá giáp', st_moc: 'Hút sinh lực', st_tho: 'Ngắt chiêu',
       formations: 'Trận pháp (chọn {n})', pet: 'Linh thú', pet_evo: 'Tiến hóa ở 10 / 20 / 35 điểm Ngự Linh', relics: 'Bảo vật (giữ qua Trùng Sinh)',
+      mt_mount: 'Cưỡi', mt_dismount: 'Xuống', mt_mounted: 'Tọa kỵ', mt_mount_t: 'Tọa Kỵ', mt_mount_none: 'Chưa có tọa kỵ — chọn một Ma Thú và bấm 🐎 Cưỡi.', mt_mount_eff: 'Làm tọa kỵ: săn quái nhanh hơn {p}%',
+      mt_hunt_speed: 'Săn quái nhanh hơn {p}%', mt_mount_dis: 'Tọa kỵ không nghe lời — không có tác dụng.',
+      ar_title: 'Đấu Trường Ma Thú', ar_need: 'Cần có ít nhất một Ma Thú.', ar_desc: 'Ma Thú đang mang theo (hoặc con mạnh nhất) đấu tự động với Ma Thú của người chơi khác và Ngự Thú Sư. {n} lượt mỗi ngày. Chỉ tính sức mạnh của Ma Thú, không tính chỉ số chủ nhân.',
+      ar_stat: 'Thắng {w} · Thua {l} · Còn {left}/{n} lượt', ar_mine: 'Ra trận: {n} ({p})', ar_power: 'Sức mạnh ~{p}', ar_fight: 'Đấu', ar_player: 'Người chơi', ar_find: 'Tìm đối thủ online', ar_refresh: 'Làm mới đối thủ', ar_noone: 'Chưa có người chơi nào khác có Ma Thú trên bảng xếp hạng.',
+      ar_win: '🏆 CHIẾN THẮNG!', ar_lose: '💀 Thất bại', ar_delta: 'Điểm {d} → {r}', ar_rankup: 'Đạt {n}! Nhận một Trứng Ma Thú.',
       fx_mtskill: 'TUYỆT KỸ MA THÚ!', mt_skill: 'Tuyệt kỹ', mt_skill1: 'mỗi 8 giây một đòn ×5', mt_skill2: 'mỗi 8 giây một đòn ×8 kèm choáng', mt_skill_lock: 'mở khi lên cấp bậc cao hơn',
       mt_breed: 'Phối giống', mt_breed_need: 'Cần đạt giai {g} để phối giống.', mt_breed_nomate: 'Cần thêm một Ma Thú khác đạt giai 10.', mt_breed_ok: '💞 Phối giống thành công — nhận một quả trứng!', mt_egg_bred: 'trứng phối giống',
       mt_breed_desc: 'Trứng con mang loài của bố hoặc mẹ, độ hiếm không thấp hơn con thấp nhất, có thể kế thừa đặc tính. Mỗi Ma Thú phải nghỉ 6 giờ sau khi phối.',
@@ -224,6 +229,11 @@
       path_small: '✦ Minor Mastery', path_great: '✦✦ Great Mastery', path_set_main: 'Main', path_set_sub: 'Secondary', path_unset: 'Remove', path_reset: 'Reset points', free: 'free',
       phap_el: 'Spell element', st_hoa: 'Burn', st_thuy: 'Freeze', st_kim: 'Armor shred', st_moc: 'Life drain', st_tho: 'Interrupt',
       formations: 'Arrays (choose {n})', pet: 'Spirit beast', pet_evo: 'Evolves at 10 / 20 / 35 Tamer points', relics: 'Relics (kept through Rebirth)',
+      mt_mount: 'Ride', mt_dismount: 'Dismount', mt_mounted: 'Mount', mt_mount_t: 'Mount', mt_mount_none: 'No mount yet: pick a beast and press 🐎 Ride.', mt_mount_eff: 'As a mount: hunting {p}% faster',
+      mt_hunt_speed: 'Hunting {p}% faster', mt_mount_dis: 'Your mount disobeys: no effect.',
+      ar_title: 'Beast Arena', ar_need: 'You need at least one beast.', ar_desc: 'Your companion beast (or your strongest) auto-battles other players\' beasts and NPC tamers. {n} fights per day. Only beast power counts, not your own stats.',
+      ar_stat: 'Won {w} · Lost {l} · {left}/{n} left', ar_mine: 'Fighting: {n} ({p})', ar_power: 'Power ~{p}', ar_fight: 'Fight', ar_player: 'Player', ar_find: 'Find online rivals', ar_refresh: 'Refresh rivals', ar_noone: 'No other players with beasts on the leaderboard yet.',
+      ar_win: '🏆 VICTORY!', ar_lose: '💀 Defeat', ar_delta: 'Rating {d} → {r}', ar_rankup: 'Reached {n}! You get a Beast Egg.',
       fx_mtskill: 'BEAST ULTIMATE!', mt_skill: 'Ultimate', mt_skill1: 'a ×5 hit every 8 seconds', mt_skill2: 'a ×8 hit with stun every 8 seconds', mt_skill_lock: 'unlocks at a higher rank',
       mt_breed: 'Breeding', mt_breed_need: 'Reach grade {g} to breed.', mt_breed_nomate: 'You need another beast at grade 10.', mt_breed_ok: '💞 Breeding succeeded: you got an egg!', mt_egg_bred: 'bred egg',
       mt_breed_desc: 'The egg takes one parent\'s species, is at least as rare as the weaker parent, and may inherit traits. Each beast rests 6 hours after breeding.',
@@ -272,8 +282,15 @@
   };
 
   /* ---------- Phiên bản ---------- */
-  HV.VERSION = '1.9';
+  HV.VERSION = '2.0';
   HV.CHANGELOG = [
+    { v: '2.0', date: '2026-11-30',
+      vi: ['⚔ Đấu Trường Ma Thú: Ma Thú của bạn đấu tự động với Ma Thú của người chơi khác (lấy từ bảng xếp hạng) và Ngự Thú Sư. 10 lượt/ngày, điểm Đấu Thú, danh hiệu, thưởng Yêu Đan và trứng ở mỗi mốc.',
+        '🐎 Tọa Kỵ: chọn một Ma Thú làm thú cưỡi — săn quái nhanh hơn tới 80%.',
+        '🎨 Tranh vẽ riêng cho các Ma Thú / boss đặc biệt (Tam Đại Yêu Tổ, Lạc Long, Tổ Long, Côn Bằng…).'],
+      en: ['⚔ Beast Arena: your beast auto-battles other players\' beasts (from the leaderboard) and NPC tamers. 10 fights per day, arena rating, titles, Demon Cores and eggs at each milestone.',
+        '🐎 Mounts: make one beast your mount and hunt up to 80% faster.',
+        '🎨 Hand-drawn art for special beasts and bosses (the Three Ancestors, Lạc Long, the Ancestral Dragon, Kunpeng…).'] },
     { v: '1.9', date: '2026-11-30',
       vi: ['🌋 Bản đồ 4 — Hồng Hoang Đại Lục (mở ở Hồng Hoang): 10 khu vực mới, tu luyện ×13–22, 10 boss khu vực nhiều Ác Tính, yêu thú hồng hoang (loài Ma Thú mới), 5 cơ duyên.',
         '🐲 Ma Thú mạnh và hữu dụng hơn ngay từ giai thấp: cộng chỉ số + đỡ đòn cho chủ. Ngự lực cao hơn (Ngự Linh Sư +10). Ma Thú có chân dung riêng, thay đổi khi tiến hóa lên cấp bậc mới.',
