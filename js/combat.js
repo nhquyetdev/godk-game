@@ -601,5 +601,5 @@
   });
   HV.ON_REBIRTH.push((s) => { s.gates = {}; s.firstKill = {}; s.crippled = null; s.bfPending = null; s.hunt = false; s._hf = null; });
 
-  HV.Combat = { _hit: playerHit, _dmgP: dmgPlayer, _fx: fx, dangerOf, peakOf, BOSS, bossLevel, playerEl, newFight, step, run, act, mobDef, gateBossFor, canSkipGate, skipGate, bossAvailable, respawnLeft, localBosses, startBoss, finishBoss, predict };
+  HV.Combat = { mobReward, _hit: playerHit, _dmgP: dmgPlayer, _fx: fx, dangerOf, peakOf, BOSS, bossLevel, playerEl, newFight, step, run, act, mobDef, gateBossFor, canSkipGate, skipGate, bossAvailable, respawnLeft, localBosses, startBoss, finishBoss, predict };
 })(typeof window !== 'undefined' ? window : globalThis);

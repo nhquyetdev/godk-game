@@ -312,8 +312,10 @@
       left -= step;
     }
     addSkillXp(state, passiveOf(state), secs * 0.5);
+    let hunt = null; // v2.1: săn quái khi vắng mặt
+    (HV.OFFLINE_HOOKS || []).forEach((f) => { try { const r = f(state, secs); if (r) hunt = r; } catch (e) { console.error(e); } });
     state._ev = state._ev.filter((e) => e.type !== 'levelup' && e.type !== 'skillup');
-    return { secs, levels: state.level - L0, stones: state.stones - s0 };
+    return { secs, levels: state.level - L0, stones: state.stones - s0, hunt };
   }
 
   /* ---------- điểm tiềm năng ---------- */

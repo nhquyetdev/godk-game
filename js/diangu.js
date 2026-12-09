@@ -50,10 +50,20 @@
     s._bf = F;
     return F;
   }
-  function start(s) {
+  // v2.1: bắt đầu từ tầng `from` (≤ sâu nhất − 2) — các tầng trước tự nhận thưởng như đã vượt
+  const maxSkip = (s) => Math.max(1, (s.hellBest || 0) - 2);
+  function grantFloor(s, f) {
+    const res = HV.Events.apply(s, { stones: 150 + 40 * f, sxp: 10 + f });
+    (HV.KILL_HOOKS || []).forEach((h) => h(s, 'hell', { floor: f }));
+    if (HV.KyBao) HV.KyBao.roll(s, f >= H.floors ? 1 : 0.02 + 0.005 * f, f >= H.floors ? 2 : 1 + f / 18, 'hell');
+    return res;
+  }
+  function start(s, from) {
     if (!canStart(s)) return null;
+    from = Math.max(1, Math.min(from || 1, maxSkip(s)));
     s.hellCd = Date.now() + H.cd * 1000;
-    s._hell = { f: 1, hpR: 1, day: dayKey() };
+    s._hell = { f: from, hpR: 1, day: dayKey() };
+    for (let f = 1; f < from; f++) grantFloor(s, f);
     return makeFight(s);
   }
   function next(s) { if (!s._hell || s._bf || s._hell.f > H.floors) return null; return makeFight(s); }
@@ -67,9 +77,7 @@
     if (F.win) {
       g.hpR = Math.min(1, F.P.hp / F.P.max + 0.15);
       s.hellBest = Math.max(s.hellBest || 0, f);
-      out.res = HV.Events.apply(s, { stones: 150 + 40 * f, sxp: 10 + f });
-      (HV.KILL_HOOKS || []).forEach((h) => h(s, 'hell', { floor: f }));
-      if (HV.KyBao) HV.KyBao.roll(s, out.last ? 1 : 0.02 + 0.005 * f, out.last ? 2 : 1 + f / 18, 'hell');
+      out.res = grantFloor(s, f);
       if (out.last) { s.hellClears = (s.hellClears || 0) + 1; s._hell = null; } else g.f++;
     } else {
       s.injury = Math.max(s.injury, 60);
@@ -82,5 +90,5 @@
   HV.ON_REBIRTH.push((s) => { s._hell = null; });
 
   HV.HELL = H;
-  HV.Hell = { open, cdLeft, canStart, start, next, abandon, finish, floorDef, towerEq };
+  HV.Hell = { maxSkip, open, cdLeft, canStart, start, next, abandon, finish, floorDef, towerEq };
 })(typeof window !== 'undefined' ? window : globalThis);

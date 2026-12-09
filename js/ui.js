@@ -252,14 +252,36 @@
     renderTab();
   }
 
+  document.addEventListener('click', (e) => {
+    const g = e.target.closest && e.target.closest('[data-goto]');
+    if (g && S) { tab = g.dataset.goto; renderShell(); return; }
+    const sm = e.target.closest && e.target.closest('details.today > summary');
+    if (sm) setTimeout(() => localStorage.setItem('hv_today', sm.parentElement.open ? '1' : '0'), 0);
+  });
   function renderTab() {
     const v = $('#view');
     v.onclick = null;
     v.className = 'tab-' + tab;
-    v.innerHTML = ({ cult: viewCult, hunt: viewHunt, beast: viewBeast, char: viewChar, skill: viewSkill, shop: viewShop, world: viewWorld, rank: viewRank, sys: viewSys }[tab])();
-    ({ cult: wireCult, hunt: wireHunt, beast: wireBeast, char: wireChar, skill: wireSkill, shop: wireShop, world: wireWorld, rank: wireRank, sys: wireSys }[tab])();
-    refresh(true);
+    try {
+      v.innerHTML = ({ cult: viewCult, hunt: viewHunt, beast: viewBeast, char: viewChar, skill: viewSkill, shop: viewShop, world: viewWorld, rank: viewRank, sys: viewSys }[tab])();
+      ({ cult: wireCult, hunt: wireHunt, beast: wireBeast, char: wireChar, skill: wireSkill, shop: wireShop, world: wireWorld, rank: wireRank, sys: wireSys }[tab])();
+      refresh(true);
+    } catch (e) { showError(e, 'tab ' + tab); }
   }
+  // v2.0.1: lỗi không làm đơ game — hiện thông báo để người chơi chụp màn hình gửi lại
+  function showError(e, where) {
+    console.error(e);
+    const v = $('#view'), miss = missingFiles();
+    v.innerHTML = `<div class="panel errbox"><h3>⚠ ${t('err_title')}</h3><p>${t('err_desc')}</p>
+      ${miss.length ? `<p class="bad-t">${t('err_missing')}: <b>${miss.join(', ')}</b></p>` : ''}
+      <pre>${esc(where + ' · v' + HV.VERSION + '\n' + (e && (e.stack || e.message) || e)).slice(0, 900)}</pre>
+      <div class="row"><button class="btn gold sm" onclick="location.reload(true)">⟳ ${t('err_reload')}</button></div></div>`;
+  }
+  function missingFiles() {
+    const need = { 'hoang.js': HV.Map && HV.Map.svg4, 'equip.js': HV.Equip, 'kybao.js': HV.KyBao, 'diangu.js': HV.Hell, 'mathu.js': HV.MaThu, 'yeuto.js': HV.YeuTo, 'arena.js': HV.Arena, 'mtart.js': HV.MT_ART, 'tamgioi.js': HV.Map && HV.Map.svg3, 'sea.js': HV.Map && HV.Map.svg2, 'endgame.js': HV.Tower };
+    return Object.keys(need).filter((k) => !need[k]).map((k) => 'js/' + k);
+  }
+  HV.missingFiles = missingFiles;
 
   /* ---------------- data binding ----------------
    * data-b="key"  → textContent     data-h="key" → innerHTML (khi đổi)
@@ -303,6 +325,8 @@
       case 'hk': return fmt(S.hk || 0);
       case 'localBosses': return localBossesHtml();
       case 'mtInc': return mtIncHtml();
+      case 'today': return todayHtml();
+      case 'sweepBtn': { const cd = HV.QoL.sweepLeft(S); return `<button class="btn jade sm" data-sweep="1" ${cd > 0 ? 'disabled' : ''}>🧹 ${cd > 0 ? fmtTime(cd) : t('q_sweep')}</button>`; }
       case 'hellStatus': {
         if (!HV.Hell.open(S)) return `<p class="muted">🔒 ${reqText(HV.HELL.realm)}</p>`;
         const cd = HV.Hell.cdLeft(S), d = HV.Hell.floorDef(S, 1), dl = HV.Hell.floorDef(S, HV.HELL.floors);
@@ -392,7 +416,7 @@
     statsCache = C.stats(S);
     const v = $('#view');
     $$('[data-b]', v).forEach((e) => { const x = String(val(e.dataset.b)); if (e.textContent !== x) e.textContent = x; });
-    $$('[data-h]', v).forEach((e) => { const x = String(val(e.dataset.h)); if (force || e._h !== x) { e.innerHTML = x; e._h = x; } });
+    $$('[data-h]', v).forEach((e) => { let x; try { x = String(val(e.dataset.h)); } catch (err) { if (!e._err) { e._err = 1; console.error(err); } x = `<small class="bad-t">⚠ ${esc(String(err && err.message || err)).slice(0, 120)}</small>`; } if (force || e._h !== x) { e.innerHTML = x; e._h = x; } });
     $$('[data-w]', v).forEach((e) => { e.style.width = val(e.dataset.w) + '%'; });
     $$('[data-dis]', v).forEach((e) => { e.disabled = !val(e.dataset.dis); });
     $$('[data-show]', v).forEach((e) => { e.style.display = val(e.dataset.show) ? '' : 'none'; });
@@ -403,6 +427,7 @@
     return `
     <section class="cult">
       <div data-h="crippled"></div>
+      <details class="panel today" ${localStorage.getItem('hv_today') === '0' ? '' : 'open'}><summary>📅 ${t('today_title')}</summary><div data-h="today"></div></details>
       <div class="realm-head">
         <div class="tier" data-b="tier"></div>
         <div class="realm-line"><span class="han" data-b="han"></span><h2 data-b="realm"></h2></div>
@@ -1040,9 +1065,11 @@
           return `<div class="bossrow">${bossIcon(ok ? b : { icon: '？', tier: 'forbidden' })}<div class="bi"><b>${ok ? HV.nm(b) : '？？？'}</b><small>${ok ? t('yt_eq', { f: HV.YeuTo.towerEq(S, b.k) }) + ' · ⚔×' + ((S.bossKills || {})[b.id] || 0) : t('yt_locked')}</small>${ok ? affixChips(b.affixes) : ''}</div>
           <div class="ba">${ok ? `<button class="btn gold xs" data-boss="${b.id}" ${av ? '' : 'disabled'}>${left > 0 ? fmtTime(left) : t('challenge')}</button>` : ''}</div></div>`; }).join('')}</div>` : ''}
       <div class="panel hellbox"><div class="row between"><h3>${HV.HELL.icon} ${HV.nm(HV.HELL)}</h3><span class="chip bad">${t('hell_best', { n: S.hellBest || 0 })}</span></div>
-        <small class="muted">${HV.ds(HV.HELL)}</small><div data-h="hellStatus"></div></div>
+        <small class="muted">${HV.ds(HV.HELL)}</small><div data-h="hellStatus"></div>
+        ${HV.Hell.open(S) && HV.Hell.maxSkip(S) > 1 ? `<label class="check sm">${t('q_hell_from')} <select class="input sm" id="hellFrom">${Array.from({ length: HV.Hell.maxSkip(S) }, (_, i) => `<option value="${i + 1}" ${i + 1 === Math.min(hellFrom, HV.Hell.maxSkip(S)) ? 'selected' : ''}>${t('hell_floor', { f: i + 1, n: HV.HELL.floors })}</option>`).join('')}</select></label>` : ''}</div>
       <div class="panel towerbox"><div class="row between"><h3>🗼 ${t('tw_title')}</h3><span class="chip gold">${t('tw_best', { n: S.towerBest || 0 })}</span></div>
-        <small class="muted">${t('tw_desc')}</small><div data-h="towerStatus"></div></div>
+        <small class="muted">${t('tw_desc')}</small><div data-h="towerStatus"></div>
+        ${HV.Tower.open(S) && (S.towerBest || 0) > 0 ? `<div class="row between"><small class="muted">${t('q_sweep_desc', { n: HV.QoL.SWEEP_N })}</small><span data-h="sweepBtn"></span></div>` : ''}</div>
       <div class="panel dgbox"><div class="row between"><h3>${HV.DUNGEON.icon} ${HV.nm(HV.DUNGEON)}</h3><span class="chip">${t('dg_best', { n: S.dgBest || 0 })}</span></div>
         <small class="muted">${HV.ds(HV.DUNGEON)}</small><div data-h="dgStatus"></div></div>
       <div class="panel"><h3>🐉 ${t('local_bosses')}</h3><div data-h="localBosses"></div></div>
@@ -1052,13 +1079,17 @@
       </div>
     </section>`;
   }
+  let hellFrom = +(localStorage.getItem('hv_hellFrom') || 1);
   function wireHunt() {
+    const hf = $('#hellFrom'); if (hf) hf.onchange = () => { hellFrom = +hf.value; localStorage.setItem('hv_hellFrom', hellFrom); };
     $('#huntBtn').onclick = () => { if (S.crippled && !S.hunt) { S.hunt = true; } else S.hunt = !S.hunt; if (!S.hunt) S._hf = null; refresh(); };
     $('#view').onclick = async (e) => {
       const rb = e.target.closest('[data-reborn]');
       if (rb) { showCreate('rebirth'); return; }
       const hlb = e.target.closest('[data-hell]');
-      if (hlb && !hlb.disabled) { if (HV.Hell.start(S)) { saveLocal(); openBossFight(); } return; }
+      if (hlb && !hlb.disabled) { if (HV.Hell.start(S, hellFrom)) { saveLocal(); openBossFight(); } return; }
+      const swb = e.target.closest('[data-sweep]');
+      if (swb && !swb.disabled) { const r = HV.QoL.sweepTower(S); if (r) { saveLocal(); toast(t('q_swept', { a: r.from, b: r.to, s: fmt(r.stones) }), 'gold'); refresh(true); } return; }
       const twb = e.target.closest('[data-tw]');
       if (twb && !twb.disabled) { if (HV.Tower.start(S)) openBossFight(); return; }
       const dgb = e.target.closest('[data-dg]');
@@ -1278,6 +1309,15 @@
   }
 
   /* ---------------- TAB: NHÂN VẬT ---------------- */
+  function qolCharHtml() {
+    const q = S.qol, POT = ['vit', 'str', 'bone', 'agi', 'spi'];
+    const cost = HV.QoL.presetCost(S);
+    return `<div class="panel qpot"><h3>⚖ ${t('q_potw')}</h3><small class="muted">${t('q_potw_desc')}</small>
+      <div class="potw">${POT.map((k) => `<label><span>${HV.nm(HV.POINTS[k])}</span><input type="number" min="0" max="20" class="input xs" data-potw="${k}" value="${q.potW[k] || 0}"></label>`).join('')}</div></div>
+      <div class="panel qpre"><h3>📋 ${t('q_presets')}</h3><small class="muted">${t('q_presets_desc')} ${cost ? '· 💎 ' + fmt(cost) : '· ' + t('free')}</small>
+      ${q.presets.map((p, i) => `<div class="row between preset"><span>${i + 1}. ${p ? `<b>${esc(p.name)}</b> <small class="muted">${HV.PATH_IDS.filter((id) => p.pts[id]).map((id) => HV.PATHS[id].icon + p.pts[id]).join(' ')}</small>` : `<small class="muted">${t('q_empty')}</small>`}</span>
+        <span><button class="btn ghost xs" data-psave="${i}">💾 ${t('q_save')}</button>${p ? `<button class="btn gold xs" data-papply="${i}" ${S.stones >= cost ? '' : 'disabled'}>${t('q_apply')}</button>` : ''}</span></div>`).join('')}</div>`;
+  }
   function viewChar() {
     const c = HV.CLASSES[S.cls];
     const row = (k, ptKey) => `<tr><td>${t(k)}</td><td class="num" data-b="stat:${k}"></td>${ptKey ? `<td class="num pt" data-b="pt:${ptKey}"></td><td><button class="btn xs" data-alloc="${ptKey}" data-n="1" data-dis="hasFree">+1</button><button class="btn xs" data-alloc="${ptKey}" data-n="10" data-dis="hasFree">+10</button></td>` : '<td></td><td></td>'}</tr>`;
@@ -1295,8 +1335,9 @@
         </table>
         ${permHtml()}
         ${dqHtml()}
-        <div class="row between"><small class="muted">${t('pts_hint')}<br>${Object.values(HV.POINTS).map((p) => HV.nm(p)).join(' · ')}</small><div class="col-btns"><button class="btn gold sm" id="autoAlloc" data-dis="hasFree">${t('auto_alloc')}</button><button class="btn ghost xs" id="ptsReset">${t('pts_reset')} · ${C.ptsResetCost(S) ? '💎 ' + fmt(C.ptsResetCost(S)) : t('free')}</button></div></div>
+        <div class="row between"><small class="muted">${t('pts_hint')}<br>${Object.values(HV.POINTS).map((p) => HV.nm(p)).join(' · ')}</small><div class="col-btns"><label class="check sm"><input type="checkbox" id="qAutoPot" ${S.qol.autoPot ? 'checked' : ''}> ${t('q_autopot')}</label><button class="btn gold sm" id="autoAlloc" data-dis="hasFree">${t('auto_alloc')}</button><button class="btn ghost xs" id="ptsReset">${t('pts_reset')} · ${C.ptsResetCost(S) ? '💎 ' + fmt(C.ptsResetCost(S)) : t('free')}</button></div></div>
       </div>
+      ${qolCharHtml()}
     </section>`;
   }
   function dqHtml() {
@@ -1375,7 +1416,11 @@
       if (ch) { C.ensureSkills(S); saveLocal(); renderShell(); }
     };
     $$('[data-alloc]').forEach((b) => holdRepeat(b, () => { const n = C.allocate(S, b.dataset.alloc, +b.dataset.n); refresh(); return n !== 0 && S.free > 0; }));
-    $('#autoAlloc').onclick = () => { C.autoAllocate(S); refresh(); };
+    $('#autoAlloc').onclick = () => { if (S.qol.autoPot) HV.QoL.allocW(S, S.qol.potW); else C.autoAllocate(S); refresh(); };
+    $('#qAutoPot').onchange = (e) => { S.qol.autoPot = e.target.checked; saveLocal(); refresh(); };
+    $$('[data-potw]').forEach((inp) => (inp.onchange = () => { S.qol.potW[inp.dataset.potw] = Math.max(0, Math.min(20, +inp.value || 0)); saveLocal(); }));
+    $$('[data-psave]').forEach((b) => (b.onclick = async () => { const i = +b.dataset.psave; if (S.qol.presets[i] && !(await confirmBox(t('q_overwrite')))) return; HV.QoL.savePreset(S, i); saveLocal(); toast(t('q_saved'), 'good'); renderTab(); }));
+    $$('[data-papply]').forEach((b) => (b.onclick = async () => { if (!(await confirmBox(t('q_apply_confirm')))) return; if (HV.QoL.applyPreset(S, +b.dataset.papply)) { saveLocal(); toast(t('q_applied'), 'gold'); } else toast(t('not_enough'), 'warn'); renderTab(); }));
     $('#ptsReset').onclick = async (e) => { e.stopPropagation(); if (!(await confirmBox(t('pts_reset_confirm')))) return; if (C.resetPoints(S)) { saveLocal(); renderTab(); } else toast(t('not_enough'), 'warn'); };
   }
 
@@ -1437,7 +1482,7 @@
       return `<div class="eqslot" style="--c:${col}"><div class="eq-ic">${SL.icon}</div><div class="eq-b">
         <b style="color:${col}">${E.itemName(k, it, lang)}</b><small>${HV.nm(SL)} · ${E.gradeLabel(it.g, it.ma, lang)}</small>
         <small class="good-t">${cur}</small>${glyph}${maSw}${nx}</div>
-        <div class="eq-a">${c ? `<button class="btn gold sm" data-forge="${k}" data-dis="forge:${k}">⚒ ${t('eq_forge')}</button>` : ''}</div></div>`;
+        <div class="eq-a">${c ? `<button class="btn gold sm" data-forge="${k}" data-dis="forge:${k}">⚒ ${t('eq_forge')}</button><button class="btn sm" data-forgeloop="${k}" data-mode="one" data-dis="forge:${k}">⚒↻ ${t('q_forge_one')}</button><button class="btn ghost xs" data-forgeloop="${k}" data-mode="max" data-dis="forge:${k}">⚒∞ ${t('q_forge_max')}</button>` : ''}</div></div>`;
     }).join('');
     return `<div class="panel forge"><div class="row between"><h3>⚒ ${t('eq_title')}</h3></div><small class="muted">${t('eq_desc')}</small>
       <div class="mats">${mats}</div>${slots}</div>`;
@@ -1554,6 +1599,7 @@
         <button class="btn sm" data-mtmount="${b.id}">🐎 ${S.mt.mount === b.id ? t('mt_dismount') : t('mt_mount')}</button>
         <button class="btn sm" data-mtfeed="${b.id}" data-n="1" ${wall || b.g >= HV.MT_MAXG || !(S.mats.yd > 0) ? 'disabled' : ''}>🟣 ×1</button>
         <button class="btn sm" data-mtfeed="${b.id}" data-n="10" ${wall || b.g >= HV.MT_MAXG || !(S.mats.yd > 0) ? 'disabled' : ''}>🟣 ×10</button>
+        <button class="btn jade sm" data-mtfeedmax="${b.id}" ${wall || b.g >= HV.MT_MAXG || !(S.mats.yd > 0) ? 'disabled' : ''}>🟣 ${t('q_feedmax')}</button>
         <button class="btn ghost sm" data-mtlock="${b.id}">${b.lock ? '🔓' : '🔒'}</button>
         <button class="btn danger sm" data-mtrel="${b.id}" ${b.lock ? 'disabled' : ''}>${t('mt_release')}</button>
       </div>
@@ -1566,6 +1612,24 @@
     const empty = Array.from({ length: M.incSlots(S) - S.mt.inc.length }, () => `<div class="inc empty"><span>— ${t('mt_inc_empty')} —</span></div>`).join('');
     return inc + empty;
   }
+  /* ---------- v2.1: bảng "Hôm Nay" ---------- */
+  function todayHtml() {
+    const rows = [], now = Date.now();
+    const R = (icon, txt, ok, tabId) => rows.push(`<div class="trow ${ok ? 'ok' : ''}" data-goto="${tabId}"><span>${icon}</span><span>${txt}</span><b>${ok ? '●' : ''}</b></div>`);
+    if (HV.Arena && S.mt && S.mt.list.length) { HV.Arena.refreshDay(S); R('⚔', t('today_arena', { n: S.ar.left, m: HV.Arena.DAILY }), S.ar.left > 0, 'beast'); }
+    if (HV.Hell && HV.Hell.open(S)) { const cd = HV.Hell.cdLeft(S); R('🔥', cd > 0 ? t('today_hell_cd', { t: fmtTime(cd) }) : t('today_hell_ok'), cd <= 0, 'hunt'); }
+    if (HV.QoL && HV.Tower.open(S) && (S.towerBest || 0) > 0) { const cd = HV.QoL.sweepLeft(S); R('🧹', cd > 0 ? t('today_sweep_cd', { t: fmtTime(cd) }) : t('today_sweep_ok'), cd <= 0, 'hunt'); }
+    if (HV.YeuTo && HV.YeuTo.open(S)) { const av = HV.YeuTo.LIST.filter((b) => HV.YeuTo.unlocked(S, b) && HV.Combat.respawnLeft(S, b) <= 0).length; R('☠', t('today_yt', { n: av }), av > 0, 'hunt'); }
+    if (S.mt) {
+      const nx = S.mt.inc.length ? Math.min(...S.mt.inc.map((x) => x.end)) : 0;
+      R('🥚', t('today_eggs', { a: S.mt.inc.length, b: HV.MaThu.incSlots(S), c: S.mt.eggs.length }) + (nx ? ' · ' + fmtTime(Math.max(0, (nx - now) / 1000)) : ''), S.mt.inc.length < HV.MaThu.incSlots(S) && S.mt.eggs.length > 0, 'beast');
+    }
+    if (S.faction && S.fq) { const d = S.fq.list.filter((q) => q.claimed).length, rd = S.fq.list.filter((q) => q.done && !q.claimed).length; R('⚑', t('today_fq', { a: d, b: S.fq.list.length }) + (rd ? ' · ' + t('today_claim', { n: rd }) : ''), rd > 0, 'world'); }
+    const gb = HV.Combat.gateBossFor(S);
+    if (gb && C.isBottleneck(S) && !S.gates[gb.id]) R('👹', t('today_gate', { n: HV.nm(gb) }), true, 'hunt');
+    return rows.join('') || `<small class="muted">${t('today_none')}</small>`;
+  }
+
   /* ---------- Đấu Trường Ma Thú (v2.0) ---------- */
   let arOpps = [], arOnline = null;
   function arenaHtml() {
@@ -1611,6 +1675,13 @@
     };
     requestAnimationFrame(tick);
   }
+  let mtSort = localStorage.getItem('hv_mtSort') || 'r', mtFind = '';
+  function herdList() {
+    const f = mtFind.trim().toLowerCase();
+    let L = S.mt.list.filter((b) => !f || (HV.MaThu.formName(b, HV.lang) + ' ' + HV.nm(HV.MT_SPECIES[b.sp] || {})).toLowerCase().includes(f));
+    const cmp = { r: (a, b) => b.r - a.r || b.g - a.g, g: (a, b) => b.g - a.g || b.r - a.r, new: (a, b) => b.id - a.id, sp: (a, b) => String(a.sp).localeCompare(String(b.sp)) || b.r - a.r };
+    return L.sort(cmp[mtSort] || cmp.r);
+  }
   function viewBeast() {
     const M = MT();
     const eggs = {};
@@ -1624,16 +1695,24 @@
       <div class="panel"><h3>🐎 ${t('mt_mount_t')}</h3>${M.mount(S) ? `<div class="kbgrid">${mtCard(M.mount(S))}</div><small class="${M.huntSpeed(S) > 1 ? 'good-t' : 'bad-t'}">${M.huntSpeed(S) > 1 ? t('mt_hunt_speed', { p: Math.round((M.huntSpeed(S) - 1) * 100) }) : t('mt_mount_dis')}</small>` : `<p class="muted">${t('mt_mount_none')}</p>`}</div>
       <div class="panel"><h3>${t('mt_active')} (${act.length}/${M.actSlots(S)})</h3><div class="kbgrid">${act.length ? act.map(mtCard).join('') : `<p class="muted">${t('mt_none')}</p>`}</div></div>
       <div class="panel"><h3>🥚 ${t('mt_hatchery')}</h3><div data-h="mtInc"></div>
+        <div class="row between wrap"><label class="check sm"><input type="checkbox" id="qAutoHatch" ${S.qol.autoHatch ? 'checked' : ''}> ${t('q_autohatch')}</label><button class="btn jade xs" id="qHatchAll" ${S.mt.eggs.length && S.mt.inc.length < M.incSlots(S) ? '' : 'disabled'}>🥚 ${t('q_hatchall')}</button></div>
         <div class="lbl">${t('mt_eggs', { n: S.mt.eggs.length })}</div>
         ${Object.keys(eggs).length ? Object.values(eggs).map((g) => `<div class="row between egg"><span>🥚 ${HV.nm(HV.Map.region(g.e.reg) || {})}${g.e.bred ? ' 💞 ' + t('mt_egg_bred') : g.e.sp ? ' ⭐ ' + t('mt_egg_special') : ''} ×${g.idx.length}</span><button class="btn gold xs" data-mthatch="${g.idx[0]}" ${S.mt.inc.length >= M.incSlots(S) ? 'disabled' : ''}>${t('mt_hatch')}</button></div>`).join('') : `<p class="muted">${t('mt_no_eggs')}</p>`}</div>
       <div class="panel" id="mtDetail">${mtDetail(M.byId(S, mtSel))}</div>
-      <div class="panel"><h3>${t('mt_herd', { n: S.mt.list.length })}</h3><div class="kbgrid">${S.mt.list.slice().sort((a, b) => b.r - a.r || b.g - a.g).map(mtCard).join('') || `<p class="muted">${t('mt_none')}</p>`}</div></div>
+      <div class="panel"><h3>${t('mt_herd', { n: S.mt.list.length })}</h3>
+        <div class="row wrap herdtools"><select class="input sm" id="mtSort">${['r', 'g', 'new', 'sp'].map((k) => `<option value="${k}" ${mtSort === k ? 'selected' : ''}>${t('q_sort_' + k)}</option>`).join('')}</select>
+          <input class="input sm" id="mtFind" placeholder="🔍 ${t('q_find')}" value="${esc(mtFind)}">
+          <select class="input sm" id="mtRelR">${[1, 2, 3, 4].map((r) => `<option value="${r}">≤ ${HV.nm(HV.MT_RARITY[r])}</option>`).join('')}</select><button class="btn danger xs" id="mtRelBatch">${t('q_release_batch')}</button></div>
+        <div class="kbgrid">${herdList().map(mtCard).join('') || `<p class="muted">${t('mt_none')}</p>`}</div></div>
     </section>`;
   }
   function wireBeast() {
     const v = $('#view');
     v.onclick = async (e) => {
       const h = e.target.closest('[data-mthatch]'); if (h && !h.disabled) { MT().startHatch(S, +h.dataset.mthatch); saveLocal(); return renderTab(); }
+      const fm = e.target.closest('[data-mtfeedmax]'); if (fm && !fm.disabled) { const n = HV.QoL.feedMax(S, +fm.dataset.mtfeedmax); toast('🟣 −' + fmt(n), 'jade'); saveLocal(); return renderTab(); }
+      if (e.target.closest('#qHatchAll')) { HV.QoL.hatchAll(S); saveLocal(); return renderTab(); }
+      if (e.target.closest('#mtRelBatch')) { const r = +$('#mtRelR').value, n = S.mt.list.filter((b) => !b.lock && b.r <= r && !S.mt.act.includes(b.id) && S.mt.mount !== b.id).length; if (!n) return toast(t('q_release_none'), 'warn'); if (!(await confirmBox(t('q_release_confirm', { n })))) return; const o = HV.QoL.releaseBatch(S, r); toast(t('q_released', { n: o.n, y: fmt(o.yd) }), 'jade'); saveLocal(); return renderTab(); }
       const mo = e.target.closest('[data-mtmount]'); if (mo) { MT().setMount(S, +mo.dataset.mtmount); saveLocal(); return renderTab(); }
       const af = e.target.closest('[data-arfight]'); if (af && !af.disabled) { const o = arOpps.find((x) => String(x.id) === af.dataset.arfight); if (o) arenaFight(o); return; }
       if (e.target.closest('#arOnline')) { arLoadOnline(); return; }
@@ -1645,6 +1724,9 @@
       const c = e.target.closest('[data-mt]'); if (c) { mtSel = +c.dataset.mt; renderTab(); const d = $('#mtDetail'); d && d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
     };
     const ms = $('#mtMate'); if (ms) ms.onchange = () => { mtMate = +ms.value; renderTab(); };
+    $('#qAutoHatch').onchange = (e) => { S.qol.autoHatch = e.target.checked; saveLocal(); };
+    $('#mtSort').onchange = (e) => { mtSort = e.target.value; localStorage.setItem('hv_mtSort', mtSort); renderTab(); };
+    const mf = $('#mtFind'); mf.oninput = () => { mtFind = mf.value; const g = mf.closest('.panel').querySelector('.kbgrid'); g.innerHTML = herdList().map(mtCard).join(''); };
     $$('[data-mtfeed]').forEach((btn) => holdRepeat(btn, () => {
       const bst = MT().byId(S, +btn.dataset.mtfeed); if (!bst) return false;
       const g0 = bst.g, n = MT().feed(S, bst.id, +btn.dataset.n);
@@ -1677,6 +1759,12 @@
     $$('[data-buy]').forEach((b) => (b.onclick = () => { C.buyPill(S, b.dataset.buy, +b.dataset.n); refresh(); }));
     $$('[data-kb]').forEach((b) => (b.onclick = () => { if (!HV.KyBao.toggle(S, b.dataset.kb)) toast(t('kb_full'), 'warn'); saveLocal(); renderTab(); }));
     $$('[data-eqma]').forEach((b) => (b.onclick = () => { const it = S.equip[b.dataset.eqma]; if (it.g === 0) { it.ma = b.dataset.v === '1'; saveLocal(); renderTab(); } }));
+    $$('[data-forgeloop]').forEach((b) => (b.onclick = async () => {
+      if (b.dataset.mode === 'max' && !(await confirmBox(t('q_forge_max_confirm')))) return;
+      const r = HV.QoL.forgeLoop(S, b.dataset.forgeloop, b.dataset.mode);
+      toast(t('q_forged', { n: r.tries, k: r.ok, g: HV.Equip.gradeLabel(r.to, S.equip[b.dataset.forgeloop].ma, HV.lang) }), r.ok ? 'gold' : 'warn');
+      saveLocal(); renderTab();
+    }));
     $$('[data-forge]').forEach((b) => (b.onclick = () => {
       const r = HV.Equip.forge(S, b.dataset.forge);
       if (!r) return toast(t('not_enough'), 'warn');
@@ -1871,13 +1959,19 @@
         <div class="row"><code class="code">${S.uid}</code><button class="btn xs" id="copyCode">${t('copy')}</button></div>
         <div class="row wrap"><button class="btn jade sm" id="cSave">☁ ${t('save_cloud')}</button><button class="btn sm" id="cLoad">⇩ ${t('load_cloud')}</button></div>
         <div class="row wrap"><button class="btn ghost sm" id="exp">${t('export')}</button><button class="btn ghost sm" id="imp">${t('import')}</button></div>
+        <div class="row wrap"><button class="btn jade sm" id="fileExp">💾 ${t('q_file_exp')}</button><button class="btn sm" id="fileImp">📂 ${t('q_file_imp')}</button><input type="file" id="fileInp" accept=".json,.txt" class="hidden"></div>
         <textarea id="ioBox" class="input hidden" rows="4" placeholder="${t('import_ph')}"></textarea>
       </div>
       <div class="panel reb"><h3>♻ ${t('rebirth')}</h3><p>${t('rebirth_desc')}</p><p class="muted">${t('rebirth_req', { r: HV.nm(rr), l: HV.REBIRTH_LEVEL })}</p>
         ${dqHtml()}<p class="gold-t">${t('dq_next', { n: fmt(C.dqGain(S.level)) })}</p>
         <label class="check"><input type="checkbox" id="autoGate" ${S.autoGate !== false ? 'checked' : ''}> ${t('auto_gate')}</label>
         <small class="muted">${t('auto_gate_desc', { n: Object.keys(S.gateEver || {}).length })}</small>
+        <div class="qreb"><label class="check"><input type="checkbox" id="qReb" ${S.qol.autoReb.on ? 'checked' : ''}> ${t('q_autoreb')}</label>
+          <label class="check sm">${t('q_autoreb_lvl')} <input type="number" class="input xs" id="qRebLvl" min="0" value="${S.qol.autoReb.lvl || 0}"></label>
+          <label class="check sm"><input type="checkbox" id="qRebCrip" ${S.qol.autoReb.cripple ? 'checked' : ''}> ${t('q_autoreb_crip')}</label>
+          <small class="muted">${t('q_autoreb_desc')}</small></div>
         <button class="btn gold" id="doReb" data-dis="canRebirth">♻ ${t('rebirth')}</button></div>
+      <div class="panel"><h3>🌙 ${t('q_offline')}</h3><label class="check"><input type="checkbox" id="qOffHunt" ${S.qol.offHunt ? 'checked' : ''}> ${t('q_offhunt')}</label><small class="muted">${t('q_offhunt_desc', { c: S.qol.hunt.cycle.toFixed(1) })}</small></div>
       <div class="panel"><h3>${t('stats_title')}</h3><table class="stats">
         <tr><td>${t('st_max')}</td><td class="num">${S.maxLevel} · ${fullRealm(S.maxLevel)}</td></tr>
         <tr><td>${t('st_rebirths')}</td><td class="num">${S.rebirths}</td></tr>
@@ -1896,6 +1990,21 @@
     $('#copyCode').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(S.uid).then(() => toast(t('copied'), 'good')); };
     $('#cSave').onclick = () => { saveLocal(); cloudSave(false); scheduleSubmit(true); };
     $('#cLoad').onclick = loadFromCode;
+    $('#qReb').onchange = (e) => { S.qol.autoReb.on = e.target.checked; saveLocal(); };
+    $('#qRebLvl').onchange = (e) => { S.qol.autoReb.lvl = Math.max(0, Math.floor(+e.target.value || 0)); saveLocal(); };
+    $('#qRebCrip').onchange = (e) => { S.qol.autoReb.cripple = e.target.checked; saveLocal(); };
+    $('#qOffHunt').onchange = (e) => { S.qol.offHunt = e.target.checked; saveLocal(); };
+    $('#fileExp').onclick = () => {
+      const blob = new Blob([C.serialize(S)], { type: 'application/json' }), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'huyenviet-' + (S.name || 'save').replace(/[^\w-]+/g, '_') + '-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    };
+    $('#fileImp').onclick = () => $('#fileInp').click();
+    $('#fileInp').onchange = async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      try { const txt = (await f.text()).trim(); let s2; try { s2 = C.deserialize(txt); } catch (e1) { s2 = C.deserialize(decodeURIComponent(escape(atob(txt)))); } if (!(await confirmBox(t('q_file_confirm', { n: esc(s2.name || '?'), l: s2.level })))) return; S = s2; saveLocal(); toast(t('import_ok'), 'good'); renderShell(); }
+      catch (err) { toast(t('import_fail'), 'bad'); }
+    };
     $('#exp').onclick = () => { const b = $('#ioBox'); b.classList.remove('hidden'); b.value = btoa(unescape(encodeURIComponent(C.serialize(S)))); b.select(); };
     $('#imp').onclick = () => {
       const b = $('#ioBox');
@@ -1935,6 +2044,7 @@
         case 'mobLose': toast(t('hunt_lost', { n: HV.nm(e.data.mob) }) + `<br><small>${t('eff_loseT', { n: fmt(e.data.lost || 0) })}</small>`, 'bad'); break;
         case 'crippled': rerender = true; break;
         case 'kybao': kbReveal(e.data); break;
+        case 'autoReb': toast(t('q_autoreb_done', { n: e.data.n, d: fmt(e.data.dq || 0) }), 'gold'); saveLocal(); cloudSave(true); scheduleSubmit(true); rerender = true; break;
         case 'mtHatch': mtReveal(e.data); break;
         case 'mtEgg': toast(t('mt_egg_drop', { r: HV.nm(HV.Map.region(e.data.reg) || {}) }) , e.data.sp ? 'gold' : 'jade'); break;
         case 'gateSkip': { const b = HV.Combat.BOSS[e.data.id]; toast(t('gate_skipped', { n: HV.nm(b) }) + (e.data.res && e.data.res.length ? `<br><small>${effText(e.data.res)}</small>` : ''), 'jade'); rerender = true; break; }
@@ -1960,7 +2070,7 @@
     const dt = Math.min(300, (now - lastLogic) / 1000);
     lastLogic = now;
     if (!S || $('#app').classList.contains('hidden')) return;
-    if (!S.trib) C.tick(S, dt);
+    if (!S.trib) { try { C.tick(S, dt); } catch (e) { if (!logicLoop._err) { logicLoop._err = 1; S.hunt = false; S._hf = null; showError(e, 'tick'); } } }
     if (now - lastSave > 10000) { lastSave = now; saveLocal(); }
     if (now - lastCloud > 120000) { lastCloud = now; cloudSave(true); }
     if (now - lastWorld > 30000) { lastWorld = now; HV.Faction.pushWorld(S); HV.Faction.refreshWorld(); }
@@ -1988,7 +2098,7 @@
       if (S.lang) HV.lang = S.lang;
       const off = C.offline(S, Date.now());
       showMain();
-      if (off) toast(t('offline', { t: fmtTime(off.secs), l: off.levels, s: fmt(off.stones) }), 'gold');
+      if (off) toast(t('offline', { t: fmtTime(off.secs), l: off.levels, s: fmt(off.stones) }) + (off.hunt ? '<br>' + t('q_off_hunt_res', { k: fmt(off.hunt.kills), e: off.hunt.eggs }) : ''), 'gold');
       if (S.eqGift) { const g = S.eqGift; S.eqGift = null; saveLocal(); setTimeout(() => toast(t('eq_gift', { a: fmt(g.tt), b: fmt(g.th), c: fmt(g.dh) }), 'gold'), 1500); }
       if (S.migV4 && !S.migV4Shown && !S.migV3 && !S.migFrom) {
         S.migV4Shown = true; saveLocal();
