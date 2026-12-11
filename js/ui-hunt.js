@@ -19,7 +19,7 @@ function matchup(pe, ee) {
   return '';
 }
 function bossIcon(b, big) {
-  const col = b.el ? HV.WUXING[b.el].color : '#d8b56a';
+  const col = b.el && HV.WUXING[b.el] ? HV.WUXING[b.el].color : '#d8b56a';
   return `<div class="bicon ${big ? 'big' : ''}" style="--c:${col}">${b.img ? `<img src="${esc(b.img)}" alt="">` : b.icon}</div>`;
 }
 function crippledHtml() {

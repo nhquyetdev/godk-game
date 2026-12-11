@@ -98,7 +98,7 @@
   const EGG_MAX = 30, LIST_MAX = 40;
   const incSlots = (s) => 2 + (C.realmOf(s.maxLevel || s.level) >= 45 ? 1 : 0);
   const actSlots = (s) => (s.paths && s.paths.main === 'ngu' ? 2 : 1);
-  const hatchSecs = (egg) => 480 * (HV.Map.mapOf(egg.reg) || 1) * (egg.sp ? 1.5 : 1);
+  const hatchSecs = (egg) => 480 * (HV.Map.tierOf(egg.reg) || 1) * (egg.sp ? 1.5 : 1);
   // ngự lực: giai cao nhất Ma Thú chịu nghe lời
   const ctrlCap = (s) => 5 + Math.floor(C.realmOf(s.maxLevel || s.level) * 1.45) + (s.paths && s.paths.main === 'ngu' ? 10 : 0); // v1.9: Ngự Linh Sư +10
   // "giai hiệu dụng" để so với ngự lực (độ hiếm / dị sắc / ma nhiễm làm Ma Thú khó thuần hơn)
@@ -131,7 +131,7 @@
     if (!s.mt) return;
     if (kind === 'mob') {
       const elite = info && info.tier === 'elite';
-      const mapM = HV.Map.mapOf(s.loc) || 1, dm = [1, 1.5, 2, 3][s.danger || 0] || 1;
+      const mapM = HV.Map.tierOf(s.loc) || 1, dm = [1, 1.5, 2, 3][s.danger || 0] || 1;
       if (Math.random() < (elite ? 0.025 : 0.004)) addEgg(s, { reg: regionOf(s) });
       if (Math.random() < 0.3 || elite) HV.Equip.addMat(s, 'yd', (elite ? 3 : 1) * mapM);
       active(s).forEach((b) => gainXp(s, b, (elite ? 5 : 1) * mapM * dm));
@@ -152,7 +152,7 @@
   }
   function pickW(list, rng) { const t = list.reduce((a, x) => a + x.w, 0); let x = rng() * t; for (const it of list) { x -= it.w; if (x < 0) return it; } return list[list.length - 1]; }
   function rollRarity(egg, rng) {
-    const map = HV.Map.mapOf(egg.reg) || 1;
+    const map = HV.Map.tierOf(egg.reg) || 1;
     const ws = HV.MT_RARITY.map((R, i) => (R ? { i, w: R.w * (i >= 3 ? 1 + 0.3 * (map - 1) : 1) } : null)).filter(Boolean).filter((x) => x.i >= (egg.min || 1));
     return pickW(ws, rng).i;
   }

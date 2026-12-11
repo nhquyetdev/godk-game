@@ -209,6 +209,8 @@
   HV.Map.svg3 = svg3;
   HV.Map.map3Open = (state) => HV.Core.realmOf(state.maxLevel || state.level) >= HV.MAP3_REALM;
   HV.Map.mapOf = (id) => (HV.Map.region(id) || {}).map || 1;
+  // v2.2: 'bậc' bản đồ dùng cho thưởng/độ khó (bản đồ 5 Vạn Lý Hành tự theo bản đồ cao nhất đã mở)
+  HV.Map.tierOf = (id) => { const r = HV.Map.region(id) || {}; return r.tierOf ? r.tierOf() : r.map || 1; };
   // danh sách bản đồ cho UI
   HV.MAPS = [
     { id: 1, icon: '🇻🇳', vi: 'Việt Nam', en: 'Vietnam', open: () => true, svg: (s, sel) => HV.Map.svg(s, sel), def: 'bacbo' },

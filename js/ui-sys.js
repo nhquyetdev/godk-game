@@ -181,6 +181,9 @@ function boot() {
     localStorage.setItem('hv_ver', HV.VERSION);
     showCreate('new');
   }
+  // v2.2.3: báo ngay nếu thiếu file / file cũ chưa cập nhật (trước chỉ hiện khi tab bị lỗi)
+  setTimeout(() => { const m = missingFiles(); if (!m.length) return; const d = document.createElement('div'); d.className = 'missbar';
+    d.innerHTML = `⚠ ${t('err_missing')}: <b>${m.join(', ')}</b> <button class="btn xs" onclick="this.parentNode.remove()">✕</button>`; document.body.appendChild(d); }, 1200);
   setInterval(logicLoop, 100);
   requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveLocal(); });

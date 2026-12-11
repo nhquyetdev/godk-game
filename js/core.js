@@ -527,6 +527,7 @@
     state.tribPending = false;
     if (T.win) {
       state.st.tribWin++;
+      (state.tribEver = state.tribEver || {})[T.r] = 1; // v2.2: nhớ Thiên Kiếp đã vượt (giữ qua Trùng Sinh)
       advanceRealm(state);
       activesOf(state).forEach((id) => addSkillXp(state, id, 10 + T.n));
     } else {
@@ -537,6 +538,17 @@
   }
 
   /* ---------- Trùng sinh ---------- */
+  // v2.2: bỏ qua Thiên Kiếp đã từng vượt ở kiếp trước
+  // v2.2.3: bỏ qua KHÔNG cần lành thương (Thiên Kiếp đã vượt rồi) — chỉ cần đủ tu vi ở bình cảnh
+  const canSkipTrib = (state) => !state.trib && state.level < MAXL && isBottleneck(state) && state.tuvi >= tuviNeed(state.level) && HV.BREAK_GUARDS.every((f) => f(state))
+    && breakKind(state) === 'trib' && !!(state.tribEver && state.tribEver[nextRealm(state)]);
+  function skipTrib(state) {
+    if (!canSkipTrib(state)) return false;
+    const r = nextRealm(state);
+    advanceRealm(state);
+    emit(state, 'tribSkip', { r });
+    return true;
+  }
   const canRebirth = (state) => (state.level >= HV.REBIRTH_LEVEL || !!state.crippled) && !state.trib && !state._bf;
   function rebirth(state, cls, roots) {
     if (!canRebirth(state)) return false;
@@ -564,6 +576,6 @@
     extMods, passiveMods, pathMods, stats, cultRate, stoneRate, newState, serialize, deserialize, emit,
     isBottleneck, addTuvi, tick, clickCultivate, offline, allocate, autoAllocate, resetPoints, ptsResetCost,
     buyPill, usePill, canBreak, nextRealm, breakKind, breakChance, attemptTam,
-    tribInfo, startTrib, tribUse, tribTick, tribAuto, finishTrib, canRebirth, rebirth,
+    FV: 3, canSkipTrib, skipTrib, tribInfo, startTrib, tribUse, tribTick, tribAuto, finishTrib, canRebirth, rebirth,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

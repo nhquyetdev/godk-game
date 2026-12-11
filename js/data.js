@@ -5,6 +5,9 @@
  * ============================================================ */
 (function (G) {
   const HV = (G.HV = G.HV || {});
+  // v2.1.1: cấu hình mặc định — game vẫn chạy (offline) nếu thiếu js/config.js
+  HV.CONFIG = Object.assign({ FIREBASE_DB_URL: '', LEADERBOARD_SIZE: 50, SAVE_KEY: 'huyenviet_save_v1',
+    SUPPORT_LINKS: [{ icon: '☕', label: 'Ko-fi', url: 'https://ko-fi.com/lichstream', cls: 'kofi' }, { icon: '▶', label: 'YouTube · LichStream', url: 'https://www.youtube.com/@LichStream', cls: 'yt' }] }, HV.CONFIG || {});
 
   /* ---------- Đại tầng (v1.2) ----------
    * n = số trọng mỗi cảnh giới. Mỗi cảnh giới có n trọng + 1 Đỉnh Phong.

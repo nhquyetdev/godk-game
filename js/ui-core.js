@@ -283,6 +283,8 @@ function showError(e, where) {
 function missingFiles() {
   const need = { 'hoang.js': HV.Map && HV.Map.svg4, 'equip.js': HV.Equip, 'kybao.js': HV.KyBao, 'diangu.js': HV.Hell, 'mathu.js': HV.MaThu, 'yeuto.js': HV.YeuTo, 'vanly.js': HV.VanLy, 'arena.js': HV.Arena, 'mtart.js': HV.MT_ART, 'tamgioi.js': HV.Map && HV.Map.svg3, 'sea.js': HV.Map && HV.Map.svg2, 'endgame.js': HV.Tower,
     // v2.2.1: các phần giao diện (typeof an toàn với tên chưa khai báo)
+    // file cũ chưa cập nhật (thiếu tính năng mới) cũng báo luôn
+    'core.js': (C.FV || 0) >= 3, 'qol.js': ((HV.FV || {})['qol.js'] || 0) >= 3,
     'ui-cult.js': typeof viewCult === 'function', 'ui-trib.js': typeof openTrib === 'function', 'ui-hunt.js': typeof viewHunt === 'function', 'ui-fight.js': typeof openBossFight === 'function',
     'ui-char.js': typeof viewChar === 'function', 'ui-beast.js': typeof viewBeast === 'function', 'ui-world.js': typeof viewWorld === 'function' };
   return Object.keys(need).filter((k) => !need[k]).map((k) => 'js/' + k);
@@ -319,11 +321,15 @@ function val(key) {
       if (S.crippled) return '✕ ' + t('crippled_title');
       if (gb) return t('gate_block', { n: HV.nm(gb) });
       if (S.level >= HV.MAX_LEVEL) return S.ascended ? t('ascended') : '—';
-      if (C.breakKind(S) === 'trib') return '⚡ ' + t('trib_btn') + ' (' + C.tribInfo(S).n + ')';
+      if (C.breakKind(S) === 'trib') {
+        if (C.canSkipTrib && C.canSkipTrib(S)) return '⏭ ' + t('trib_skip') + ' · ' + t('trib_btn');
+        if (S.injury > 0 && C.isBottleneck(S)) return '🩹 ' + t('injured') + ' · ' + fmtTime(S.injury);
+        return '⚡ ' + t('trib_btn') + ' (' + C.tribInfo(S).n + ')';
+      }
       return '✦ ' + t('breakthrough') + ' · ' + pct(C.breakChance(S), 0);
     }
     case 'canBreak': return C.canBreak(S);
-    case 'canBreakBtn': { const gb = HV.Combat.gateBossFor(S); return gb ? HV.Combat.bossAvailable(S, gb) : C.canBreak(S); }
+    case 'canBreakBtn': { const gb = HV.Combat.gateBossFor(S); return gb ? HV.Combat.bossAvailable(S, gb) : C.canBreak(S) || !!(C.canSkipTrib && C.canSkipTrib(S)); }
     case 'crippled': return crippledHtml();
     case 'gatePanel': return gatePanelHtml();
     case 'huntLive': return huntLiveHtml();
@@ -332,7 +338,7 @@ function val(key) {
     case 'localBosses': return localBossesHtml();
     case 'mtInc': return mtIncHtml();
     case 'today': return todayHtml();
-    case 'sweepBtn': { const cd = HV.QoL.sweepLeft(S); return `<button class="btn jade sm" data-sweep="1" ${cd > 0 ? 'disabled' : ''}>🧹 ${cd > 0 ? fmtTime(cd) : t('q_sweep')}</button>`; }
+    case 'sweepBtn': { const cd = HV.QoL.sweepLeft(S); return `<button class="btn jade sm" data-sweep="1" ${cd > 0 ? 'disabled' : ''}>🧹 ${cd > 0 ? fmtTime(cd) : t('q_sweep', { n: HV.QoL.SWEEP_N })}</button>`; }
     case 'hellStatus': {
       if (!HV.Hell.open(S)) return `<p class="muted">🔒 ${reqText(HV.HELL.realm)}</p>`;
       const cd = HV.Hell.cdLeft(S), d = HV.Hell.floorDef(S, 1), dl = HV.Hell.floorDef(S, HV.HELL.floors);

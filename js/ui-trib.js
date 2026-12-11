@@ -9,7 +9,8 @@
 async function doBreak() {
   const gb = HV.Combat.gateBossFor(S);
   if (gb) { if (HV.Combat.bossAvailable(S, gb)) openBossIntro(gb.id); return; }
-  if (!C.canBreak(S)) return;
+  const canSkip = !!(C.canSkipTrib && C.canSkipTrib(S));
+  if (!C.canBreak(S) && !canSkip) return;
   if (C.breakKind(S) === 'tam') {
     const ch = C.breakChance(S);
     modal(`<div class="tam"><h3>${t('tam_title')}</h3><div class="tam-swirl"></div><p>${t('tam_running')}</p><p class="muted">${t('chance')}: ${pct(ch, 0)}</p></div>`, { dismiss: false, cls: 'dark' });
@@ -21,11 +22,12 @@ async function doBreak() {
     return;
   }
   const info = C.tribInfo(S);
-  if (C.canSkipTrib(S)) {
+  if (canSkip) {
     const ch = await modal(`<div class="clm"><h3>⚡ ${t('trib_title')} → ${realmName(info.r)}</h3><p>${t('trib_skip_desc')}</p>
       <div class="row end"><button class="btn ghost" data-res="0">${t('cancel')}</button><button class="btn" data-res="fight">⚔ ${t('trib_fight')}</button><button class="btn gold" data-res="skip">⏭ ${t('trib_skip')}</button></div></div>`);
     if (ch === 'skip') { C.skipTrib(S); saveLocal(); renderTab(); return; }
     if (ch !== 'fight') return;
+    if (!C.canBreak(S)) { toast(t('injured') + ' · ' + fmtTime(S.injury), 'warn'); return; } // đang thương: chỉ bỏ qua được
   }
   const ok = await confirmBox(`⚡ <b>${t('trib_title')}</b> → ${realmName(info.r)}<br>${t('trib_confirm', { n: info.n })}<br><small class="muted">${t('pill_phacanh_note', { n: S.pills.phacanh })}</small>`);
   if (!ok || !C.canBreak(S)) return;

@@ -173,13 +173,13 @@
   HV.KILL_HOOKS.push((s, kind, info) => {
     if (!s.mats) return;
     if (kind === 'mob') {
-      const mapM = [1, 1, 2, 3, 4][HV.Map.mapOf(s.loc)] || 1;
+      const mapM = [1, 1, 2, 3, 4][HV.Map.tierOf(s.loc)] || 1;
       const dm = [1, 1.5, 2, 3][s.danger || 0] || 1;
       const base = (info && info.tier === 'elite' ? 5 : 1) * mapM * dm;
       addMat(s, 'tt', base + (Math.random() < base % 1 ? 1 : 0));
     } else if (kind === 'boss' && info) {
       const b = info, id = b.id || '';
-      const mapM = b.region || b.spot ? HV.Map.mapOf(b.region || (HV.Map.spot(b.spot) || {}).region) : 1;
+      const mapM = b.region || b.spot ? HV.Map.tierOf(b.region || (HV.Map.spot(b.spot) || {}).region) : 1;
       if (b.tier === 'regional') addMat(s, 'th', (1 + Math.floor(Math.random() * 2)) * mapM);
       if (b.tier === 'mini') addMat(s, 'th', 1);
       if (b.tier === 'mythic') addMat(s, 'th', 3);

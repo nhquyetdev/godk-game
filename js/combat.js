@@ -24,6 +24,7 @@
   function bossLevel(b, state) {
     if (b.tier === 'gate' || b.tier === 'final') return peakOf(b.gate);
     if (b.tier === 'forbidden') return Math.max(state ? state.level : 1, HV.REALM_START[HV.HH_START] + 1);
+    if (b.tier === 'legend') return Math.max(state ? state.level : 1, HV.REALM_START[HV.MAP5_REALM || 28] + 1); // v2.2 Thần Thoại theo cấp người chơi
     if (b.tier === 'mythic' || b.tier === 'dungeon') return Math.max(state ? state.level : 1, b.tier === 'mythic' ? HV.REALM_START[HV.FACTION_REALM] + 1 : 1);
     const r = b.spot ? HV.Map.spot(b.spot).realm : HV.Map.region(b.region).realm;
     return b.tier === 'mini' ? HV.REALM_START[r + 1] + 5 : peakOf(r + 1);
@@ -416,7 +417,8 @@
     const W = HV.worldMobMod ? HV.worldMobMod(state) : { pow: 1 };
     const elite = Math.random() < D.elite;
     const m = elite ? pool.elite : pool.list[Math.floor(Math.random() * pool.list.length)];
-    const mapP = 1 + 0.12 * ((HV.Map.mapOf(state.loc) || 1) - 1); // v1.8: bản đồ cao hơn → quái mạnh hơn
+    const RG = HV.Map.region(state.loc);
+    const mapP = RG && RG.mobP ? RG.mobP : 1 + 0.12 * ((HV.Map.mapOf(state.loc) || 1) - 1); // v1.8: bản đồ cao hơn → quái mạnh hơn; v2.2: khu có mobP riêng
     const hpP = Math.sqrt(D.pow * W.pow) * mapP, atkP = Math.pow(D.pow * W.pow, 1.35) * mapP;
     return Object.assign({ tier: elite ? 'elite' : 'mob' }, m,
       elite ? { hpM: 1.2 * hpP, atkM: 0.14 * atkP, castEvery: 6, skills: [m.skill], aspd: 1.7 } : { hpM: 0.45 * hpP, atkM: 0.1 * atkP, aspd: 1.9, skills: D.pow > 3 ? [sk1(m)] : [] });
@@ -511,7 +513,7 @@
       const first = !state.firstKill[b.id];
       state.firstKill[b.id] = true;
       const rw = Object.assign({}, b.reward);
-      if (!first && (b.tier === 'regional' || b.tier === 'mini' || b.tier === 'forbidden')) { delete rw.perm; if (Math.random() < 0.3) rw.pill = { phacanh: 1 }; }
+      if (!first && (b.tier === 'regional' || b.tier === 'mini' || b.tier === 'forbidden' || b.tier === 'legend')) { delete rw.perm; if (Math.random() < 0.3) rw.pill = { phacanh: 1 }; }
       out.first = first;
       out.res = HV.Events.apply(state, rw);
       if (b.tier === 'gate' || b.tier === 'final') { state.gates[b.id] = true; state.gateEver[b.id] = true; }

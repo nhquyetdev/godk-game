@@ -70,7 +70,7 @@
   const region = (id) => HV.REGIONS.find((r) => r.id === id);
   const spot = (id) => HV.SPOTS.find((s) => s.id === id);
   const realmNow = (state) => C.realmOf(state.level);
-  const regionOpen = (state, r) => realmNow(state) >= r.realm;
+  const regionOpen = (state, r) => realmNow(state) >= r.realm && (!r.open || r.open(state)); // v2.2: r.open = điều kiện mở thêm (Vạn Lý Hành)
   const spotOpen = (state, s) => realmNow(state) >= s.realm;
 
   function matches(state, r) { return state.roots.filter((x) => r.el.includes(x)).length; }

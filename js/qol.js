@@ -25,6 +25,8 @@
     if (!q.sweepCd) q.sweepCd = 0;
     if (!q.hunt) q.hunt = { cycle: 6 };
     if (q.offHunt === undefined) q.offHunt = true;
+    if (q.autoTrib === undefined) q.autoTrib = true;
+    if (!s.tribEver) s.tribEver = {};
   });
 
   /* ---------- 1. tự phân điểm tiềm năng ---------- */
@@ -82,6 +84,18 @@
     C.emit(s, 'autoReb', { n: s.rebirths, dq: s.lastDq });
   });
 
+  /* ---------- 3b. Thiên Kiếp đã vượt (v2.2) ---------- */
+  // save cũ: mọi Thiên Kiếp ở cảnh giới ≤ cảnh giới cao nhất từng đạt coi như đã vượt
+  HV.ON_LOAD.push((s) => {
+    if (s.tribEverInit) return;
+    s.tribEver = s.tribEver || {};
+    const rm = C.realmOf(s.maxLevel || s.level);
+    (HV.TRIB_REALMS || []).forEach((r) => { if (r <= rm) s.tribEver[r] = 1; });
+    s.tribEverInit = true;
+  });
+  HV.TICKS.push((s) => { if (s.qol && s.qol.autoTrib && !s._bf && C.canSkipTrib(s)) C.skipTrib(s); });
+  HV.FV = Object.assign(HV.FV || {}, { 'qol.js': 3 }); // phiên bản file (ui kiểm tra khi thiếu cập nhật)
+
   /* ---------- 4. quét tháp ---------- */
   const SWEEP_CD = 4 * 3600 * 1000, SWEEP_N = 10;
   const sweepLeft = (s) => Math.max(0, ((s.qol.sweepCd || 0) - Date.now()) / 1000);
@@ -111,7 +125,7 @@
   HV.TICKS.push((s) => { if (s.mt && s.qol && s.qol.autoHatch && s.mt.eggs.length && s.mt.inc.length < HV.MaThu.incSlots(s)) hatchAll(s); });
   function releaseBatch(s, maxR) {
     const keep = new Set([...(s.mt.act || []), s.mt.mount].filter(Boolean));
-    const ids = s.mt.list.filter((b) => !b.lock && !keep.has(b.id) && b.r <= maxR).map((b) => b.id);
+    const ids = s.mt.list.filter((b) => !b.lock && !keep.has(b.id) && b.r <= maxR && !(HV.VanLy && HV.VanLy.away(s, b.id))).map((b) => b.id);
     let yd = 0; ids.forEach((id) => (yd += HV.MaThu.release(s, id)));
     return { n: ids.length, yd };
   }
