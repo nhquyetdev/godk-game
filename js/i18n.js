@@ -326,11 +326,8 @@
   };
 
   /* ---------- Phiên bản ---------- */
-  HV.VERSION = '2.2.1';
+  HV.VERSION = '2.2';
   HV.CHANGELOG = [
-    { v: '2.2.1', date: '2026-12-12',
-      vi: ['🔧 Sắp xếp lại mã giao diện thành nhiều file nhỏ (không đổi lối chơi, save giữ nguyên).'],
-      en: ['🔧 The interface code is now split into smaller files (no gameplay change, saves are kept).'] },
     { v: '2.2', date: '2026-12-12',
       vi: ['🏮 Bản đồ mới: Vạn Lý Hành — 12 khu vực khắp châu Á, mở từ Vô Cực · Tứ Cảnh. Mở lần lượt bằng cách hạ Thủ Hộ Thần Thoại của từng khu.',
         '🐉 Boss Thần Thoại: sức mạnh tự theo kỷ lục tháp của bạn — đã ở Hồng Hoang vẫn phải đánh nghiêm túc. Tu luyện ở đây cũng tự theo bản đồ cao nhất bạn mở.',
