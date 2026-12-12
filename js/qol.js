@@ -26,6 +26,8 @@
     if (!q.hunt) q.hunt = { cycle: 6 };
     if (q.offHunt === undefined) q.offHunt = true;
     if (q.autoTrib === undefined) q.autoTrib = true;
+    if (q.autoBest === undefined) q.autoBest = false;
+    if (q.expAuto === undefined) q.expAuto = false;
     if (!s.tribEver) s.tribEver = {};
   });
 
@@ -95,6 +97,21 @@
   });
   HV.TICKS.push((s) => { if (s.qol && s.qol.autoTrib && !s._bf && C.canSkipTrib(s)) C.skipTrib(s); });
   HV.FV = Object.assign(HV.FV || {}, { 'qol.js': 3 }); // phiên bản file (ui kiểm tra khi thiếu cập nhật)
+
+  /* ---------- 3c. v2.3: tự chuyển tới khu săn tốt nhất (sau Trùng Sinh leo lại cấp, đỡ phải đổi tay) ---------- */
+  function bestRegion(s) {
+    let best = null;
+    HV.REGIONS.forEach((r) => { if (HV.Map.regionOpen(s, r) && (!best || r.cultX > best.cultX)) best = r; });
+    return best;
+  }
+  let abT = 0;
+  HV.TICKS.push((s, dt) => {
+    abT += dt; if (abT < 5) return; abT = 0;
+    if (!s.qol || !s.qol.autoBest || s._bf || s.trib || s._hell || s.spot) return;
+    const b = bestRegion(s); if (b && b.id !== s.loc && HV.Map.travel(s, b.id, null)) C.emit(s, 'autoBest', { id: b.id });
+  });
+  // v2.3: cho cả đội Ma Thú đang mang theo ăn tối đa
+  function feedTeam(s) { let n = 0; (s.mt.act || []).forEach((id) => (n += feedMax(s, id))); return n; }
 
   /* ---------- 4. quét tháp ---------- */
   const SWEEP_CD = 4 * 3600 * 1000, SWEEP_N = 10;
@@ -176,5 +193,5 @@
     return { kills: s.hk - hk0, eggs: (s.mt ? s.mt.eggs.length : 0) - eggs0 };
   });
 
-  HV.QoL = { allocW, savePreset, applyPreset, presetCost, sweepTower, canSweep, sweepLeft, SWEEP_N, hatchAll, releaseBatch, feedMax, forgeLoop };
+  HV.QoL = { allocW, savePreset, applyPreset, presetCost, sweepTower, canSweep, sweepLeft, SWEEP_N, hatchAll, releaseBatch, feedMax, feedTeam, bestRegion, forgeLoop };
 })(typeof window !== 'undefined' ? window : globalThis);

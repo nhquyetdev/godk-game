@@ -7,10 +7,11 @@
  * ============================================================ */
 /* ---------------- TAB: BẢN ĐỒ / THẾ GIỚI ---------------- */
 function viewWorld() {
-  const seg = ['map', 'phe', 'realms', 'lore'].map((k) => `<button data-seg="${k}" class="${worldSeg === k ? 'on' : ''}">${t('w_' + k)}</button>`).join('');
+  const seg = ['map', 'phe', 'tong', 'realms', 'lore'].map((k) => `<button data-seg="${k}" class="${worldSeg === k ? 'on' : ''}">${t('w_' + k)}</button>`).join('');
   let body = '';
   if (worldSeg === 'map') body = viewMap();
   else if (worldSeg === 'phe') body = viewFaction();
+  else if (worldSeg === 'tong') body = typeof viewSect === 'function' ? viewSect() : '';
   else if (worldSeg === 'realms') body = viewRealms();
   else body = `<div class="panel lore"><h3>${t('world_lore')}</h3>${HV.LORE[HV.lang].map((p) => `<p>${p}</p>`).join('')}</div>`;
   return `<section class="world"><div class="seg">${seg}</div>${body}</section>`;
@@ -57,7 +58,7 @@ function viewMap() {
   const sel0 = mapSel && HV.Map.mapOf(mapSel) === w ? mapSel : (HV.Map.mapOf(S.loc) === w ? S.loc : M.def);
   const tog = `<div class="seg mapsw">${maps.map((m) => { const op = m.open(S); return `<button data-mw="${m.id}" class="${w === m.id ? 'on' : ''}" ${op ? '' : 'disabled'}>${m.icon} ${HV.nm(m)}${op ? '' : ' 🔒'}</button>`; }).join('')}</div>`;
   const nextLock = maps.find((m) => !m.open(S));
-  const hint = nextLock ? `<small class="muted center-block">${t('map_lock', { m: HV.nm(nextLock), r: reqText(nextLock.realm).replace(/^[^:]*:\s*/, '') })}</small>` : '';
+  const hint = nextLock && nextLock.lock ? `<small class="muted center-block">${nextLock.lock(S)}</small>` : nextLock ? `<small class="muted center-block">${t('map_lock', { m: HV.nm(nextLock), r: reqText(nextLock.realm).replace(/^[^:]*:\s*/, '') })}</small>` : '';
   if (w === 1) return tog + hint + viewMap1();
   return `${tog}${hint}<div class="map-wrap">${M.svg(S, sel0)}</div><div id="mapDetail">${regionDetail(sel0)}</div>`;
 }
@@ -128,7 +129,7 @@ function viewRealms() {
 }
 
 function wireWorld() {
-  $$('.seg button').forEach((b) => (b.onclick = () => { worldSeg = b.dataset.seg; if (worldSeg === 'phe') HV.Faction.refreshWorld(true).then(() => tab === 'world' && worldSeg === 'phe' && renderTab()); renderTab(); }));
+  $$('.seg button').forEach((b) => (b.onclick = () => { worldSeg = b.dataset.seg; HV._tongFast = worldSeg === 'tong'; if (worldSeg === 'tong' && S.tong && (S.tong.id || S.tong.app)) HV.Tong.sync(S).then(() => tab === 'world' && worldSeg === 'tong' && renderTab()).catch(() => {}); if (worldSeg === 'phe') HV.Faction.refreshWorld(true).then(() => tab === 'world' && worldSeg === 'phe' && renderTab()); renderTab(); }));
   if (worldSeg === 'phe') {
     $('#view').onclick = async (e) => {
       const Fa = HV.Faction;
@@ -158,7 +159,7 @@ function rankRow(i, e, me) {
   const lv = e.lv || e.maxLevel;
   const extra = `${e.asc ? ' · ☯' : ''}${e.boss ? ` · ⚔${+e.boss}` : ''}${e.tw ? ` · 🗼${+e.tw}` : ''}${e.mt ? ` · 🐲${(+e.mt >= 2000 ? '🦠' : '') + (+e.mt % 2000 >= 1000 ? '✨' : '')}G${+e.mt % 100 || 99}` : ''}${e.dq ? ` · ${t('dq')} ${fmt(+e.dq)}` : ''}`;
   const medal = ['🥇', '🥈', '🥉'][i] || i + 1;
-  return `<div class="rk ${me ? 'me' : ''}"><span class="pos">${medal}</span><div class="rn"><b>${esc(e.name || '?')}</b>${me ? ` <span class="chip gold">${t('rank_you')}</span>` : ''}<small>${cls.icon} ${HV.nm(cls).split('·')[0]} · ${t('rank_rebirth')}: ${+e.rebirths || 0}${extra}</small></div><div class="rl"><b>${t('level')} ${+lv}</b><small>${fullRealm(Math.max(1, Math.min(HV.MAX_LEVEL, +lv)))}</small></div></div>`;
+  return `<div class="rk ${me ? 'me' : ''}"><span class="pos">${medal}</span><div class="rn"><b>${esc(e.name || '?')}</b>${e.tt && HV.Ach && HV.Ach.BY[e.tt] ? ` <small class="ttl">「${esc(HV.Ach.titleName(e.tt, HV.lang))}」</small>` : ''}${me ? ` <span class="chip gold">${t('rank_you')}</span>` : ''}<small>${cls.icon} ${HV.nm(cls).split('·')[0]} · ${t('rank_rebirth')}: ${+e.rebirths || 0}${extra}</small></div><div class="rl"><b>${t('level')} ${+lv}</b><small>${fullRealm(Math.max(1, Math.min(HV.MAX_LEVEL, +lv)))}</small></div></div>`;
 }
 const totalBoss = () => Object.values(S.bossKills || {}).reduce((a, b) => a + b, 0);
 HV.totalBoss = totalBoss;

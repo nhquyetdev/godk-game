@@ -35,6 +35,7 @@ function viewChar() {
       <div class="row between"><small class="muted">${t('pts_hint')}<br>${Object.values(HV.POINTS).map((p) => HV.nm(p)).join(' · ')}</small><div class="col-btns"><label class="check sm"><input type="checkbox" id="qAutoPot" ${S.qol.autoPot ? 'checked' : ''}> ${t('q_autopot')}</label><button class="btn gold sm" id="autoAlloc" data-dis="hasFree">${t('auto_alloc')}</button><button class="btn ghost xs" id="ptsReset">${t('pts_reset')} · ${C.ptsResetCost(S) ? '💎 ' + fmt(C.ptsResetCost(S)) : t('free')}</button></div></div>
     </div>
     ${qolCharHtml()}
+    ${typeof achHtml === 'function' ? achHtml() : ''}
   </section>`;
 }
 function dqHtml() {

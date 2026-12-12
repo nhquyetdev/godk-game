@@ -191,9 +191,15 @@ function effText(res) {
       case 'injury': return t('eff_injury', { t: fmtTime(x.v) });
       case 'sxp': return t('eff_sxp', { n: x.v });
       case 'perm': return t('eff_perm', { s: STAT_NAME(x.id), p: Math.round(x.v * 100) });
+      case 'mat': return `${HV.MATS[x.id].icon} ${HV.nm(HV.MATS[x.id])} +${fmt(x.v)}`;
+      case 'egg': return `🥚 ×${x.v}`;
+      case 'kb': return '✦ ' + t('eff_kb');
+      case 'kbMiss': return '';
+      case 'dq': return `☯ ${t('dq')} +${fmt(x.v)}`;
+      case 'tukhiT': return `💊 ${t('buff_tukhi')} ×2 +${fmtTime(x.v)}`;
       default: return '';
     }
-  }).join(' · ');
+  }).filter(Boolean).join(' · ');
 }
 const isBad = (res) => res && res.some((x) => x.k === 'injury' || x.k === 'loseT' || x.k === 'loseS');
 function evLogHtml(n) {

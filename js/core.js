@@ -283,7 +283,8 @@
     }
     addTuvi(state, cultRate(state) * dt);
     state.stones += stoneRate(state) * dt;
-    HV.TICKS.forEach((f) => f(state, dt));
+    // v2.2.7: mỗi tính năng chạy riêng — một tính năng lỗi không làm đứng cả săn quái / tu luyện
+    HV.TICKS.forEach((f, i) => { try { f(state, dt); } catch (e) { if (!HV._tickErr) { HV._tickErr = 1; console.error('tick', i, e); if (HV.onTickError) HV.onTickError(e); } } });
     addSkillXp(state, passiveOf(state), dt * (1 + (extMods(state).skillxp || 0))); // công pháp bị động luyện theo thời gian
   }
 

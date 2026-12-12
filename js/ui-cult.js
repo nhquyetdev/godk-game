@@ -32,7 +32,7 @@ function viewCult() {
       <button class="btn ghost sm" id="qHeal" data-dis="canuse:hoithuong">🌿 ${HV.nm(HV.PILLS.hoithuong)} (<span data-b="pown:hoithuong"></span>)</button>
     </div>
     <div class="explore-row">
-      <button class="btn sm" id="btnExplore" data-dis="canExplore"><span data-b="exploreLbl"></span></button>
+      <button class="btn sm" id="btnExplore" data-dis="canExplore"><span data-b="exploreLbl"></span></button><small class="muted exsp" data-b="exSpecial"></small>
       <button class="btn gold sm glowing" id="btnPend" data-show="hasPend">✦ <span data-b="pendLbl"></span></button>
     </div>
     <div class="evlog-box"><small>${t('ev_log')}</small><div data-h="evlog"></div></div>

@@ -27,7 +27,8 @@
     if (b.tier === 'legend') return Math.max(state ? state.level : 1, HV.REALM_START[HV.MAP5_REALM || 28] + 1); // v2.2 Thần Thoại theo cấp người chơi
     if (b.tier === 'mythic' || b.tier === 'dungeon') return Math.max(state ? state.level : 1, b.tier === 'mythic' ? HV.REALM_START[HV.FACTION_REALM] + 1 : 1);
     const r = b.spot ? HV.Map.spot(b.spot).realm : HV.Map.region(b.region).realm;
-    return b.tier === 'mini' ? HV.REALM_START[r + 1] + 5 : peakOf(r + 1);
+    const r1 = Math.min(r + 1, HV.REALMS.length - 1); // v2.3: khu cuối Thái Cổ không có cảnh giới kế tiếp
+    return b.tier === 'mini' ? HV.REALM_START[r1] + 5 : peakOf(r1);
   }
 
   /* ---------------- tạo chiến binh ---------------- */
@@ -449,6 +450,7 @@
     run(F, state, Math.min(dt * hs, 20), 0.05);
     if (!F.done) return;
     state._hf = null;
+    state._hlast = { mob: F.mob, win: F.win, ph: F.P.hp / F.P.max, el: F.P.el }; // v2.2.8: giữ con vừa đánh để UI hiện (người mạnh diệt quái trong 1 nhịp)
     state._hr = 1.2 / (HV.HUNT_SPEED ? HV.HUNT_SPEED(state) : 1);
     const elite = F.mob.tier === 'elite';
     Object.keys(F.uses).forEach((id) => C.addSkillXp(state, id, F.uses[id] * 0.5));

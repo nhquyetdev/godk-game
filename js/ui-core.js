@@ -270,7 +270,7 @@ function renderShell() {
   if (!S || $('#app').classList.contains('hidden')) return;
   $('#top').innerHTML = `
     <div class="brand"><img class="brand-img" src="img/icon.svg" alt="" onerror="this.remove()"><span class="han">玄越</span><span>${t('title')}</span></div>
-    <div class="who"><b>${esc(S.name)}</b><small style="color:${HV.CLASSES[S.cls].color}">${HV.CLASSES[S.cls].icon} ${HV.nm(HV.CLASSES[S.cls]).split('·')[0]}</small></div>
+    <div class="who"><b>${esc(S.name)}</b>${typeof titleTag === 'function' ? titleTag() : ''}<small style="color:${HV.CLASSES[S.cls].color}">${HV.CLASSES[S.cls].icon} ${HV.nm(HV.CLASSES[S.cls]).split('·')[0]}</small></div>
     <button class="ver" id="verBtn" title="${t('changelog')}">v${HV.VERSION}</button>
     <button class="heart" id="supBtn" title="${t('support')}">♥</button>
     <div class="lang-sw">${langButtons()}</div>`;
@@ -312,6 +312,7 @@ function missingFiles() {
     // v2.2.1: các phần giao diện (typeof an toàn với tên chưa khai báo)
     // file cũ chưa cập nhật (thiếu tính năng mới) cũng báo luôn
     'core.js': (C.FV || 0) >= 3, 'qol.js': ((HV.FV || {})['qol.js'] || 0) >= 3,
+    'thanhtuu.js': HV.Ach, 'thaico.js': HV.ThaiCo, 'ui-ach.js': typeof achHtml === 'function', 'tongmon.js': HV.Tong, 'vangioi.js': HV.VanGioi, 'ui-tong.js': typeof viewSect === 'function',
     'ui-cult.js': typeof viewCult === 'function', 'ui-trib.js': typeof openTrib === 'function', 'ui-hunt.js': typeof viewHunt === 'function', 'ui-fight.js': typeof openBossFight === 'function',
     'ui-char.js': typeof viewChar === 'function', 'ui-beast.js': typeof viewBeast === 'function', 'ui-world.js': typeof viewWorld === 'function' };
   return Object.keys(need).filter((k) => !need[k]).map((k) => 'js/' + k);
@@ -422,6 +423,7 @@ function val(key) {
     case 'skglobal': { const n = C.totalSkillLevels(S); return t('skill_global', { n, p: (n * 0.01).toFixed(2) }); }
     case 'pown': return S.pills[b] + (HV.PILLS[b].max ? '/' + HV.PILLS[b].max : '');
     case 'pcost': return fmt(C.pillCost(b, S.level));
+    case 'exSpecial': return '✦ ' + t('ex_special', { n: Math.max(1, HV.Events.SPECIAL_EVERY - (S.exN || 0)) });
     case 'tkcost': { const p = C.tukhiPlan(S, +b * 3600); return p.need ? ' · 💊' + p.need + (p.buy ? ' · 💎' + fmt(p.cost) : '') : ' · ✓'; }
     case 'forge': return HV.Equip.canForge(S, b);
     case 'canbuy': return S.stones >= C.pillCost(b, S.level) && !(HV.PILLS[b].max && S.pills[b] >= HV.PILLS[b].max);

@@ -69,14 +69,16 @@ function effPreview(rw) {
 function huntLiveHtml() {
   const F = S._hf;
   if (!S.hunt) return `<p class="muted">${t('hunt_desc')}</p>`;
-  if (!F) return `<p class="muted center">${t('hunt_idle')}</p>`;
-  const m = F.mob, E = F.E, P = F.P;
-  const col = m.el ? HV.WUXING[m.el].color : '#ccc';
-  return `<div class="hl"><div class="bicon" style="--c:${col}">${m.icon}</div><div class="hb">
+  const L = S._hlast;
+  if (!F && !L) return `<p class="muted center">${t('hunt_idle')}</p>`;
+  // v2.2.8: giữa hai con quái vẫn hiện con vừa diệt (trước đây người mạnh diệt quá nhanh nên chỉ thấy "Đang tìm con mồi…")
+  const m = F ? F.mob : L.mob, E = F ? F.E : { hp: 0, max: 1 }, P = F ? F.P : { hp: L.ph, max: 1, el: L.el };
+  const col = m.el && HV.WUXING[m.el] ? HV.WUXING[m.el].color : '#ccc';
+  return `<div class="hl ${F ? '' : 'done'}"><div class="bicon" style="--c:${col}">${m.icon}</div><div class="hb">
     <div class="row between"><b>${HV.nm(m)}${m.tier === 'elite' ? ` <span class="tier-tag" style="--c:#9fe3d0">${t('hunt_title') && HV.nm(HV.BOSS_TIER.elite)}</span>` : ''}</b>${elBadge(m.el)}</div>
     <div class="bar thin boss"><div class="fill" style="width:${(E.hp / E.max) * 100}%"></div></div>
     <div class="bar thin hp"><div class="fill" style="width:${(P.hp / P.max) * 100}%"></div></div>
-    ${matchup(P.el, m.el)}</div></div>`;
+    ${F ? matchup(P.el, m.el) : `<small class="muted">✓ ${t('hunt_killed')} · ${t('hunt_idle')} · ⚔ ${fmt(S.hk || 0)}</small>`}</div></div>`;
 }
 function viewHunt() {
   const pool = HV.MOBS[S.loc] || HV.MOBS.bacbo;

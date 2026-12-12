@@ -4,7 +4,7 @@
  * Ấp trứng (thời gian thật) → nở ra Ma Thú: độ hiếm NGẪU NHIÊN, chỉ biết khi nở.
  *   ✨ Dị Sắc 1/4096: chỉ số ×1.5 + 1 đặc tính.  🦠 Ma Nhiễm 1/16384: mọi đặc tính ×2.
  * 99 giai (11 cấp bậc × 9 giai). Tên cấp bậc chưa đạt bị ẩn. Lên giai bằng KN (săn quái khi đang mang theo,
- * cho ăn 🟣 Yêu Đan); mỗi 9 giai phải Đột Phá Huyết Mạch (tốn vật liệu).
+ * cho ăn 🔴 Yêu Đan); mỗi 9 giai phải Đột Phá Huyết Mạch (tốn vật liệu).
  * Ma Thú quá mạnh so với cảnh giới chủ nhân sẽ PHẢN CHỦ: bỏ đánh hoặc cắn chủ.
  * Ma Thú giữ qua Trùng Sinh. Thêm loài: tự sinh từ HV.MOBS của mọi khu vực + boss khu vực.
  * ============================================================ */
@@ -92,7 +92,7 @@
     if (!m.stat) m.stat = { hatched: 0, shiny: 0, virus: 0 };
     if (typeof s.mats.yd !== 'number') s.mats.yd = 0;
   });
-  HV.MATS.yd = { icon: '🟣', vi: 'Yêu Đan', en: 'Demon Core', dVi: 'Rơi khi săn yêu thú; phóng sinh Ma Thú cũng nhận được. Cho Ma Thú ăn để lên giai.', dEn: 'Dropped while hunting, or by releasing beasts. Feed beasts to raise their grade.' };
+  HV.MATS.yd = { icon: '🔴', vi: 'Yêu Đan', en: 'Demon Core', dVi: 'Rơi khi săn yêu thú; phóng sinh Ma Thú cũng nhận được. Cho Ma Thú ăn để lên giai.', dEn: 'Dropped while hunting, or by releasing beasts. Feed beasts to raise their grade.' };
   HV.MATS.yd.src = [['Săn yêu thú (Tinh Anh nhiều hơn, bản đồ cao nhiều hơn)', 'Hunting (more from elites and higher maps)'], ['Phóng sinh Ma Thú', 'Releasing beasts'],
     ['Đấu Trường Ma Thú', 'Beast Arena'], ['Vạn Lý Hành: boss Thần Thoại, Thần Thú Du Hành, Viễn Chinh', 'The Long Journey: Myth bosses, Wandering Myths, Expeditions'], ['Nhặt trứng khi túi trứng đã đầy', 'Finding an egg while the egg bag is full']];
   HV.MAT_IDS = Object.keys(HV.MATS);

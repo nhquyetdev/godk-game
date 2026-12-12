@@ -55,7 +55,7 @@ function mtDetail(b) {
   const bl = Math.max(M.breedLeft(b), mate ? M.breedLeft(mate) : 0);
   return `<div class="mtd"><div class="row"><div class="kbi big">${mtPortrait(b, 110)}</div><div><h3>${mtName(b)}</h3><small>${mtRar(b.r)} · ${elBadge(sp.el)} · ${HV.nm(HV.Map.region(sp.region) || {})}</small>
     <small>${M.gradeLabel(b.g, HV.lang)} (${b.g}/${HV.MT_MAXG})</small></div></div>
-    <div class="bar"><i style="width:${Math.min(100, (b.xp / need) * 100)}%"></i></div><small class="muted mtxp">${b.g >= HV.MT_MAXG ? t('eq_max') : t('mt_xp', { a: fmt(b.xp), b: fmt(need) })} · 🟣 ${fmt(S.mats.yd || 0)}</small> <span class="chip tap" data-matinfo="yd">📖</span>
+    <div class="bar"><i style="width:${Math.min(100, (b.xp / need) * 100)}%"></i></div><small class="muted mtxp">${b.g >= HV.MT_MAXG ? t('eq_max') : t('mt_xp', { a: fmt(b.xp), b: fmt(need) })} · 🔴 ${fmt(S.mats.yd || 0)}</small> <span class="chip tap" data-matinfo="yd">📖</span>
     <small>${t('mt_power', { p: pw })} · ${t('mt_eff', { g: M.effG(b), c: M.ctrlCap(S) })}</small>
     ${dis ? `<small class="bad-t">⚠ ${t('mt_disobey_desc', { p: Math.round(dis * 100) })}</small>` : `<small class="good-t">✓ ${t('mt_obey')}</small>`}
     <small class="muted">🐎 ${t('mt_mount_eff', { p: Math.round((1 + Math.min(0.8, (0.1 + 0.006 * b.g) * Math.sqrt(HV.MT_RARITY[b.r].m) * (b.sh ? 1.2 : 1))) * 100 - 100) })}</small>
@@ -65,13 +65,13 @@ function mtDetail(b) {
     <div class="lbl">💞 ${t('mt_breed')}</div>
     ${b.g < M.BREED_G ? `<small class="muted">${t('mt_breed_need', { g: M.BREED_G })}</small>` : !mates.length ? `<small class="muted">${t('mt_breed_nomate')}</small>` :
       `<div class="row wrap"><select class="input sm" id="mtMate">${mates.map((x) => `<option value="${x.id}" ${mate && x.id === mate.id ? 'selected' : ''}>${esc(mtName(x).replace(/<[^>]+>/g, ''))} · G${x.g}</option>`).join('')}</select>
-      <button class="btn jade sm" data-mtbreed="${b.id}" ${M.canBreed(S, b.id, mate.id) ? '' : 'disabled'}>💞 ${bl > 0 ? fmtTime(bl) : '🟣 ' + fmt(M.breedCost(b, mate).yd)}</button></div><small class="muted">${t('mt_breed_desc')}</small>`}
+      <button class="btn jade sm" data-mtbreed="${b.id}" ${M.canBreed(S, b.id, mate.id) ? '' : 'disabled'}>💞 ${bl > 0 ? fmtTime(bl) : '🔴 ' + fmt(M.breedCost(b, mate).yd)}</button></div><small class="muted">${t('mt_breed_desc')}</small>`}
     <div class="row wrap">
       <button class="btn gold sm" data-mtact="${b.id}">${S.mt.act.includes(b.id) ? t('mt_unset') : t('mt_set')}</button>
       <button class="btn sm" data-mtmount="${b.id}">🐎 ${S.mt.mount === b.id ? t('mt_dismount') : t('mt_mount')}</button>
-      <button class="btn sm" data-mtfeed="${b.id}" data-n="1" ${wall || b.g >= HV.MT_MAXG || !(S.mats.yd > 0) ? 'disabled' : ''}>🟣 ×1</button>
-      <button class="btn sm" data-mtfeed="${b.id}" data-n="10" ${wall || b.g >= HV.MT_MAXG || !(S.mats.yd > 0) ? 'disabled' : ''}>🟣 ×10</button>
-      <button class="btn jade sm" data-mtfeedmax="${b.id}" ${wall || b.g >= HV.MT_MAXG || !(S.mats.yd > 0) ? 'disabled' : ''}>🟣 ${t('q_feedmax')}</button>
+      <button class="btn sm" data-mtfeed="${b.id}" data-n="1" ${wall || b.g >= HV.MT_MAXG || !(S.mats.yd > 0) ? 'disabled' : ''}>🔴 ×1</button>
+      <button class="btn sm" data-mtfeed="${b.id}" data-n="10" ${wall || b.g >= HV.MT_MAXG || !(S.mats.yd > 0) ? 'disabled' : ''}>🔴 ×10</button>
+      <button class="btn jade sm" data-mtfeedmax="${b.id}" ${wall || b.g >= HV.MT_MAXG || !(S.mats.yd > 0) ? 'disabled' : ''}>🔴 ${t('q_feedmax')}</button>
       <button class="btn ghost sm" data-mtlock="${b.id}">${b.lock ? '🔓' : '🔒'}</button>
       <button class="btn danger sm" data-mtrel="${b.id}" ${b.lock ? 'disabled' : ''}>${t('mt_release')}</button>
     </div>
@@ -101,9 +101,11 @@ function vlHuntHtml() {
 function vlExpHtml() {
   const V = HV.VanLy; if (!V || !V.open(S)) return '';
   const M = MT(), pets = S.mt.list.filter((b) => !S.mt.act.includes(b.id) && S.mt.mount !== b.id && !V.away(S, b.id)).sort((a, b) => M.power(b) - M.power(a));
-  const regs = V.openRegs(S), full = S.vl.exp.length >= V.slots(S);
+  const regs = (V.expRegs || V.openRegs)(S), full = S.vl.exp.length >= V.slots(S);
   return `<div class="panel vlexp"><div class="row between"><h3>🧭 ${t('vl_exp_t')}</h3><span class="chip">${S.vl.exp.length}/${V.slots(S)}</span></div>
     <small class="muted">${t('vl_exp_desc')}</small>
+    ${S.vl.exp.some((e) => V.left(e) <= 0) ? `<div class="row wrap"><button class="btn gold xs" data-vlall="0">${t('vl_exp_all')}</button><button class="btn jade xs" data-vlall="1">${t('vl_exp_again')}</button></div>` : ''}
+    <label class="check"><input type="checkbox" id="vlAuto" ${S.qol.expAuto ? 'checked' : ''}> ${t('vl_exp_auto')}</label>
     ${S.vl.exp.map((e, i) => { const b = M.byId(S, e.pid), lf = V.left(e); return `<div class="row between egg"><span>${b ? mtName(b) : '?'} → ${HV.nm(HV.Map.region(e.reg) || {})} (${e.h}h)</span>${lf > 0 ? `<small class="muted">⏳ ${fmtTime(lf)}</small>` : `<button class="btn gold xs" data-vlclaim="${i}">${t('vl_exp_claim')}</button>`}</div>`; }).join('')}
     ${!full && pets.length ? `<div class="row wrap herdtools"><select class="input sm" id="vlPet">${pets.slice(0, 60).map((b) => `<option value="${b.id}">${esc(mtName(b))} · ${M.gradeLabel(b.g, HV.lang)}</option>`).join('')}</select>
       <select class="input sm" id="vlReg">${regs.map((r) => `<option value="${r.id}">${esc(HV.nm(r))}</option>`).join('')}</select>
@@ -116,7 +118,7 @@ function todayHtml() {
   if (HV.Arena && S.mt && S.mt.list.length) { HV.Arena.refreshDay(S); R('⚔', t('today_arena', { n: S.ar.left, m: HV.Arena.DAILY }), S.ar.left > 0, 'beast'); }
   if (HV.Hell && HV.Hell.open(S)) { const cd = HV.Hell.cdLeft(S); R('🔥', cd > 0 ? t('today_hell_cd', { t: fmtTime(cd) }) : t('today_hell_ok'), cd <= 0, 'hunt'); }
   if (HV.QoL && HV.Tower.open(S) && (S.towerBest || 0) > 0) { const cd = HV.QoL.sweepLeft(S); R('🧹', cd > 0 ? t('today_sweep_cd', { t: fmtTime(cd) }) : t('today_sweep_ok'), cd <= 0, 'hunt'); }
-  if (HV.VanLy && HV.VanLy.open(S)) { const w = HV.VanLy.curW(S); if (w) R('🏮', t('today_myth', { n: HV.nm(w), r: HV.nm(HV.Map.region(S.vl.w.region)), t: fmtTime((S.vl.w.until - now) / 1000) }), true, 'hunt'); const xr = S.vl.exp.filter((e) => HV.VanLy.left(e) <= 0).length; if (S.vl.exp.length) R('🧭', t('today_exp', { a: S.vl.exp.length, b: HV.VanLy.slots(S) }) + (xr ? ' · ' + t('today_claim', { n: xr }) : ''), xr > 0, 'beast'); }
+  if (HV.VanLy && HV.VanLy.open(S)) { const w = HV.VanLy.curW(S); if (w) R('🏮', t('today_myth', { n: HV.nm(w), r: HV.nm(HV.Map.region(S.vl.w.region)), t: fmtTime((S.vl.w.until - now) / 1000) }), true, 'hunt'); if (HV.VanGioi && HV.VanGioi.open(S)) { const w2 = HV.VanGioi.curW(S); if (w2) R('🌍', t('today_myth', { n: HV.nm(w2), r: HV.nm(HV.Map.region(S.wd.w.region)), t: fmtTime((S.wd.w.until - now) / 1000) }), true, 'hunt'); } const xr = S.vl.exp.filter((e) => HV.VanLy.left(e) <= 0).length; if (S.vl.exp.length) R('🧭', t('today_exp', { a: S.vl.exp.length, b: HV.VanLy.slots(S) }) + (xr ? ' · ' + t('today_claim', { n: xr }) : ''), xr > 0, 'beast'); }
   if (HV.YeuTo && HV.YeuTo.open(S)) { const av = HV.YeuTo.LIST.filter((b) => HV.YeuTo.unlocked(S, b) && HV.Combat.respawnLeft(S, b) <= 0).length; R('☠', t('today_yt', { n: av }), av > 0, 'hunt'); }
   if (S.mt) {
     const nx = S.mt.inc.length ? Math.min(...S.mt.inc.map((x) => x.end)) : 0;
@@ -167,7 +169,7 @@ function arenaFight(o) {
     }
     if (k < L.length) return requestAnimationFrame(tick);
     const R2 = HV.Arena.rankOf(S.ar.rating);
-    $('#arRes').innerHTML = `<div class="trib-res ${r.res.win ? 'ok' : 'fail'}"><h3>${r.res.win ? t('ar_win') : t('ar_lose')}</h3><p>${t('ar_delta', { d: (r.delta >= 0 ? '+' : '') + r.delta, r: S.ar.rating })} · 🟣 +${r.yd}</p>
+    $('#arRes').innerHTML = `<div class="trib-res ${r.res.win ? 'ok' : 'fail'}"><h3>${r.res.win ? t('ar_win') : t('ar_lose')}</h3><p>${t('ar_delta', { d: (r.delta >= 0 ? '+' : '') + r.delta, r: S.ar.rating })} · 🔴 +${r.yd}</p>
       ${r.gifts.map((g) => `<p class="gold-t">${g.icon} ${t('ar_rankup', { n: HV.nm(g) })}</p>`).join('')}<small class="muted">${HV.nm(R2)}</small><div class="row center-row"><button class="btn gold" id="arClose">${t('close')}</button></div></div>`;
     $('#arClose').onclick = () => { closeModal(); renderTab(); };
   };
@@ -188,7 +190,7 @@ function viewBeast() {
   return `<section class="beast">
     <div class="panel"><div class="row between"><h3>🐲 ${t('mt_title')}</h3><span class="chip gold">${t('mt_cap', { c: M.ctrlCap(S) })}</span></div>
       <small class="muted">${t('mt_desc', { n: M.actSlots(S) })}</small>
-      <small>🟣 ${t('mt_yd')}: <b>${fmt(S.mats.yd || 0)}</b> · ${t('mt_stat', { a: S.mt.stat.hatched, b: S.mt.stat.shiny, c: S.mt.stat.virus })}</small></div>
+      <button class="btn jade xs" id="mtFeedTeam">🍖 ${t('mt_feedteam')}</button> <small>🔴 ${t('mt_yd')}: <b>${fmt(S.mats.yd || 0)}</b> · ${t('mt_stat', { a: S.mt.stat.hatched, b: S.mt.stat.shiny, c: S.mt.stat.virus })}</small></div>
     ${arenaHtml()}
     ${vlExpHtml()}
     <div class="panel"><h3>🐎 ${t('mt_mount_t')}</h3>${M.mount(S) ? `<div class="kbgrid">${mtCard(M.mount(S))}</div><small class="${M.huntSpeed(S) > 1 ? 'good-t' : 'bad-t'}">${M.huntSpeed(S) > 1 ? t('mt_hunt_speed', { p: Math.round((M.huntSpeed(S) - 1) * 100) }) : t('mt_mount_dis')}</small>` : `<p class="muted">${t('mt_mount_none')}</p>`}</div>
@@ -209,17 +211,20 @@ function wireBeast() {
   const v = $('#view');
   v.onclick = async (e) => {
     const h = e.target.closest('[data-mthatch]'); if (h && !h.disabled) { MT().startHatch(S, +h.dataset.mthatch); saveLocal(); return renderTab(); }
-    const fm = e.target.closest('[data-mtfeedmax]'); if (fm && !fm.disabled) { const n = HV.QoL.feedMax(S, +fm.dataset.mtfeedmax); toast('🟣 −' + fmt(n), 'jade'); saveLocal(); return renderTab(); }
+    const fm = e.target.closest('[data-mtfeedmax]'); if (fm && !fm.disabled) { const n = HV.QoL.feedMax(S, +fm.dataset.mtfeedmax); toast('🔴 −' + fmt(n), 'jade'); saveLocal(); return renderTab(); }
     if (e.target.closest('#qHatchAll')) { HV.QoL.hatchAll(S); saveLocal(); return renderTab(); }
     if (e.target.closest('#mtRelBatch')) { const r = +$('#mtRelR').value, n = S.mt.list.filter((b) => !b.lock && b.r <= r && !S.mt.act.includes(b.id) && S.mt.mount !== b.id && !HV.VanLy.away(S, b.id)).length; if (!n) return toast(t('q_release_none'), 'warn'); if (!(await confirmBox(t('q_release_confirm', { n })))) return; const o = HV.QoL.releaseBatch(S, r); toast(t('q_released', { n: o.n, y: fmt(o.yd) }), 'jade'); saveLocal(); return renderTab(); }
     const mo = e.target.closest('[data-mtmount]'); if (mo) { MT().setMount(S, +mo.dataset.mtmount); saveLocal(); return renderTab(); }
     const af = e.target.closest('[data-arfight]'); if (af && !af.disabled) { const o = arOpps.find((x) => String(x.id) === af.dataset.arfight); if (o) arenaFight(o); return; }
     if (e.target.closest('#arOnline')) { arLoadOnline(); return; }
     const xc = e.target.closest('[data-vlclaim]'); if (xc && !xc.disabled) { const o = HV.VanLy.claim(S, +xc.dataset.vlclaim); if (o) toast(t('vl_exp_back', { yd: fmt(o.yd), th: o.th, dh: o.dh }) + (o.egg ? ' · 🥚' : '') + (o.kb ? ' · ✦' : ''), 'gold'); saveLocal(); return renderTab(); }
+    const va = e.target.closest('[data-vlall]'); if (va) { const r = HV.VanLy.claimAll(S, va.dataset.vlall === '1'); toast(t('vl_exp_allres', { n: r.n, yd: fmt(r.yd), b: r.back }) + (r.egg ? ' · 🥚' + r.egg : '') + (r.kb ? ' · ✦' : ''), 'gold'); saveLocal(); return renderTab(); }
+    if (e.target.closest('#vlAuto')) { S.qol.expAuto = e.target.closest('#vlAuto').checked; saveLocal(); return; }
+    if (e.target.closest('#mtFeedTeam')) { const n = HV.QoL.feedTeam(S); toast(n ? t('mt_feedteam_ok', { n: fmt(n) }) : t('not_enough'), n ? 'jade' : 'warn'); saveLocal(); return renderTab(); }
     if (e.target.closest('#vlSend')) { const ok = HV.VanLy.send(S, +$('#vlPet').value, $('#vlReg').value, +$('#vlH').value); toast(ok ? t('vl_exp_sent') : t('vl_exp_cant'), ok ? 'jade' : 'warn'); saveLocal(); return renderTab(); }
     const a = e.target.closest('[data-mtact]'); if (a) { MT().setActive(S, +a.dataset.mtact); saveLocal(); return renderTab(); }
     const l = e.target.closest('[data-mtlock]'); if (l) { const b = MT().byId(S, +l.dataset.mtlock); b.lock = !b.lock; saveLocal(); return renderTab(); }
-    const r = e.target.closest('[data-mtrel]'); if (r && !r.disabled) { if (!(await confirmBox(t('mt_release_confirm')))) return; const g = MT().release(S, +r.dataset.mtrel); mtSel = null; toast('🟣 +' + fmt(g), 'jade'); saveLocal(); return renderTab(); }
+    const r = e.target.closest('[data-mtrel]'); if (r && !r.disabled) { if (!(await confirmBox(t('mt_release_confirm')))) return; const g = MT().release(S, +r.dataset.mtrel); mtSel = null; toast('🔴 +' + fmt(g), 'jade'); saveLocal(); return renderTab(); }
     const bk = e.target.closest('[data-mtbreak]'); if (bk && !bk.disabled) { if (MT().breakBlood(S, +bk.dataset.mtbreak)) toast(t('mt_blood_ok'), 'gold'); saveLocal(); return renderTab(); }
     const br = e.target.closest('[data-mtbreed]'); if (br && !br.disabled) { const m = +$('#mtMate').value; if (MT().breed(S, +br.dataset.mtbreed, m)) toast(t('mt_breed_ok'), 'gold'); saveLocal(); return renderTab(); }
     const c = e.target.closest('[data-mt]'); if (c) { mtSel = +c.dataset.mt; renderTab(); const d = $('#mtDetail'); d && d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
@@ -235,7 +240,7 @@ function wireBeast() {
     if (bst.g !== g0 || MT().atWall(bst)) { setTimeout(renderTab, 0); return false; }
     const need = MT().xpNeed(bst.g); const bar = $('.mtd .bar i'), tx = $('.mtd .mtxp');
     if (bar) bar.style.width = Math.min(100, (bst.xp / need) * 100) + '%';
-    if (tx) tx.textContent = t('mt_xp', { a: fmt(bst.xp), b: fmt(need) }) + ' · 🟣 ' + fmt(S.mats.yd);
+    if (tx) tx.textContent = t('mt_xp', { a: fmt(bst.xp), b: fmt(need) }) + ' · 🔴 ' + fmt(S.mats.yd);
     return true;
   }));
 }

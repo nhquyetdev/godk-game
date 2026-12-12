@@ -11,6 +11,11 @@
  *   injury: N → thụ thương N giây        sxp: N    → +N kinh nghiệm mọi công pháp class hiện tại
  *   perm: {hp|atk|def|spd|spi|cult|bt: x} → cơ duyên vĩnh viễn (mất khi trùng sinh)
  * Lựa chọn có thể có cost: { stones: N giây }.
+ * v2.2.9:
+ *   tuvi N    → ít nhất N/900 một cấp (để cuối game vẫn có ý nghĩa), đầu game vẫn là N giây tu luyện
+ *   mats: {tt|th|dh|hd|yd: n}   egg: {n, min}   kb: tỉ lệ Kỳ Bảo   dqP: +x Đạo Quả hiện có   tukhiT: +N giây Tụ Khí
+ *   maxRealm  → sự kiện chỉ xuất hiện tới cảnh giới này (sự kiện "nhỏ" nhường chỗ cho sự kiện mới khi mạnh lên)
+ *   special   → Đại Cơ Duyên: hiếm; chắc chắn gặp ở lần Thám Hiểm thứ 10 liên tiếp không gặp
  * ============================================================ */
 (function (G) {
   const HV = (G.HV = G.HV || {});
@@ -19,10 +24,10 @@
 
   HV.EVENTS = [
     /* ======== Chung ======== */
-    { id: 'tide', where: 'any', w: 10, kind: 'auto', vi: 'Linh khí triều dâng', en: 'Spirit Qi Tide',
+    { id: 'tide', where: 'any', maxRealm: 34, w: 10, kind: 'auto', vi: 'Linh khí triều dâng', en: 'Spirit Qi Tide',
       dVi: 'Linh khí trời đất bỗng dâng trào quanh nơi bạn ngồi thiền.', dEn: 'The qi of heaven and earth suddenly surges around you.',
       out: [o(1, { tuvi: 60 }, 'Bạn hấp thu trọn vẹn.', 'You absorb it all.')] },
-    { id: 'vein', where: 'any', w: 8, kind: 'auto', vi: 'Mạch linh thạch nhỏ', en: 'Small Spirit Stone Vein',
+    { id: 'vein', where: 'any', maxRealm: 34, w: 8, kind: 'auto', vi: 'Mạch linh thạch nhỏ', en: 'Small Spirit Stone Vein',
       dVi: 'Dưới chân lộ ra một mạch linh thạch.', dEn: 'A vein of spirit stones is exposed beneath your feet.',
       out: [o(1, { stones: 120 }, 'Bạn đào được kha khá linh thạch.', 'You dig out a good haul.')] },
     { id: 'rain', where: 'any', w: 6, kind: 'auto', vi: 'Linh vũ', en: 'Spirit Rain',
@@ -31,19 +36,19 @@
     { id: 'moon', where: 'any', w: 6, kind: 'auto', vi: 'Ngộ đạo dưới trăng', en: 'Moonlit Insight',
       dVi: 'Ánh trăng chiếu xuống, bạn chợt hiểu thêm công pháp.', dEn: 'Under the moonlight, your art suddenly becomes clearer.',
       out: [o(1, { sxp: 25 }, 'Công pháp tinh tiến.', 'Your arts improve.')] },
-    { id: 'peer', where: 'any', w: 5, kind: 'auto', vi: 'Đạo hữu luận đạo', en: 'Dao Discussion',
+    { id: 'peer', where: 'any', maxRealm: 34, w: 5, kind: 'auto', vi: 'Đạo hữu luận đạo', en: 'Dao Discussion',
       dVi: 'Một tán tu ghé qua, hai người luận đạo suốt đêm.', dEn: 'A wandering cultivator stops by; you debate the Dao all night.',
       out: [o(2, { sxp: 15, tuvi: 30 }, 'Đôi bên cùng tiến bộ.', 'Both of you improve.'), o(1, { sxp: 40 }, 'Một câu nói của hắn khai mở cho bạn.', 'One of his words opens your mind.')] },
     { id: 'demon', where: 'any', minRealm: 3, w: 4, kind: 'auto', vi: 'Tâm ma quấy nhiễu', en: 'Heart Demon Stirs',
       dVi: 'Tạp niệm nổi lên giữa lúc tu luyện.', dEn: 'Stray thoughts rise in the middle of cultivation.',
       out: [o(2, { loseT: 0.1 }, 'Chân khí rối loạn, tổn thất chút tu vi.', 'Your qi is disturbed; you lose some cultivation.'), o(1, { sxp: 20 }, 'Bạn trấn áp được tâm ma, đạo tâm càng vững.', 'You suppress it and your Dao heart grows firmer.')] },
-    { id: 'merchant', where: 'any', w: 6, kind: 'choice', vi: 'Tán tu bán đan', en: 'Wandering Pill Seller',
+    { id: 'merchant', where: 'any', maxRealm: 34, w: 6, kind: 'choice', vi: 'Tán tu bán đan', en: 'Wandering Pill Seller',
       dVi: 'Một lão tán tu mời bạn mua Tụ Khí Đan giá rẻ.', dEn: 'An old wanderer offers you cheap Qi Gathering Pills.',
       ch: [
         { vi: 'Mua 2 viên', en: 'Buy 2', cost: { stones: 90 }, out: [o(4, { pill: { tukhi: 2 } }, 'Đan thật, giá hời!', 'Real pills, great deal!'), o(1, {}, 'Đan giả… bị lừa rồi.', 'Fake pills… you were scammed.')] },
         { vi: 'Bỏ đi', en: 'Walk away', out: [o(1, {}, 'Bạn tiếp tục tu luyện.', 'You return to cultivation.')] },
       ] },
-    { id: 'beast', where: 'any', w: 7, kind: 'choice', vi: 'Yêu thú tập kích', en: 'Demon Beast Attack',
+    { id: 'beast', where: 'any', maxRealm: 34, w: 7, kind: 'choice', vi: 'Yêu thú tập kích', en: 'Demon Beast Attack',
       dVi: 'Một con yêu thú lao ra từ bụi rậm!', dEn: 'A demon beast bursts out of the bushes!',
       ch: [
         { vi: 'Chiến đấu', en: 'Fight', out: [o(3, { stones: 200, sxp: 15 }, 'Bạn hạ được yêu thú, thu yêu đan.', 'You slay it and take its core.'), o(2, { injury: 60 }, 'Yêu thú quá mạnh, bạn bị thương.', 'It is too strong; you are wounded.')] },
@@ -226,14 +231,17 @@
 
   function eligible(state, e) {
     if ((e.minRealm || 0) > realmNow(state)) return false;
+    if (e.maxRealm != null && realmNow(state) > e.maxRealm) return false;
     if (e.where === 'any') return true;
     if (typeof e.where === 'string' && e.where.startsWith('spot:')) return state.spot === e.where.slice(5);
     return e.where.includes(state.loc);
   }
-  function pick(state) {
-    const list = HV.EVENTS.filter((e) => eligible(state, e));
-    // sự kiện địa phương được ưu tiên ×2
-    const wt = (e) => e.w * (e.where === 'any' ? 1 : 2);
+  function pick(state, opt) {
+    opt = opt || {};
+    let list = HV.EVENTS.filter((e) => eligible(state, e));
+    if (opt.special) { const sp = list.filter((e) => e.special); if (sp.length) list = sp; }
+    // sự kiện địa phương được ưu tiên ×1.5 (v2.2.9: trước ×2, lấn át sự kiện theo giai đoạn)
+    const wt = (e) => e.w * (e.where === 'any' ? 1 : 1.5) * (opt.explore && e.kind === 'choice' ? 1.5 : 1); // Thám Hiểm: nhiều lựa chọn hơn
     let x = Math.random() * list.reduce((s, e) => s + wt(e), 0);
     for (const e of list) { x -= wt(e); if (x <= 0) return e; }
     return list[0];
@@ -251,7 +259,7 @@
   function apply(state, eff) {
     const r = [];
     const rate = C.cultRate(state), srate = C.stoneRate(state);
-    if (eff.tuvi) { const g = rate * eff.tuvi; C.addTuvi(state, g); r.push({ k: 'tuvi', v: g }); }
+    if (eff.tuvi) { const g = Math.max(rate * eff.tuvi, (C.tuviNeed(state.level) * eff.tuvi) / 900); C.addTuvi(state, g); r.push({ k: 'tuvi', v: g }); }
     if (eff.stones) { const g = srate * eff.stones; state.stones += g; r.push({ k: 'stones', v: g }); }
     if (eff.loseT) { const g = state.tuvi * eff.loseT; state.tuvi -= g; r.push({ k: 'loseT', v: g }); }
     if (eff.loseS) { const g = state.stones * eff.loseS; state.stones -= g; r.push({ k: 'loseS', v: g }); }
@@ -266,6 +274,11 @@
       C.classSkills(state.cls).forEach((id) => C.addSkillXp(state, id, eff.sxp));
       r.push({ k: 'sxp', v: eff.sxp });
     }
+    if (eff.mats && HV.Equip) for (const k in eff.mats) { HV.Equip.addMat(state, k, eff.mats[k]); r.push({ k: 'mat', id: k, v: eff.mats[k] }); }
+    if (eff.egg && HV.MaThu) { let n = 0; for (let i = 0; i < (eff.egg.n || 1); i++) if (HV.MaThu.addEgg(state, { reg: state.loc, min: eff.egg.min || 1 })) n++; if (n) r.push({ k: 'egg', v: n, min: eff.egg.min || 1 }); }
+    if (eff.kb && HV.KyBao) { const got = HV.KyBao.roll(state, eff.kb, eff.kbB || 1, 'event'); r.push({ k: got ? 'kb' : 'kbMiss' }); }
+    if (eff.dqP && state.dq > 0) { const g = Math.floor(state.dq * eff.dqP); state.dq += g; r.push({ k: 'dq', v: g }); }
+    if (eff.tukhiT) { state.buff.tukhi = (state.buff.tukhi || 0) + eff.tukhiT; r.push({ k: 'tukhiT', v: eff.tukhiT }); }
     if (eff.mtEgg && HV.MaThu) for (let i = 0; i < eff.mtEgg; i++) HV.MaThu.addEgg(state, { reg: state.loc }); // v1.9
     if (eff.perm) for (const k in eff.perm) { state.perm[k] = (state.perm[k] || 0) + eff.perm[k]; r.push({ k: 'perm', id: k, v: eff.perm[k] }); }
     return r;
@@ -309,17 +322,19 @@
     const e = pick(state);
     if (!e) return;
     if (e.kind === 'auto') C.emit(state, 'event', resolve(state, e));
-    else { state.pend = { id: e.id, ttl: 120 }; C.emit(state, 'evPending', { id: e.id }); }
+    else { state.pend = { id: e.id, ttl: e.special ? 600 : 120 }; C.emit(state, 'evPending', { id: e.id }); }
   }
 
   // Thám hiểm (nút bấm): trả về sự kiện (auto đã giải quyết / choice chờ chọn)
-  const EXPLORE_CD = 45;
+  const EXPLORE_CD = 45, SPECIAL_EVERY = 10;
   function explore(state) {
     if (state.exCd > 0 || state.trib || state.pend) return null;
     state.exCd = EXPLORE_CD;
-    const e = pick(state);
+    state.exN = (state.exN || 0) + 1;
+    const e = pick(state, { explore: true, special: state.exN >= SPECIAL_EVERY });
+    if (e.special) state.exN = 0;
     if (e.kind === 'auto') return { auto: resolve(state, e) };
-    state.pend = { id: e.id, ttl: 120 };
+    state.pend = { id: e.id, ttl: e.special ? 600 : 120 }; // Đại Cơ Duyên chờ 10 phút
     return { pending: e };
   }
   function choose(state, ci) {
@@ -345,11 +360,109 @@
     if (!s.evLog) s.evLog = [];
     if (s.evT == null) s.evT = 40;
     if (s.exCd == null) s.exCd = 0;
+    if (s.exN == null) s.exN = 0;
     if (s.pend === undefined) s.pend = null;
     if (s.buff.cd == null) s.buff.cd = 0;
   });
   HV.ON_REBIRTH.push((s) => { s.perm = {}; s.pend = null; s.buff.cd = 0; s.evT = 40; });
 
   function register(list) { list.forEach((e) => { HV.EVENTS.push(e); EV_BY_ID[e.id] = e; }); }
-  HV.Events = { register, apply, permEff, byId: (id) => EV_BY_ID[id], eligible, explore, choose, resolve, canPay, costOf, EXPLORE_CD };
+  HV.Events = { register, apply, permEff, byId: (id) => EV_BY_ID[id], eligible, explore, choose, resolve, canPay, costOf, EXPLORE_CD, SPECIAL_EVERY };
+
+  /* ================= v2.2.9: CƠ DUYÊN THEO GIAI ĐOẠN =================
+   * Giữa game (cảnh giới 25–64) và cuối game (65+) có bộ sự kiện riêng; sự kiện "nhỏ" đầu game tự ẩn sau cảnh giới 34.
+   * Phần thưởng dùng tài nguyên của giai đoạn đó: Đế Hồn, Hỗn Độn Thạch, trứng hiếm, Kỳ Bảo, Đạo Quả, Tụ Khí.
+   * Đại Cơ Duyên (special): hiếm khi tự gặp; Thám Hiểm 10 lần liên tiếp không gặp thì lần thứ 10 chắc chắn gặp. */
+  const MID = 25, LATE = 65;
+  register([
+    /* ---- giữa game ---- */
+    { id: 'm_daovan', where: 'any', minRealm: MID, maxRealm: LATE - 1, w: 9, kind: 'auto', vi: 'Đạo vận giáng lâm', en: 'Dao Rhyme Descends',
+      dVi: 'Đạo vận vô hình phủ xuống, mọi tạp niệm tan biến.', dEn: 'An unseen rhyme of the Dao settles over you and every stray thought fades.',
+      out: [o(1, { tuvi: 240, buff: 300 }, 'Tu vi tăng vọt, tu luyện ×1.5 trong 5 phút.', 'Your cultivation surges; ×1.5 for 5 minutes.')] },
+    { id: 'm_linhmach', where: 'any', minRealm: MID, maxRealm: LATE - 1, w: 7, kind: 'auto', vi: 'Linh mạch Vô Cực', en: 'Limitless Spirit Vein',
+      dVi: 'Một linh mạch sâu không thấy đáy lộ ra giữa hư không.', dEn: 'A bottomless spirit vein opens in the void.',
+      out: [o(2, { stones: 600, mats: { tt: 60 } }, 'Đào được linh thạch và Tinh Thiết.', 'You mine spirit stones and Spirit Iron.'), o(1, { stones: 900, mats: { th: 3 } }, 'Lõi mạch là Thánh Tinh!', 'The vein core is Holy Crystal!')] },
+    { id: 'm_tanhon', where: 'any', minRealm: MID, maxRealm: LATE - 1, w: 6, kind: 'choice', vi: 'Thiên ngoại tàn hồn', en: 'Stray Soul from Beyond',
+      dVi: 'Một tàn hồn cường giả trôi dạt, vẫn còn uy áp.', dEn: 'The stray soul of a fallen master drifts by, still radiating pressure.',
+      ch: [
+        { vi: 'Luyện hóa', en: 'Refine it', out: [o(3, { mats: { dh: 3 }, sxp: 40 }, 'Luyện hóa thành công, thu Đế Hồn.', 'Refined — you gain Emperor Souls.'), o(1, { injury: 120, loseT: 0.05 }, 'Tàn hồn phản phệ!', 'The soul lashes back!')] },
+        { vi: 'Phong ấn', en: 'Seal it', out: [o(1, { kb: 0.04, sxp: 20 }, 'Phong ấn vào một vật — biết đâu thành bảo vật.', 'You seal it into an object — it might become a treasure.')] },
+      ] },
+    { id: 'm_danlo', where: 'any', minRealm: MID, maxRealm: LATE - 1, w: 6, kind: 'choice', vi: 'Đan lô thượng cổ', en: 'Ancient Pill Furnace',
+      dVi: 'Một đan lô cổ vẫn còn hơi ấm, bên trong là dược liệu chưa luyện xong.', dEn: 'An ancient furnace is still warm, half-refined herbs inside.',
+      ch: [
+        { vi: 'Luyện Tụ Khí', en: 'Refine Qi pills', out: [o(1, { pill: { tukhi: 30 } }, 'Ra một lò 30 viên Tụ Khí Đan.', 'A batch of 30 Qi Gathering Pills.')] },
+        { vi: 'Luyện Phá Cảnh', en: 'Refine a Breaking pill', out: [o(2, { pill: { phacanh: 1 } }, 'Thành đan!', 'Success!'), o(1, { injury: 60 }, 'Nổ lò!', 'The furnace explodes!')] },
+      ] },
+    { id: 'm_thutrieu', where: 'any', minRealm: MID, maxRealm: LATE - 1, w: 6, kind: 'choice', vi: 'Thú triều', en: 'Beast Tide',
+      dVi: 'Yêu thú cả vùng kéo về như thủy triều.', dEn: 'Every beast in the region surges toward you like a tide.',
+      ch: [
+        { vi: 'Nghênh chiến', en: 'Stand and fight', out: [o(3, { mats: { yd: 60 }, egg: { n: 1, min: 2 }, sxp: 30 }, 'Đẩy lùi thú triều, nhặt được trứng và Yêu Đan.', 'You repel the tide and find an egg and Beast Cores.'), o(1, { injury: 150 }, 'Bị thú triều nhấn chìm.', 'The tide overwhelms you.')] },
+        { vi: 'Ẩn mình', en: 'Hide', out: [o(1, { mats: { yd: 15 } }, 'Nhặt được ít Yêu Đan rơi lại.', 'You pick up a few dropped Beast Cores.')] },
+      ] },
+    { id: 'm_tythi', where: 'any', minRealm: MID, maxRealm: LATE - 1, w: 5, kind: 'choice', vi: 'Đạo hữu tỷ thí', en: 'A Sparring Challenge',
+      dVi: 'Một tu sĩ cùng cảnh giới chặn đường xin tỷ thí.', dEn: 'A cultivator of your realm blocks the road and asks to spar.',
+      ch: [
+        { vi: 'Nhận lời', en: 'Accept', out: [o(3, { sxp: 120, tuvi: 120 }, 'Trận đấu thống khoái, công pháp tinh tiến.', 'A great bout — your arts improve.'), o(1, { injury: 90 }, 'Thua một chiêu, bị nội thương.', 'You lose by one move and are hurt.')] },
+        { vi: 'Từ chối', en: 'Decline', out: [o(1, {}, 'Hắn cười khẩy rồi bỏ đi.', 'He sneers and leaves.')] },
+      ] },
+
+    /* ---- cuối game ---- */
+    { id: 'l_khenut', where: 'any', minRealm: LATE, w: 7, kind: 'choice', vi: 'Khe nứt hỗn độn', en: 'Chaos Rift',
+      dVi: 'Không gian rạn ra, hỗn độn khí rỉ qua khe nứt.', dEn: 'Space cracks and chaos qi seeps through the rift.',
+      ch: [
+        { vi: 'Tiến vào', en: 'Step in', out: [o(3, { mats: { hd: 2, dh: 4 } }, 'Mang ra được Hỗn Độn Thạch.', 'You come back with Chaos Stones.'), o(1, { injury: 180, loseT: 0.05 }, 'Bị loạn lưu cuốn trôi.', 'The chaos currents sweep you away.')] },
+        { vi: 'Quan sát từ xa', en: 'Watch from afar', out: [o(1, { sxp: 60, tuvi: 120 }, 'Ngộ ra chút đạo lý hỗn độn.', 'You glimpse a truth of chaos.')] },
+      ] },
+    { id: 'l_thanhnhan', where: 'any', minRealm: LATE, w: 5, kind: 'choice', vi: 'Tàn niệm Thánh Nhân', en: 'A Sage\'s Lingering Will',
+      dVi: 'Một tia ý niệm của Thánh Nhân xưa còn vương lại giữa trời đất.', dEn: 'A trace of an ancient sage\'s will lingers between heaven and earth.',
+      ch: [
+        { vi: 'Lĩnh ngộ', en: 'Comprehend it', out: [o(2, { perm: { cult: 0.05, spi: 0.04 } }, 'Tu luyện +5%, thần thức +4% (tới lần trùng sinh).', 'Cultivation +5%, spirit +4% (until rebirth).'), o(1, { tuvi: 400 }, 'Chỉ hiểu được một phần, nhưng tu vi tăng mạnh.', 'You grasp only part, but your cultivation leaps.')] },
+        { vi: 'Bái tạ', en: 'Pay respects', out: [o(1, { sxp: 80 }, 'Đạo tâm vững thêm.', 'Your Dao heart grows firmer.')] },
+      ] },
+    { id: 'l_tinhha', where: 'any', minRealm: LATE, w: 7, kind: 'auto', vi: 'Tinh hà rơi', en: 'Falling Star River',
+      dVi: 'Một dải tinh hà rơi xuống gần nơi bạn ngồi.', dEn: 'A ribbon of stars falls near where you sit.',
+      out: [o(2, { stones: 1500, mats: { th: 6 } }, 'Thu được tinh thạch và Thánh Tinh.', 'You gather star stones and Holy Crystals.'), o(1, { stones: 1500, mats: { dh: 4 } }, 'Lõi sao hóa thành Đế Hồn.', 'The star core turns into Emperor Souls.')] },
+    { id: 'l_cothu', where: 'any', minRealm: LATE, w: 5, kind: 'choice', vi: 'Cổ thú thức tỉnh', en: 'An Ancient Beast Wakes',
+      dVi: 'Mặt đất nứt toác, một cổ thú ngủ vạn năm mở mắt.', dEn: 'The ground splits; a beast asleep for ten thousand years opens its eyes.',
+      ch: [
+        { vi: 'Thu phục', en: 'Tame it', out: [o(2, { egg: { n: 1, min: 3 }, mats: { yd: 120 } }, 'Nó để lại một quả trứng quý.', 'It leaves behind a precious egg.'), o(1, { injury: 200 }, 'Cổ thú nổi giận!', 'The beast rages!')] },
+        { vi: 'Lui đi', en: 'Back away', out: [o(1, { mats: { yd: 30 } }, 'Nhặt được Yêu Đan nó rũ ra.', 'You pick up Beast Cores it shed.')] },
+      ] },
+    { id: 'l_thoikhong', where: 'any', minRealm: LATE, w: 6, kind: 'auto', vi: 'Thời không loạn lưu', en: 'Time-Space Eddy',
+      dVi: 'Thời gian quanh bạn chảy chậm lại.', dEn: 'Time slows around you.',
+      out: [o(1, { tukhiT: 1800, tuvi: 200 }, 'Được thêm 30 phút Tụ Khí ×2.', 'You gain 30 minutes of Qi Gathering ×2.')] },
+    { id: 'l_thudao', where: 'any', minRealm: LATE, w: 4, kind: 'choice', vi: 'Thiên Đạo thử luyện', en: 'Trial of the Heavenly Dao',
+      dVi: 'Thiên Đạo hạ xuống một câu hỏi không lời.', dEn: 'The Heavenly Dao poses a wordless question.',
+      ch: [
+        { vi: 'Đối đáp', en: 'Answer', out: [o(2, { dqP: 0.01 }, 'Thiên Đạo gật đầu. Đạo Quả +1%.', 'The Dao nods. Dao Fruit +1%.'), o(1, { loseT: 0.1 }, 'Đáp sai, tu vi bị tước một phần.', 'Wrong — part of your cultivation is stripped away.')] },
+        { vi: 'Im lặng', en: 'Stay silent', out: [o(1, { sxp: 50 }, 'Im lặng cũng là một câu trả lời.', 'Silence is also an answer.')] },
+      ] },
+
+    /* ---- ĐẠI CƠ DUYÊN ---- */
+    { id: 's_hungvuong', special: true, where: 'any', maxRealm: MID - 1, w: 1, kind: 'choice', vi: '✦ Đại Cơ Duyên: Đền Hùng hiển linh', en: '✦ Great Fortune: The Hùng Shrine Awakens',
+      dVi: 'Mười tám đời Hùng Vương hiện bóng trên núi Nghĩa Lĩnh, nhìn xuống con cháu.', dEn: 'The eighteen Hùng Kings appear above Mount Nghĩa Lĩnh, watching their descendants.',
+      ch: [
+        { vi: 'Dâng hương', en: 'Offer incense', out: [o(1, { perm: { hp: 0.05, atk: 0.05, def: 0.05, cult: 0.05 }, tukhiT: 900 }, 'Tổ tiên phù hộ: mọi chỉ số +5%, tu luyện +5%, 15 phút Tụ Khí.', 'The ancestors bless you: stats +5%, cultivation +5%, 15 minutes of Qi Gathering.')] },
+        { vi: 'Xin bảo vật', en: 'Ask for a relic', out: [o(1, { kb: 0.5, pill: { phacanh: 2 } }, 'Tổ tiên ban vật.', 'The ancestors grant you something.')] },
+      ] },
+    { id: 's_aucodaochu', special: true, where: 'any', maxRealm: MID - 1, w: 1, kind: 'auto', vi: '✦ Đại Cơ Duyên: Bọc trăm trứng', en: '✦ Great Fortune: The Hundred-Egg Sac',
+      dVi: 'Ánh sáng từ truyền thuyết Âu Cơ chiếu xuống một bọc trứng cổ.', dEn: 'Light from the legend of Âu Cơ falls on an ancient sac of eggs.',
+      out: [o(1, { egg: { n: 3, min: 2 }, tuvi: 600 }, 'Nhận 3 trứng Ma Thú và một luồng tu vi lớn.', 'You receive 3 beast eggs and a great surge of cultivation.')] },
+    { id: 's_vocucdaotrang', special: true, where: 'any', minRealm: MID, maxRealm: LATE - 1, w: 1, kind: 'choice', vi: '✦ Đại Cơ Duyên: Vô Cực Đạo Tràng', en: '✦ Great Fortune: The Limitless Dao Hall',
+      dVi: 'Một đạo tràng trôi giữa hư không mở cửa cho người hữu duyên.', dEn: 'A Dao hall drifting in the void opens its doors to the fated.',
+      ch: [
+        { vi: 'Ngộ đạo', en: 'Meditate', out: [o(1, { perm: { cult: 0.08, bt: 0.03 }, tukhiT: 1800, sxp: 150 }, 'Tu luyện +8%, đột phá +3%, 30 phút Tụ Khí.', 'Cultivation +8%, breakthrough +3%, 30 minutes of Qi Gathering.')] },
+        { vi: 'Tìm bảo khố', en: 'Search the vault', out: [o(1, { kb: 0.6, kbB: 1.5, mats: { dh: 10, th: 10 } }, 'Bảo khố mở ra.', 'The vault opens.')] },
+      ] },
+    { id: 's_bancodicot', special: true, where: 'any', minRealm: LATE, w: 1, kind: 'choice', vi: '✦ Đại Cơ Duyên: Di cốt khai thiên', en: '✦ Great Fortune: Bones of the World-Maker',
+      dVi: 'Di cốt của vị thần khai thiên lập địa lộ ra giữa hỗn độn.', dEn: 'The bones of the god who split heaven and earth surface from chaos.',
+      ch: [
+        { vi: 'Luyện hóa', en: 'Refine them', out: [o(1, { dqP: 0.03, mats: { hd: 6, dh: 12 } }, 'Đạo Quả +3% và nhiều Hỗn Độn Thạch.', 'Dao Fruit +3% and many Chaos Stones.')] },
+        { vi: 'Thờ phụng', en: 'Enshrine them', out: [o(1, { perm: { hp: 0.06, atk: 0.06, def: 0.06, spi: 0.06, cult: 0.06 }, kb: 0.5, kbB: 2 }, 'Mọi chỉ số +6% và một cơ hội Kỳ Bảo lớn.', 'All stats +6% and a big chance at a Rare Treasure.')] },
+      ] },
+    { id: 's_thientruong', special: true, where: 'any', minRealm: LATE, w: 1, kind: 'auto', vi: '✦ Đại Cơ Duyên: Thiên Hà Đảo Lưu', en: '✦ Great Fortune: The Heavenly River Flows Back',
+      dVi: 'Dòng sông trên trời chảy ngược về phía bạn.', dEn: 'The river of the heavens flows backward toward you.',
+      out: [o(1, { tukhiT: 7200, tuvi: 900, egg: { n: 1, min: 4 } }, '2 giờ Tụ Khí ×2, tu vi lớn và một trứng cực hiếm.', '2 hours of Qi Gathering ×2, a great surge of cultivation and a very rare egg.')] },
+  ]);
 })(typeof window !== 'undefined' ? window : globalThis);

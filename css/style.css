@@ -634,3 +634,30 @@ label.check.sm { font-size: .82rem; margin: 4px 0; }
 .srcrow.on { border-color: #d8b56a; background: #d8b56a14; }
 .srcrow .srch { display: flex; justify-content: space-between; align-items: center; }
 .srcrow ul { margin: 6px 0 0 18px; padding: 0; font-size: .86rem; line-height: 1.45; }
+.hl.done .bicon { opacity: .55; filter: grayscale(.5); } .hl.done .bar.boss .fill { width: 0 !important; }
+.exsp { display: block; font-size: .72rem; margin-top: 2px; }
+
+/* ===== v2.3 Thành Tựu / Danh hiệu ===== */
+.ttl { color: #ffd76a; font-size: .72em; margin-left: 4px; white-space: nowrap; }
+.achbox .achlist { max-height: 260px; overflow: hidden; position: relative; }
+.achbox .achlist:not(.open)::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 60px; background: linear-gradient(transparent, var(--panel, #15131c)); }
+.achbox .achlist.open { max-height: none; }
+.achrow { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid #ffffff10; }
+.achrow .achi { font-size: 1.4rem; width: 32px; text-align: center; }
+.achrow .achb { flex: 1; min-width: 0; }
+.achrow .stars { color: #ffd76a; letter-spacing: 1px; font-size: .85rem; } .achrow .stars i { color: #ffffff30; font-style: normal; }
+.achrow.max b { color: #ffd76a; }
+.achtl { gap: 8px; align-items: center; margin: 8px 0; }
+.vnmap.tc .isl { fill: #ffe9a0; opacity: .6; font-size: 11px; letter-spacing: 2px; }
+.who .ttl { display: block; margin: 0; font-size: .62rem; }
+.vnmap.tc .isl { text-anchor: start; font-style: normal; }
+
+/* ===== v2.3 Tông Môn ===== */
+.tgrow { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #ffffff10; }
+.tgrow .tgi { font-size: 1.3rem; width: 28px; text-align: center; }
+.tgrow .tgb { flex: 1; min-width: 0; } .tgrow .tgb small { display: block; }
+.tgform { gap: 8px; } .tgform .input { flex: 1 1 100%; }
+.tgicons { display: flex; flex-wrap: wrap; gap: 4px; }
+.tghead small { display: block; margin-top: 4px; }
+#tgNotice { width: 100%; margin-bottom: 6px; }
+.world .seg button { font-size: .82rem; }

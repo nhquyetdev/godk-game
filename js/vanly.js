@@ -46,10 +46,10 @@
 
   /* tu luyện ở Vạn Lý Hành theo khu tốt nhất bạn đã mở ở các bản đồ khác (×0.85 → ×1.07) */
   let LS = null;
-  const bestTier = (s) => Math.max(2, ...HV.MAPS.filter((m) => m.id !== 5 && m.open(s)).map((m) => m.id));
+  const bestTier = (s) => Math.min(5, Math.max(2, ...HV.MAPS.filter((m) => m.id !== 5 && m.id !== 7 && m.open(s)).map((m) => m.id))); // mapM chỉ có tới 5
   const bestOpen = (s) => {
     let b = 1;
-    HV.REGIONS.forEach((r) => { if (r.map !== 5 && r.cultX > b && HV.Map.regionOpen(s, r)) b = r.cultX; });
+    HV.REGIONS.forEach((r) => { if (r.map !== 5 && r.map !== 7 && r.cultX > b && HV.Map.regionOpen(s, r)) b = r.cultX; });
     return b;
   };
   REG.forEach((r, i) => {
@@ -215,7 +215,7 @@
 
   // phần thưởng thêm
   HV.KILL_HOOKS.push((s, kind, b) => {
-    if (kind !== 'boss' || !b || b.tier !== 'legend') return;
+    if (kind !== 'boss' || !b || b.tier !== 'legend' || b.world) return; // b.world: Vạn Giới Hành tự xử lý
     const E = HV.Equip;
     if (b.wander) {
       E.addMat(s, 'dh', 15); E.addMat(s, 'hd', 2); E.addMat(s, 'th', 25); E.addMat(s, 'yd', 120);
@@ -233,12 +233,12 @@
 
   /* ---------- Viễn Chinh ---------- */
   const EXP_H = [1, 4, 8];
-  const slots = (s) => (C.realmOf(s.maxLevel || s.level) >= 45 ? 3 : 2);
+  const slots = (s) => (C.realmOf(s.maxLevel || s.level) >= 45 ? 3 : 2) + (HV.Tong ? HV.Tong.slotBonus(s) : 0); // v2.3: Tông Môn cấp 5+ thêm 1 suất
   const away = (s, pid) => !!(s.vl && s.vl.exp.some((e) => e.pid === pid));
   function canSend(s, pid, reg, h) {
     if (!s.vl || !open(s) || s.vl.exp.length >= slots(s) || !EXP_H.includes(h)) return false;
     const b = HV.MaThu.byId(s, pid); const r = HV.Map.region(reg);
-    if (!b || !r || r.map !== 5 || !HV.Map.regionOpen(s, r) || away(s, pid)) return false;
+    if (!b || !r || (r.map !== 5 && r.map !== 7) || !HV.Map.regionOpen(s, r) || away(s, pid)) return false;
     return !s.mt.act.includes(pid) && s.mt.mount !== pid;
   }
   function send(s, pid, reg, h) {
@@ -261,6 +261,18 @@
     s.vl.ek = (s.vl.ek || 0) + 1;
     return out;
   }
+  // v2.3: nhận hết đội đã về; tuỳ chọn gửi lại y như cũ (cùng thú, cùng khu, cùng thời gian)
+  function claimAll(s, resend) {
+    const tot = { n: 0, yd: 0, th: 0, dh: 0, egg: 0, kb: 0, back: 0 };
+    for (let i = s.vl.exp.length - 1; i >= 0; i--) {
+      const e = s.vl.exp[i]; if (left(e) > 0) continue;
+      const o = claim(s, i); if (!o) continue;
+      tot.n++; tot.yd += o.yd; tot.th += o.th; tot.dh += o.dh; if (o.egg) tot.egg++; if (o.kb) tot.kb++;
+      if (resend && send(s, e.pid, e.reg, e.h)) tot.back++;
+    }
+    return tot;
+  }
+  HV.TICKS.push((s) => { if (s.qol && s.qol.expAuto && s.vl && s.vl.exp.some((e) => left(e) <= 0)) { const t = claimAll(s, true); if (t.n) C.emit(s, 'expAuto', t); } });
   // Ma Thú đang viễn chinh: không thả, không mang theo, không cưỡi, không phối giống
   function wrapMT() {
     const M = HV.MaThu; if (!M || M._vlw) return;
@@ -304,5 +316,6 @@
   const at = HV.MAPS.findIndex((m) => (m.realm || 0) > HV.MAP5_REALM);
   if (at < 0) HV.MAPS.push(mEntry); else HV.MAPS.splice(at, 0, mEntry);
 
-  HV.VanLy = { REG, GUARD: LEG.filter((b) => !b.wander), WLIST, open, openRegs, curW, wActive, spawn, eqFloor, slots, away, canSend, send, claim, left, EXP_H };
+  const expRegs = (s) => openRegs(s).concat(HV.VanGioi ? HV.VanGioi.openRegs(s) : []);
+  HV.VanLy = { expRegs, REG, GUARD: LEG.filter((b) => !b.wander), WLIST, open, openRegs, curW, wActive, spawn, eqFloor, slots, away, canSend, send, claim, claimAll, left, EXP_H };
 })(typeof window !== 'undefined' ? window : globalThis);

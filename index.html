@@ -13,13 +13,14 @@
   <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <!-- Ảnh xem trước khi share link (Discord, Facebook, Zalo…). Nên đổi img/og.jpg thành địa chỉ đầy đủ, vd https://<tên>.github.io/<repo>/img/og.jpg -->
+  <!-- Ảnh xem trước khi share link (Discord, Facebook, Zalo…) — địa chỉ đầy đủ -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Huyền Việt 玄越 — Game tu tiên phương Nam">
   <meta property="og:description" content="Tu luyện, độ Thiên Kiếp, trùng sinh, nuôi Ma Thú, chinh phục Vạn Lý Hành. Bảng xếp hạng online.">
-  <meta property="og:image" content="img/og.jpg">
+  <meta property="og:image" content="https://nhquyetdev.github.io/godk-game/img/og.jpg">
+  <meta property="og:url" content="https://nhquyetdev.github.io/godk-game/">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="css/style.css?v=2.2.6">
+  <link rel="stylesheet" href="css/style.css?v=2.3">
 </head>
 <body>
   <div id="create" class="screen hidden"></div>
@@ -34,49 +35,55 @@
   <div id="modal" class="hidden"></div>
 
   <!-- Phần 1: hệ thống -->
-  <script src="js/config.js?v=2.2.6"></script>
-  <script src="js/data.js?v=2.2.6"></script>
-  <script src="js/paths.js?v=2.2.6"></script>
-  <script src="js/i18n.js?v=2.2.6"></script>
-  <script src="js/core.js?v=2.2.6"></script>
-  <script src="js/cloud.js?v=2.2.6"></script>
+  <script src="js/config.js?v=2.3"></script>
+  <script src="js/data.js?v=2.3"></script>
+  <script src="js/paths.js?v=2.3"></script>
+  <script src="js/i18n.js?v=2.3"></script>
+  <script src="js/core.js?v=2.3"></script>
+  <script src="js/cloud.js?v=2.3"></script>
   <!-- Phần 2: bản đồ + cơ duyên -->
-  <script src="js/map.js?v=2.2.6"></script>
-  <script src="js/events.js?v=2.2.6"></script>
+  <script src="js/map.js?v=2.3"></script>
+  <script src="js/events.js?v=2.3"></script>
   <!-- v1.1: yêu thú, boss, chiến đấu -->
-  <script src="js/bestiary.js?v=2.2.6"></script>
-  <script src="js/combat.js?v=2.2.6"></script>
+  <script src="js/bestiary.js?v=2.3"></script>
+  <script src="js/combat.js?v=2.3"></script>
   <!-- v1.3: phe phái, bí cảnh -->
-  <script src="js/factions.js?v=2.2.6"></script>
-  <script src="js/dungeon.js?v=2.2.6"></script>
+  <script src="js/factions.js?v=2.3"></script>
+  <script src="js/dungeon.js?v=2.3"></script>
   <!-- v1.4: Đông Nam Á, hậu kỳ -->
-  <script src="js/sea.js?v=2.2.6"></script>
-  <script src="js/tamgioi.js?v=2.2.6"></script>
-  <script src="js/hoang.js?v=2.2.6"></script>
-  <script src="js/endgame.js?v=2.2.6"></script>
-  <script src="js/equip.js?v=2.2.6"></script>
-  <script src="js/kybao.js?v=2.2.6"></script>
-  <script src="js/diangu.js?v=2.2.6"></script>
-  <script src="js/vanly.js?v=2.2.6"></script>
-  <script src="js/icons.js?v=2.2.6"></script>
-  <script src="js/mathu.js?v=2.2.6"></script>
-  <script src="js/yeuto.js?v=2.2.6"></script>
-  <script src="js/arena.js?v=2.2.6"></script>
-  <script src="js/mtart.js?v=2.2.6"></script>
-  <script src="js/qol.js?v=2.2.6"></script>
-  <script src="js/ui-core.js?v=2.2.6"></script>
-  <script src="js/ui-cult.js?v=2.2.6"></script>
-  <script src="js/ui-trib.js?v=2.2.6"></script>
-  <script src="js/ui-hunt.js?v=2.2.6"></script>
-  <script src="js/ui-fight.js?v=2.2.6"></script>
-  <script src="js/ui-char.js?v=2.2.6"></script>
-  <script src="js/ui-beast.js?v=2.2.6"></script>
-  <script src="js/ui-world.js?v=2.2.6"></script>
-  <script src="js/ui-sys.js?v=2.2.6"></script>
+  <script src="js/sea.js?v=2.3"></script>
+  <script src="js/tamgioi.js?v=2.3"></script>
+  <script src="js/hoang.js?v=2.3"></script>
+  <script src="js/endgame.js?v=2.3"></script>
+  <script src="js/equip.js?v=2.3"></script>
+  <script src="js/kybao.js?v=2.3"></script>
+  <script src="js/diangu.js?v=2.3"></script>
+  <script src="js/vanly.js?v=2.3"></script>
+  <script src="js/icons.js?v=2.3"></script>
+  <script src="js/thaico.js?v=2.3"></script>
+  <script src="js/vangioi.js?v=2.3"></script>
+  <script src="js/mathu.js?v=2.3"></script>
+  <script src="js/yeuto.js?v=2.3"></script>
+  <script src="js/arena.js?v=2.3"></script>
+  <script src="js/mtart.js?v=2.3"></script>
+  <script src="js/qol.js?v=2.3"></script>
+  <script src="js/thanhtuu.js?v=2.3"></script>
+  <script src="js/tongmon.js?v=2.3"></script>
+  <script src="js/ui-core.js?v=2.3"></script>
+  <script src="js/ui-cult.js?v=2.3"></script>
+  <script src="js/ui-trib.js?v=2.3"></script>
+  <script src="js/ui-hunt.js?v=2.3"></script>
+  <script src="js/ui-fight.js?v=2.3"></script>
+  <script src="js/ui-char.js?v=2.3"></script>
+  <script src="js/ui-beast.js?v=2.3"></script>
+  <script src="js/ui-world.js?v=2.3"></script>
+  <script src="js/ui-ach.js?v=2.3"></script>
+  <script src="js/ui-tong.js?v=2.3"></script>
+  <script src="js/ui-sys.js?v=2.3"></script>
   <script>
     // v2.2.1: giao diện tách nhiều file — nếu thiếu file nào thì báo rõ thay vì trang trắng
     if (!window.HV || !HV.UI) document.addEventListener('DOMContentLoaded', function () {
-      var need = ['ui-core','ui-cult','ui-trib','ui-hunt','ui-fight','ui-char','ui-beast','ui-world','ui-sys'];
+      var need = ['ui-core','ui-cult','ui-trib','ui-hunt','ui-fight','ui-char','ui-beast','ui-world','ui-ach','ui-tong','ui-sys'];
       document.body.innerHTML = '<div style="padding:24px;color:#f5e6c8;background:#111;font-family:sans-serif">' +
         '<h2>⚠ Thiếu file giao diện / Missing UI files</h2><p>Hãy tải lại đủ các file sau vào thư mục <b>js/</b> rồi xoá cache (Ctrl+F5):</p><p>' +
         need.map(function (n) { return n + '.js'; }).join('<br>') + '</p></div>';

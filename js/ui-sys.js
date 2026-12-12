@@ -21,6 +21,7 @@ function viewSys() {
     <div class="panel reb"><h3>♻ ${t('rebirth')}</h3><p>${t('rebirth_desc')}</p><p class="muted">${t('rebirth_req', { r: HV.nm(rr), l: HV.REBIRTH_LEVEL })}</p>
       ${dqHtml()}<p class="gold-t">${t('dq_next', { n: fmt(C.dqGain(S.level)) })}</p>
       <label class="check"><input type="checkbox" id="autoGate" ${S.autoGate !== false ? 'checked' : ''}> ${t('auto_gate')}</label>
+      <label class="check"><input type="checkbox" id="qAutoBest" ${S.qol.autoBest ? 'checked' : ''}> ${t('q_autobest')}</label>
       <label class="check"><input type="checkbox" id="qAutoTrib" ${S.qol.autoTrib ? 'checked' : ''}> ${t('q_autotrib')}</label>
       <small class="muted">${t('q_autotrib_desc', { n: Object.keys(S.tribEver || {}).length })}</small>
       <small class="muted">${t('auto_gate_desc', { n: Object.keys(S.gateEver || {}).length })}</small>
@@ -48,6 +49,7 @@ function wireSys() {
   $('#copyCode').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(S.uid).then(() => toast(t('copied'), 'good')); };
   $('#cSave').onclick = () => { saveLocal(); cloudSave(false); scheduleSubmit(true); };
   $('#cLoad').onclick = loadFromCode;
+  $('#qAutoBest').onchange = (e) => { S.qol.autoBest = e.target.checked; saveLocal(); };
   $('#qAutoTrib').onchange = (e) => { S.qol.autoTrib = e.target.checked; saveLocal(); };
   $('#qReb').onchange = (e) => { S.qol.autoReb.on = e.target.checked; saveLocal(); };
   $('#qRebLvl').onchange = (e) => { S.qol.autoReb.lvl = Math.max(0, Math.floor(+e.target.value || 0)); saveLocal(); };
@@ -106,6 +108,11 @@ function drainEvents() {
       case 'mythSpawn': toast(t('vl_spawn', { n: HV.nm(HV.Combat.BOSS[e.data.id]), r: HV.nm(HV.Map.region(e.data.region)) }), 'gold'); rerender = true; break;
       case 'mythGone': toast(t('vl_gone', { n: HV.nm(HV.Combat.BOSS[e.data.id]) }), 'warn'); rerender = true; break;
       case 'vlOpen': toast(t('vl_open', { r: HV.nm(HV.Map.region(e.data.region)) }), 'jade'); rerender = true; break;
+      case 'ach': { const a = HV.Ach.BY[e.data.id]; toast(`🏆 ${HV.lang === 'en' ? a.en : a.vi} ${'★'.repeat(e.data.t)}` + (e.data.t >= 5 ? ' · 🎖 ' + HV.Ach.titleName(a.id, HV.lang) : ''), 'gold'); break; }
+      case 'autoBest': toast('🧭 ' + t('q_autobest_go', { r: HV.nm(HV.Map.region(e.data.id)) }), 'jade'); rerender = true; break;
+      case 'expAuto': toast(t('vl_exp_allres', { n: e.data.n, yd: fmt(e.data.yd), b: e.data.back }), 'gold'); rerender = true; break;
+      case 'tongIn': toast(t('tg_in', { n: e.data.name }), 'gold'); rerender = true; break;
+      case 'tongOut': toast(t('tg_out_' + e.data.why), 'warn'); rerender = true; break;
       case 'tribSkip': toast(t('trib_skipped', { r: realmName(e.data.r) }), 'jade'); rerender = true; break;
       case 'autoReb': toast(t('q_autoreb_done', { n: e.data.n, d: fmt(e.data.dq || 0) }), 'gold'); saveLocal(); cloudSave(true); scheduleSubmit(true); rerender = true; break;
       case 'mtHatch': mtReveal(e.data); break;
@@ -143,6 +150,11 @@ function frame() {
   const dt = Math.min(0.1, (now - lastFrame) / 1000);
   lastFrame = now;
   if (S && !$('#app').classList.contains('hidden')) {
+    // v2.2.7: trận boss / Thiên Kiếp dùng chung cửa sổ với các hộp thoại khác — nếu bị hộp khác che rồi đóng mất,
+    // trận đứng yên mãi và săn quái chờ theo ("Đang tìm con mồi…"). Tự mở lại khi không còn hộp nào.
+    const mFree = $('#modal').classList.contains('hidden');
+    if (S._bf && mFree && !$('#bfArena')) openBossFight();
+    if (S.trib && mFree && !$('#tbHp')) openTrib();
     if (S.trib) tribFrame(dt);
     if (S._bf) bossFrame(dt);
     drainEvents();
@@ -184,6 +196,7 @@ function boot() {
   // v2.2.3: báo ngay nếu thiếu file / file cũ chưa cập nhật (trước chỉ hiện khi tab bị lỗi)
   setTimeout(() => { const m = missingFiles(); if (!m.length) return; const d = document.createElement('div'); d.className = 'missbar';
     d.innerHTML = `⚠ ${t('err_missing')}: <b>${m.join(', ')}</b> <button class="btn xs" onclick="this.parentNode.remove()">✕</button>`; document.body.appendChild(d); }, 1200);
+  HV.onTickError = (e) => toast('⚠ ' + t('err_title') + ': ' + (e && e.message ? e.message : e), 'bad');
   setInterval(logicLoop, 100);
   requestAnimationFrame(frame);
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveLocal(); });

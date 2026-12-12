@@ -186,7 +186,7 @@
   HV.KILL_HOOKS.push((s, kind, info) => {
     if (!s.mats) return;
     if (kind === 'mob') {
-      const mapM = [1, 1, 2, 3, 4][HV.Map.tierOf(s.loc)] || 1;
+      const mapM = [1, 1, 2, 3, 4, 5][HV.Map.tierOf(s.loc)] || 1;
       const dm = [1, 1.5, 2, 3][s.danger || 0] || 1;
       const base = (info && info.tier === 'elite' ? 5 : 1) * mapM * dm;
       addMat(s, 'tt', base + (Math.random() < base % 1 ? 1 : 0));

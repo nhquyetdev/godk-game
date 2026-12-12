@@ -20,6 +20,7 @@
 
   HV.Cloud = {
     enabled: () => !!base(),
+    req, // v2.3: Tông Môn dùng chung
 
     async submitScore(state) {
       if (!this.enabled()) return false;
@@ -35,6 +36,8 @@
         tw: state.towerBest || 0,
         ts: { '.sv': 'timestamp' },
       };
+      // v2.3: danh hiệu đang đeo (trường mới). Rules chưa publish → tự bỏ trường này.
+      if (state.ach && state.ach.title && !this._noTt) rec.tt = state.ach.title;
       // v1.9: Ma Thú mạnh nhất (trường mới). Nếu rules chưa publish → gửi lại không có trường này.
       const mt = HV.MaThu ? HV.MaThu.lbCode(state) : 0;
       if (mt && !this._noMt) {
@@ -42,7 +45,7 @@
         if (mtp && !this._noMtp) { try { await req('PUT', 'leaderboard/' + state.uid, Object.assign({ mt, mtp }, rec)); return true; } catch (e) { this._noMtp = true; } }
         try { await req('PUT', 'leaderboard/' + state.uid, Object.assign({ mt }, rec)); return true; } catch (e) { this._noMt = true; }
       }
-      await req('PUT', 'leaderboard/' + state.uid, rec);
+      try { await req('PUT', 'leaderboard/' + state.uid, rec); } catch (e) { if (!rec.tt) throw e; this._noTt = true; delete rec.tt; await req('PUT', 'leaderboard/' + state.uid, rec); }
       return true;
     },
 
