@@ -166,7 +166,7 @@ function renderCreate() {
   $('#create').innerHTML = `
     <div class="create-wrap">
       <div class="lang-sw">${langButtons()}</div>
-      <div class="logo"><div class="logo-han">玄越</div><h1>${t('title')}</h1><p>${t('subtitle')}</p></div>
+      <div class="logo"><img class="logo-img" src="img/icon.svg" alt="" onerror="this.remove()"><div class="logo-han">玄越</div><h1>${t('title')}</h1><p>${t('subtitle')}</p></div>
       ${reb ? `<div class="panel center"><h2>${t('rebirth_start')}</h2><p>${esc(S.name)} · ${t('st_rebirths')}: ${S.rebirths} → ${S.rebirths + 1}</p><p class="gold-t">☯ +${fmt(C.dqGain(S.level))} ${t('dq')}</p><p class="muted">${t('rebirth_desc')}</p></div>`
             : `<div class="panel lore">${HV.LORE[HV.lang].slice(0, 2).map((p) => `<p>${p}</p>`).join('')}</div>`}
       ${reb ? '' : `<label class="lbl">${t('create_name')}</label><input id="cname" class="input" maxlength="20" placeholder="${t('create_name_ph')}" value="${esc(create.name || '')}">`}
@@ -242,7 +242,7 @@ function showMain() {
 function renderShell() {
   if (!S || $('#app').classList.contains('hidden')) return;
   $('#top').innerHTML = `
-    <div class="brand"><span class="han">玄越</span><span>${t('title')}</span></div>
+    <div class="brand"><img class="brand-img" src="img/icon.svg" alt="" onerror="this.remove()"><span class="han">玄越</span><span>${t('title')}</span></div>
     <div class="who"><b>${esc(S.name)}</b><small style="color:${HV.CLASSES[S.cls].color}">${HV.CLASSES[S.cls].icon} ${HV.nm(HV.CLASSES[S.cls]).split('·')[0]}</small></div>
     <button class="ver" id="verBtn" title="${t('changelog')}">v${HV.VERSION}</button>
     <button class="heart" id="supBtn" title="${t('support')}">♥</button>
