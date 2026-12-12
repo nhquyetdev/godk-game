@@ -362,11 +362,26 @@
     }
     return got;
   }
-  function usePill(state, id) {
+  function usePill(state, id, n) {
     if (state.pills[id] <= 0) return false;
-    if (id === 'tukhi') { state.pills.tukhi--; state.buff.tukhi += 60; return true; }
+    if (id === 'tukhi') { const k = Math.max(1, Math.min(n || 1, state.pills.tukhi)); state.pills.tukhi -= k; state.buff.tukhi += 60 * k; return k; } // v2.2.6: dùng nhiều viên một lần
+
     if (id === 'hoithuong') { if (state.injury <= 0) return false; state.pills.hoithuong--; state.injury = 0; emit(state, 'healed'); return true; }
     return false; // phacanh dùng tự động khi đột phá
+  }
+
+  // v2.2.6: nạp Tụ Khí cho đủ `secs` giây — dùng đan có sẵn trước, thiếu thì mua thêm
+  const tukhiNeed = (state, secs) => Math.max(0, Math.ceil((secs - (state.buff.tukhi || 0)) / 60));
+  function tukhiPlan(state, secs) {
+    const need = tukhiNeed(state, secs), own = Math.min(need, state.pills.tukhi || 0), buy = need - own;
+    return { need, own, buy, cost: buy * pillCost('tukhi', state.level) };
+  }
+  function fillTukhi(state, secs) {
+    const p = tukhiPlan(state, secs);
+    if (!p.need) return { used: 0, bought: 0 };
+    const bought = p.buy ? buyPill(state, 'tukhi', p.buy) : 0;
+    const used = usePill(state, 'tukhi', p.own + bought) || 0;
+    return { used, bought, short: bought < p.buy };
   }
 
   /* ---------- đột phá ---------- */
@@ -575,7 +590,7 @@
     classSkills, passiveOf, activesOf, addSkillXp, trainSkill,
     extMods, passiveMods, pathMods, stats, cultRate, stoneRate, newState, serialize, deserialize, emit,
     isBottleneck, addTuvi, tick, clickCultivate, offline, allocate, autoAllocate, resetPoints, ptsResetCost,
-    buyPill, usePill, canBreak, nextRealm, breakKind, breakChance, attemptTam,
+    buyPill, usePill, tukhiPlan, fillTukhi, canBreak, nextRealm, breakKind, breakChance, attemptTam,
     FV: 3, canSkipTrib, skipTrib, tribInfo, startTrib, tribUse, tribTick, tribAuto, finishTrib, canRebirth, rebirth,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

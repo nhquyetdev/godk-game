@@ -93,6 +93,8 @@
     if (typeof s.mats.yd !== 'number') s.mats.yd = 0;
   });
   HV.MATS.yd = { icon: '🟣', vi: 'Yêu Đan', en: 'Demon Core', dVi: 'Rơi khi săn yêu thú; phóng sinh Ma Thú cũng nhận được. Cho Ma Thú ăn để lên giai.', dEn: 'Dropped while hunting, or by releasing beasts. Feed beasts to raise their grade.' };
+  HV.MATS.yd.src = [['Săn yêu thú (Tinh Anh nhiều hơn, bản đồ cao nhiều hơn)', 'Hunting (more from elites and higher maps)'], ['Phóng sinh Ma Thú', 'Releasing beasts'],
+    ['Đấu Trường Ma Thú', 'Beast Arena'], ['Vạn Lý Hành: boss Thần Thoại, Thần Thú Du Hành, Viễn Chinh', 'The Long Journey: Myth bosses, Wandering Myths, Expeditions'], ['Nhặt trứng khi túi trứng đã đầy', 'Finding an egg while the egg bag is full']];
   HV.MAT_IDS = Object.keys(HV.MATS);
 
   const EGG_MAX = 30, LIST_MAX = 40;

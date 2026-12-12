@@ -753,12 +753,434 @@
 </g>
 <path d="M50 24 C 54 26, 60 28, 64 28" stroke="#bff4ff" stroke-width=".8" fill="none" opacity=".6"/>`;
 
+
+  /* ---------- v2.2.6 · boss trùng icon ---------- */
+  // Mãng Xà Tinh
+  ART.b_mangxa = `<defs>
+  <linearGradient id="mta_mx_body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8ac04a"/><stop offset=".5" stop-color="#4a7a24"/><stop offset="1" stop-color="#1e3a10"/></linearGradient>
+  <linearGradient id="mta_mx_belly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0e0a0"/><stop offset="1" stop-color="#b09040"/></linearGradient>
+  <radialGradient id="mta_mx_cave" cx="50" cy="60" r="55" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2a3a1a"/><stop offset="1" stop-color="#0a0e06" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="50" cy="58" r="48" fill="url(#mta_mx_cave)"/>
+<path d="M4 96 L 10 70 L 4 52 L 14 60 L 12 40 L 22 62 M 96 96 L 90 70 L 96 52 L 86 60 L 88 40 L 78 62" fill="#1a1e14" stroke="#3a4a2a" stroke-width=".5"/>
+<ellipse cx="50" cy="90" rx="40" ry="8" fill="url(#mta_mx_body)" stroke="#0e1a08" stroke-width=".8"/>
+<ellipse cx="50" cy="86" rx="30" ry="6" fill="url(#mta_mx_body)" stroke="#0e1a08" stroke-width=".8"/>
+<path d="M26 86 C 18 70, 24 54, 40 50 C 56 46, 64 34, 56 24" stroke="#0e1a08" stroke-width="15" fill="none" stroke-linecap="round"/>
+<path d="M26 86 C 18 70, 24 54, 40 50 C 56 46, 64 34, 56 24" stroke="url(#mta_mx_body)" stroke-width="13" fill="none" stroke-linecap="round"/>
+<path d="M30 84 C 24 70, 28 58, 40 55 C 52 52, 60 42, 56 30" stroke="url(#mta_mx_belly)" stroke-width="4" fill="none" stroke-linecap="round" stroke-dasharray="2.4 1.2"/>
+<g fill="#2a4a14" opacity=".8"><circle cx="24" cy="74" r="1.6"/><circle cx="30" cy="60" r="1.8"/><circle cx="44" cy="52" r="1.6"/><circle cx="58" cy="40" r="1.6"/></g>
+<path d="M40 22 C 40 10, 72 8, 76 20 C 80 30, 68 36, 56 34 C 46 33, 40 30, 40 22 Z" fill="url(#mta_mx_body)" stroke="#0e1a08" stroke-width=".9"/>
+<path d="M42 26 C 52 34, 70 32, 76 22 C 78 30, 66 40, 54 38 C 46 37, 42 32, 42 26 Z" fill="#3a0606"/>
+<path d="M50 30 L 52 38 L 54 31 Z M 66 30 L 65 37 L 63 31 Z" fill="#fff"/>
+<path d="M76 24 C 82 24, 86 20, 90 22 M 90 22 l 4 -3 M 90 22 l 4 2" stroke="#d02a2a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+<path d="M50 16 C 52 13, 58 13, 60 16 C 58 18, 52 18, 50 16 Z" fill="#ffe24a"/><path d="M55 13.6 v 4.6" stroke="#0e1a08" stroke-width="1.2"/>
+<path d="M48 13 L 61 15" stroke="#0e1a08" stroke-width="1.3"/>
+<path d="M66 12 L 70 4 L 72 12 Z M 58 10 L 60 3 L 63 10 Z" fill="#c8a24a"/>`;
+
+  // Chằn Tinh
+  ART.b_chantinh = `<defs>
+  <linearGradient id="mta_ct_skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a8a6a"/><stop offset="1" stop-color="#1e3a2a"/></linearGradient>
+  <linearGradient id="mta_ct_club" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a2a"/><stop offset="1" stop-color="#4a2a10"/></linearGradient>
+  <radialGradient id="mta_ct_bg" cx="50" cy="45" r="50" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6a8a3a" stop-opacity=".35"/><stop offset="1" stop-color="#102010" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="50" cy="48" r="48" fill="url(#mta_ct_bg)"/>
+<g transform="rotate(28 78 50)">
+  <path d="M74 92 L 76 30 C 76 22, 86 22, 86 30 L 82 92 Z" fill="url(#mta_ct_club)" stroke="#2a1606" stroke-width=".6"/>
+  <path d="M75 34 l -4 -2 M 75 42 l -4 -1 M 86 36 l 4 -2 M 85 46 l 4 -1 M 80 28 l 0 -5" stroke="#d8d0c0" stroke-width="2" stroke-linecap="round"/>
+</g>
+<path d="M14 96 C 12 76, 26 64, 50 62 C 74 64, 88 76, 86 96 Z" fill="url(#mta_ct_skin)" stroke="#0e1e14" stroke-width=".8"/>
+<path d="M24 74 C 34 80, 66 80, 76 74 L 74 82 C 64 88, 36 88, 26 82 Z" fill="#7a4a1a"/>
+<path d="M30 80 l 4 6 M 40 82 l 3 6 M 60 82 l -3 6 M 70 80 l -4 6" stroke="#d8d0c0" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M22 22 C 12 14, 10 6, 14 2 C 20 10, 26 14, 32 18 Z M 78 22 C 88 14, 90 6, 86 2 C 80 10, 74 14, 68 18 Z" fill="#e8dcc0" stroke="#5a4a30" stroke-width=".5"/>
+<path d="M24 40 C 22 18, 78 18, 76 40 C 78 56, 66 66, 50 66 C 34 66, 22 56, 24 40 Z" fill="url(#mta_ct_skin)" stroke="#0e1e14" stroke-width=".9"/>
+<path d="M22 26 C 30 14, 70 14, 78 26 C 70 22, 62 26, 56 20 C 50 26, 44 20, 38 24 C 32 20, 28 24, 22 26 Z" fill="#1a1a14"/>
+<path d="M32 38 C 34 33, 44 33, 46 38 C 44 42, 34 42, 32 38 Z" fill="#ffe24a"/><path d="M68 38 C 66 33, 56 33, 54 38 C 56 42, 66 42, 68 38 Z" fill="#ffe24a"/>
+<circle cx="39" cy="38" r="2.2" fill="#c81a0a"/><circle cx="61" cy="38" r="2.2" fill="#c81a0a"/>
+<path d="M30 32 L 46 35 M 70 32 L 54 35" stroke="#0e1e14" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M44 46 C 44 42, 56 42, 56 46 C 56 50, 44 50, 44 46 Z" fill="#3a6a4a" stroke="#0e1e14" stroke-width=".6"/>
+<ellipse cx="47.5" cy="47" rx="1.2" ry=".9" fill="#0e1e14"/><ellipse cx="52.5" cy="47" rx="1.2" ry=".9" fill="#0e1e14"/>
+<path d="M32 54 C 40 62, 60 62, 68 54 C 60 58, 40 58, 32 54 Z" fill="#2a0606"/>
+<path d="M34 55 L 37 48 L 39 57 Z M 66 55 L 63 48 L 61 57 Z" fill="#f4ecd8"/>
+<path d="M42 57 v 2.5 M 46 58 v 2.5 M 50 58 v 2.5 M 54 58 v 2.5 M 58 57 v 2.5" stroke="#f4ecd8" stroke-width="1.6"/>
+<circle cx="22" cy="44" r="2" fill="none" stroke="#d8b56a" stroke-width="1.2"/><circle cx="78" cy="44" r="2" fill="none" stroke="#d8b56a" stroke-width="1.2"/>`;
+
+  // Đại Bàng Tinh
+  ART.b_daibang = `<defs>
+  <linearGradient id="mta_db_wing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a2a"/><stop offset=".6" stop-color="#4a2a10"/><stop offset="1" stop-color="#1e0e04"/></linearGradient>
+  <linearGradient id="mta_db_head" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4dc"/><stop offset="1" stop-color="#c8b088"/></linearGradient>
+  <linearGradient id="mta_db_beak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset="1" stop-color="#c88a14"/></linearGradient>
+  <linearGradient id="mta_db_sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a5a8a" stop-opacity=".5"/><stop offset="1" stop-color="#1a1a2a" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="100" height="100" rx="12" fill="url(#mta_db_sky)"/>
+<g fill="url(#mta_db_wing)" stroke="#120802" stroke-width=".5">
+  <path d="M40 54 C 28 40, 12 30, 0 28 L 4 34 L 0 38 L 6 42 L 2 48 L 10 50 L 6 56 L 16 56 L 14 62 L 24 60 L 26 66 L 36 62 Z"/>
+  <path d="M60 54 C 72 40, 88 30, 100 28 L 96 34 L 100 38 L 94 42 L 98 48 L 90 50 L 94 56 L 84 56 L 86 62 L 76 60 L 74 66 L 64 62 Z"/>
+</g>
+<path d="M8 40 L 34 54 M 10 50 L 34 58 M 16 58 L 34 62 M 92 40 L 66 54 M 90 50 L 66 58 M 84 58 L 66 62" stroke="#a87a4a" stroke-width=".6" opacity=".7"/>
+<path d="M36 96 C 34 78, 40 62, 50 60 C 60 62, 66 78, 64 96 Z" fill="url(#mta_db_wing)" stroke="#120802" stroke-width=".6"/>
+<path d="M42 70 l 3 4 l 3 -4 l 3 4 l 3 -4 l 3 4 M 41 80 l 3 4 l 3 -4 l 3 4 l 3 -4 l 3 4 l 3 -4" stroke="#a87a4a" stroke-width=".8" fill="none"/>
+<path d="M36 40 C 34 26, 66 26, 64 40 C 64 52, 58 60, 50 62 C 42 60, 36 52, 36 40 Z" fill="url(#mta_db_head)" stroke="#5a4a30" stroke-width=".7"/>
+<path d="M36 34 L 30 26 L 40 30 Z M 64 34 L 70 26 L 60 30 Z M 44 28 L 42 20 L 48 27 Z M 56 28 L 58 20 L 52 27 Z" fill="url(#mta_db_head)"/>
+<path d="M39 40 C 41 36, 46 36, 47 40 C 46 43, 41 43, 39 40 Z" fill="#ffb81a"/><path d="M61 40 C 59 36, 54 36, 53 40 C 54 43, 59 43, 61 40 Z" fill="#ffb81a"/>
+<circle cx="43.5" cy="40" r="1.4" fill="#120802"/><circle cx="56.5" cy="40" r="1.4" fill="#120802"/>
+<path d="M37 36 L 47 38 M 63 36 L 53 38" stroke="#3a2a14" stroke-width="2" stroke-linecap="round"/>
+<path d="M45 44 C 46 42, 54 42, 55 44 L 53 52 C 52 58, 50 62, 47 60 C 49 56, 47 50, 45 44 Z" fill="url(#mta_db_beak)" stroke="#6a4a0a" stroke-width=".6"/>
+<path d="M50 52 C 50 56, 49 59, 47 60" stroke="#6a4a0a" stroke-width=".6" fill="none"/>
+<g stroke="#ffd84a" stroke-width="2.2" stroke-linecap="round" fill="none">
+  <path d="M40 92 l -5 6 M 40 92 l -1 7 M 40 92 l 3 6"/><path d="M60 92 l 5 6 M 60 92 l 1 7 M 60 92 l -3 6"/>
+</g>`;
+
+  // Kim Quy
+  ART.b_kimquy = `<defs>
+  <radialGradient id="mta_kq_shell" cx="50" cy="52" r="30" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff2b0"/><stop offset=".5" stop-color="#e0aa3a"/><stop offset="1" stop-color="#7a4a10"/></radialGradient>
+  <linearGradient id="mta_kq_skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8c06a"/><stop offset="1" stop-color="#8a6a2a"/></linearGradient>
+  <linearGradient id="mta_kq_lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a8a7a"/><stop offset="1" stop-color="#0e3a3a"/></linearGradient>
+  <radialGradient id="mta_kq_glow" cx="50" cy="20" r="22" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffbe0" stop-opacity=".9"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="mta_kq_blade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9ab0c0"/></linearGradient>
+</defs>
+<rect x="0" y="62" width="100" height="38" fill="url(#mta_kq_lake)"/>
+<path d="M0 64 Q 10 60 20 64 T 40 64 T 60 64 T 80 64 T 100 64" stroke="#bff4ea" stroke-width="1" fill="none"/>
+<circle cx="50" cy="20" r="22" fill="url(#mta_kq_glow)"/>
+<g transform="rotate(-90 50 20)">
+  <rect x="30" y="18.6" width="34" height="2.8" rx="1.2" fill="url(#mta_kq_blade)"/>
+  <path d="M64 18.6 L 70 20 L 64 21.4 Z" fill="#fff"/>
+  <rect x="26" y="16" width="3" height="8" rx="1" fill="#d8a22a"/>
+  <rect x="19" y="18.4" width="7" height="3.2" rx="1" fill="#6a2a14"/><circle cx="18.4" cy="20" r="1.6" fill="#d8a22a"/>
+</g>
+<path d="M22 70 C 16 66, 12 70, 14 74 C 16 78, 22 76, 26 74 Z M 78 70 C 84 66, 88 70, 86 74 C 84 78, 78 76, 74 74 Z" fill="url(#mta_kq_skin)" stroke="#5a3a0a" stroke-width=".6"/>
+<path d="M22 56 C 16 50, 12 52, 12 56 C 12 60, 18 60, 24 60 Z M 78 56 C 84 50, 88 52, 88 56 C 88 60, 82 60, 76 60 Z" fill="url(#mta_kq_skin)" stroke="#5a3a0a" stroke-width=".6"/>
+<ellipse cx="50" cy="62" rx="30" ry="20" fill="url(#mta_kq_shell)" stroke="#5a3a0a" stroke-width="1"/>
+<g fill="none" stroke="#7a4a10" stroke-width="1">
+  <path d="M44 50 L 56 50 L 60 58 L 56 66 L 44 66 L 40 58 Z"/>
+  <path d="M44 50 L 40 44 M 56 50 L 60 44 M 60 58 L 72 58 M 56 66 L 60 74 M 44 66 L 40 74 M 40 58 L 28 58"/>
+  <path d="M30 50 C 36 46, 40 44, 40 44 M 70 50 C 64 46, 60 44, 60 44 M 30 68 L 40 74 M 70 68 L 60 74"/>
+</g>
+<path d="M42 44 C 40 34, 60 34, 58 44 C 58 48, 54 50, 50 50 C 46 50, 42 48, 42 44 Z" fill="url(#mta_kq_skin)" stroke="#5a3a0a" stroke-width=".7"/>
+<circle cx="46" cy="42" r="1.6" fill="#120802"/><circle cx="54" cy="42" r="1.6" fill="#120802"/>
+<circle cx="46.5" cy="41.5" r=".5" fill="#fff"/><circle cx="54.5" cy="41.5" r=".5" fill="#fff"/>
+<path d="M47 46.5 q 3 1.5 6 0" stroke="#5a3a0a" stroke-width=".8" fill="none"/>`;
+
+  // Bách Thú Chi Vương
+  ART.b_bachthu = `<defs>
+  <linearGradient id="mta_bt_fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb04a"/><stop offset="1" stop-color="#b8601a"/></linearGradient>
+  <linearGradient id="mta_bt_antler" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8d8b0"/><stop offset="1" stop-color="#8a6a3a"/></linearGradient>
+  <radialGradient id="mta_bt_jungle" cx="50" cy="50" r="52" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3a6a2a" stop-opacity=".5"/><stop offset="1" stop-color="#0e1a0a" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="50" cy="50" r="49" fill="url(#mta_bt_jungle)"/>
+<g fill="#2e5a20"><path d="M2 80 C 8 70, 18 70, 16 82 Z M 4 60 C 12 52, 22 56, 18 64 Z M 98 80 C 92 70, 82 70, 84 82 Z M 96 60 C 88 52, 78 56, 82 64 Z"/></g>
+<g stroke="url(#mta_bt_antler)" stroke-width="2.6" stroke-linecap="round" fill="none">
+  <path d="M34 28 C 30 18, 24 12, 18 6 M 27 16 L 20 16 M 30 21 L 24 24"/><path d="M66 28 C 70 18, 76 12, 82 6 M 73 16 L 80 16 M 70 21 L 76 24"/>
+</g>
+<path d="M14 96 C 12 76, 26 62, 50 60 C 74 62, 88 76, 86 96 Z" fill="url(#mta_bt_fur)"/>
+<path d="M24 76 l 6 10 M 34 70 l 4 12 M 76 76 l -6 10 M 66 70 l -4 12 M 48 66 l 1 10 M 54 66 l -1 10" stroke="#1a0e04" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M20 50 C 12 40, 14 26, 24 22 C 28 30, 32 30, 36 26 C 40 32, 44 30, 50 26 C 56 30, 60 32, 64 26 C 68 30, 72 30, 76 22 C 86 26, 88 40, 80 50 C 84 62, 74 74, 50 74 C 26 74, 16 62, 20 50 Z" fill="#6a3a14"/>
+<path d="M28 44 C 26 30, 74 30, 72 44 C 74 58, 64 70, 50 70 C 36 70, 26 58, 28 44 Z" fill="url(#mta_bt_fur)" stroke="#3a1a06" stroke-width=".7"/>
+<path d="M44 34 l 2 6 M 50 32 v 7 M 56 34 l -2 6 M 30 44 l 7 2 M 30 50 l 6 1 M 70 44 l -7 2 M 70 50 l -6 1" stroke="#1a0e04" stroke-width="2" stroke-linecap="round"/>
+<path d="M36 56 C 38 52, 62 52, 64 56 C 64 66, 56 70, 50 70 C 44 70, 36 66, 36 56 Z" fill="#fff4e0"/>
+<path d="M35 45 C 37 41, 44 41, 46 45 C 44 48, 37 48, 35 45 Z M 65 45 C 63 41, 56 41, 54 45 C 56 48, 63 48, 65 45 Z" fill="#9aff6a"/>
+<path d="M40.5 42.5 v 5 M 59.5 42.5 v 5" stroke="#0a1a04" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M33 40 L 47 43.5 M 67 40 L 53 43.5" stroke="#1a0e04" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M45 54 L 50 58 L 55 54 Z" fill="#3a1a14"/>
+<path d="M50 58 v 3 M 50 61 q -4 3 -7 1 M 50 61 q 4 3 7 1" stroke="#3a1a14" stroke-width="1" fill="none"/>
+<path d="M43 63 L 44.5 68 L 46 63.5 Z M 57 63 L 55.5 68 L 54 63.5 Z" fill="#fff"/>
+<path d="M44 26 C 46 22, 54 22, 56 26 L 50 30 Z" fill="#9aff6a" opacity=".85"/>
+<circle cx="50" cy="25.5" r="1.4" fill="#fffbe0"/>`;
+
+  // Cửu Đầu Thủy Xà
+  ART.b_cuudau = `<defs>
+  <linearGradient id="mta_cd_body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c89a4a"/><stop offset="1" stop-color="#5a3a14"/></linearGradient>
+  <linearGradient id="mta_cd_dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6a32"/><stop offset="1" stop-color="#3a240c"/></linearGradient>
+  <linearGradient id="mta_cd_river" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6a3a"/><stop offset="1" stop-color="#3a2a14"/></linearGradient>
+</defs>
+<path d="M2 70 C 6 56, 10 50, 8 40 M 6 60 L 2 70 M 6 60 L 12 70 M 92 70 C 96 56, 92 48, 94 40 M 94 60 L 90 70 M 94 60 L 98 70" stroke="#2a3a1a" stroke-width="2" fill="none"/>
+<circle cx="8" cy="38" r="6" fill="#2e4a1e"/><circle cx="94" cy="38" r="6" fill="#2e4a1e"/>
+<path d="M44.6 74.0 Q 22.1 58.0 14.0 30.0" stroke="#1e1206" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M44.6 74.0 Q 22.1 58.0 14.0 30.0" stroke="url(#mta_cd_dark)" stroke-width="5.6" fill="none" stroke-linecap="round"/>
+<g transform="translate(14.0 30.0) rotate(-106) scale(1.2)"><path d="M-3 -4.4 C 3 -5.8, 9 -3.4, 11 -1 L 6 0 L 11 1 C 9 3.4, 3 5.8, -3 4.4 Z" fill="#6a4a1e" stroke="#1e1206" stroke-width=".5"/><path d="M11 -1 L 6 0 L 11 1 Z" fill="#3a0606"/><circle cx="3" cy="-2.5" r="1.2" fill="#ff8a1a"/><path d="M-1 -4 l -3 -3 l 4 1.6 Z" fill="#e8d8a0"/></g>
+<path d="M47.6 74.0 Q 37.6 51.0 34.0 16.0" stroke="#1e1206" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M47.6 74.0 Q 37.6 51.0 34.0 16.0" stroke="url(#mta_cd_dark)" stroke-width="5.6" fill="none" stroke-linecap="round"/>
+<g transform="translate(34.0 16.0) rotate(-96) scale(1.2)"><path d="M-3 -4.4 C 3 -5.8, 9 -3.4, 11 -1 L 6 0 L 11 1 C 9 3.4, 3 5.8, -3 4.4 Z" fill="#6a4a1e" stroke="#1e1206" stroke-width=".5"/><path d="M11 -1 L 6 0 L 11 1 Z" fill="#3a0606"/><circle cx="3" cy="-2.5" r="1.2" fill="#ff8a1a"/><path d="M-1 -4 l -3 -3 l 4 1.6 Z" fill="#e8d8a0"/></g>
+<path d="M52.4 74.0 Q 62.4 51.0 66.0 16.0" stroke="#1e1206" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M52.4 74.0 Q 62.4 51.0 66.0 16.0" stroke="url(#mta_cd_dark)" stroke-width="5.6" fill="none" stroke-linecap="round"/>
+<g transform="translate(66.0 16.0) rotate(-84) scale(1.2)"><path d="M-3 -4.4 C 3 -5.8, 9 -3.4, 11 -1 L 6 0 L 11 1 C 9 3.4, 3 5.8, -3 4.4 Z" fill="#6a4a1e" stroke="#1e1206" stroke-width=".5"/><path d="M11 -1 L 6 0 L 11 1 Z" fill="#3a0606"/><circle cx="3" cy="-2.5" r="1.2" fill="#ff8a1a"/><path d="M-1 -4 l -3 -3 l 4 1.6 Z" fill="#e8d8a0"/></g>
+<path d="M55.4 74.0 Q 77.9 58.0 86.0 30.0" stroke="#1e1206" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M55.4 74.0 Q 77.9 58.0 86.0 30.0" stroke="url(#mta_cd_dark)" stroke-width="5.6" fill="none" stroke-linecap="round"/>
+<g transform="translate(86.0 30.0) rotate(-74) scale(1.2)"><path d="M-3 -4.4 C 3 -5.8, 9 -3.4, 11 -1 L 6 0 L 11 1 C 9 3.4, 3 5.8, -3 4.4 Z" fill="#6a4a1e" stroke="#1e1206" stroke-width=".5"/><path d="M11 -1 L 6 0 L 11 1 Z" fill="#3a0606"/><circle cx="3" cy="-2.5" r="1.2" fill="#ff8a1a"/><path d="M-1 -4 l -3 -3 l 4 1.6 Z" fill="#e8d8a0"/></g>
+<path d="M42.4 80.0 Q 19.6 72.0 12.0 52.0" stroke="#1e1206" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M42.4 80.0 Q 19.6 72.0 12.0 52.0" stroke="url(#mta_cd_body)" stroke-width="5.6" fill="none" stroke-linecap="round"/>
+<g transform="translate(12.0 52.0) rotate(-111) scale(1.45)"><path d="M-3 -4.4 C 3 -5.8, 9 -3.4, 11 -1 L 6 0 L 11 1 C 9 3.4, 3 5.8, -3 4.4 Z" fill="#a87a32" stroke="#1e1206" stroke-width=".5"/><path d="M11 -1 L 6 0 L 11 1 Z" fill="#3a0606"/><circle cx="3" cy="-2.5" r="1.2" fill="#ff8a1a"/><path d="M-1 -4 l -3 -3 l 4 1.6 Z" fill="#e8d8a0"/></g>
+<path d="M45.6 80.0 Q 32.4 64.0 28.0 36.0" stroke="#1e1206" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M45.6 80.0 Q 32.4 64.0 28.0 36.0" stroke="url(#mta_cd_body)" stroke-width="5.6" fill="none" stroke-linecap="round"/>
+<g transform="translate(28.0 36.0) rotate(-99) scale(1.45)"><path d="M-3 -4.4 C 3 -5.8, 9 -3.4, 11 -1 L 6 0 L 11 1 C 9 3.4, 3 5.8, -3 4.4 Z" fill="#a87a32" stroke="#1e1206" stroke-width=".5"/><path d="M11 -1 L 6 0 L 11 1 Z" fill="#3a0606"/><circle cx="3" cy="-2.5" r="1.2" fill="#ff8a1a"/><path d="M-1 -4 l -3 -3 l 4 1.6 Z" fill="#e8d8a0"/></g>
+<path d="M50.0 80.0 Q 50.0 59.0 50.0 26.0" stroke="#1e1206" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M50.0 80.0 Q 50.0 59.0 50.0 26.0" stroke="url(#mta_cd_body)" stroke-width="5.6" fill="none" stroke-linecap="round"/>
+<g transform="translate(50.0 26.0) rotate(-90) scale(1.45)"><path d="M-3 -4.4 C 3 -5.8, 9 -3.4, 11 -1 L 6 0 L 11 1 C 9 3.4, 3 5.8, -3 4.4 Z" fill="#a87a32" stroke="#1e1206" stroke-width=".5"/><path d="M11 -1 L 6 0 L 11 1 Z" fill="#3a0606"/><circle cx="3" cy="-2.5" r="1.2" fill="#ff8a1a"/><path d="M-1 -4 l -3 -3 l 4 1.6 Z" fill="#e8d8a0"/></g>
+<path d="M54.4 80.0 Q 67.6 64.0 72.0 36.0" stroke="#1e1206" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M54.4 80.0 Q 67.6 64.0 72.0 36.0" stroke="url(#mta_cd_body)" stroke-width="5.6" fill="none" stroke-linecap="round"/>
+<g transform="translate(72.0 36.0) rotate(-81) scale(1.45)"><path d="M-3 -4.4 C 3 -5.8, 9 -3.4, 11 -1 L 6 0 L 11 1 C 9 3.4, 3 5.8, -3 4.4 Z" fill="#a87a32" stroke="#1e1206" stroke-width=".5"/><path d="M11 -1 L 6 0 L 11 1 Z" fill="#3a0606"/><circle cx="3" cy="-2.5" r="1.2" fill="#ff8a1a"/><path d="M-1 -4 l -3 -3 l 4 1.6 Z" fill="#e8d8a0"/></g>
+<path d="M57.6 80.0 Q 80.4 72.0 88.0 52.0" stroke="#1e1206" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M57.6 80.0 Q 80.4 72.0 88.0 52.0" stroke="url(#mta_cd_body)" stroke-width="5.6" fill="none" stroke-linecap="round"/>
+<g transform="translate(88.0 52.0) rotate(-69) scale(1.45)"><path d="M-3 -4.4 C 3 -5.8, 9 -3.4, 11 -1 L 6 0 L 11 1 C 9 3.4, 3 5.8, -3 4.4 Z" fill="#a87a32" stroke="#1e1206" stroke-width=".5"/><path d="M11 -1 L 6 0 L 11 1 Z" fill="#3a0606"/><circle cx="3" cy="-2.5" r="1.2" fill="#ff8a1a"/><path d="M-1 -4 l -3 -3 l 4 1.6 Z" fill="#e8d8a0"/></g>
+<path d="M18 92 C 18 80, 32 72, 50 72 C 68 72, 82 80, 82 92 Z" fill="url(#mta_cd_body)" stroke="#1e1206" stroke-width=".7"/>
+<rect x="0" y="86" width="100" height="14" fill="url(#mta_cd_river)"/><path d="M0 86 Q 12 82 24 86 T 48 86 T 72 86 T 100 86" stroke="#d8b878" stroke-width="1" fill="none"/>`;
+
+  // Đại Naga Mê Kông
+  ART.b_naga = `<defs>
+  <linearGradient id="mta_ng_body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ab88a"/><stop offset="1" stop-color="#0e4a3a"/></linearGradient>
+  <linearGradient id="mta_ng_gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#c0821e"/></linearGradient>
+  <linearGradient id="mta_ng_river" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a8ab0"/><stop offset="1" stop-color="#14304a"/></linearGradient>
+  <radialGradient id="mta_ng_halo" cx="50" cy="38" r="40" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd84a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd84a" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="50" cy="38" r="40" fill="url(#mta_ng_halo)"/>
+<path d="M50 70 Q 32.0 66.0 14 52" stroke="#0a2a20" stroke-width="7.5" fill="none" stroke-linecap="round"/><path d="M50 70 Q 32.0 66.0 14 52" stroke="url(#mta_ng_body)" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M50 70 Q 38.0 50.0 26 36" stroke="#0a2a20" stroke-width="7.5" fill="none" stroke-linecap="round"/><path d="M50 70 Q 38.0 50.0 26 36" stroke="url(#mta_ng_body)" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M50 70 Q 44.0 40.0 38 26" stroke="#0a2a20" stroke-width="7.5" fill="none" stroke-linecap="round"/><path d="M50 70 Q 44.0 40.0 38 26" stroke="url(#mta_ng_body)" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M50 70 Q 50.0 36.0 50 22" stroke="#0a2a20" stroke-width="7.5" fill="none" stroke-linecap="round"/><path d="M50 70 Q 50.0 36.0 50 22" stroke="url(#mta_ng_body)" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M50 70 Q 56.0 40.0 62 26" stroke="#0a2a20" stroke-width="7.5" fill="none" stroke-linecap="round"/><path d="M50 70 Q 56.0 40.0 62 26" stroke="url(#mta_ng_body)" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M50 70 Q 62.0 50.0 74 36" stroke="#0a2a20" stroke-width="7.5" fill="none" stroke-linecap="round"/><path d="M50 70 Q 62.0 50.0 74 36" stroke="url(#mta_ng_body)" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M50 70 Q 68.0 66.0 86 52" stroke="#0a2a20" stroke-width="7.5" fill="none" stroke-linecap="round"/><path d="M50 70 Q 68.0 66.0 86 52" stroke="url(#mta_ng_body)" stroke-width="6" fill="none" stroke-linecap="round"/>
+<g transform="translate(14 46) scale(1.0)">
+  <path d="M0 -8 C 6 -8, 8 -2, 7 4 C 6 8, 3 10, 0 10 C -3 10, -6 8, -7 4 C -8 -2, -6 -8, 0 -8 Z" fill="url(#mta_ng_body)" stroke="#0a2a20" stroke-width=".6"/>
+  <path d="M0 -8 L -2 -13 L 0 -11 L 2 -13 Z" fill="url(#mta_ng_gold)"/>
+  <path d="M-3 0 L -1 1.5 L -3 2 Z M 3 0 L 1 1.5 L 3 2 Z" fill="#ffe24a"/>
+  <path d="M-2 6 q 2 1.6 4 0" stroke="#0a2a20" stroke-width=".6" fill="none"/>
+  <path d="M-4 -4 C -2 -6, 2 -6, 4 -4" stroke="url(#mta_ng_gold)" stroke-width=".9" fill="none"/>
+</g>
+<g transform="translate(26 30) scale(1.0)">
+  <path d="M0 -8 C 6 -8, 8 -2, 7 4 C 6 8, 3 10, 0 10 C -3 10, -6 8, -7 4 C -8 -2, -6 -8, 0 -8 Z" fill="url(#mta_ng_body)" stroke="#0a2a20" stroke-width=".6"/>
+  <path d="M0 -8 L -2 -13 L 0 -11 L 2 -13 Z" fill="url(#mta_ng_gold)"/>
+  <path d="M-3 0 L -1 1.5 L -3 2 Z M 3 0 L 1 1.5 L 3 2 Z" fill="#ffe24a"/>
+  <path d="M-2 6 q 2 1.6 4 0" stroke="#0a2a20" stroke-width=".6" fill="none"/>
+  <path d="M-4 -4 C -2 -6, 2 -6, 4 -4" stroke="url(#mta_ng_gold)" stroke-width=".9" fill="none"/>
+</g>
+<g transform="translate(38 20) scale(1.0)">
+  <path d="M0 -8 C 6 -8, 8 -2, 7 4 C 6 8, 3 10, 0 10 C -3 10, -6 8, -7 4 C -8 -2, -6 -8, 0 -8 Z" fill="url(#mta_ng_body)" stroke="#0a2a20" stroke-width=".6"/>
+  <path d="M0 -8 L -2 -13 L 0 -11 L 2 -13 Z" fill="url(#mta_ng_gold)"/>
+  <path d="M-3 0 L -1 1.5 L -3 2 Z M 3 0 L 1 1.5 L 3 2 Z" fill="#ffe24a"/>
+  <path d="M-2 6 q 2 1.6 4 0" stroke="#0a2a20" stroke-width=".6" fill="none"/>
+  <path d="M-4 -4 C -2 -6, 2 -6, 4 -4" stroke="url(#mta_ng_gold)" stroke-width=".9" fill="none"/>
+</g>
+<g transform="translate(50 16) scale(1.3)">
+  <path d="M0 -8 C 6 -8, 8 -2, 7 4 C 6 8, 3 10, 0 10 C -3 10, -6 8, -7 4 C -8 -2, -6 -8, 0 -8 Z" fill="url(#mta_ng_body)" stroke="#0a2a20" stroke-width=".6"/>
+  <path d="M0 -8 L -2 -13 L 0 -11 L 2 -13 Z" fill="url(#mta_ng_gold)"/>
+  <path d="M-3 0 L -1 1.5 L -3 2 Z M 3 0 L 1 1.5 L 3 2 Z" fill="#ffe24a"/>
+  <path d="M-2 6 q 2 1.6 4 0" stroke="#0a2a20" stroke-width=".6" fill="none"/>
+  <path d="M-4 -4 C -2 -6, 2 -6, 4 -4" stroke="url(#mta_ng_gold)" stroke-width=".9" fill="none"/>
+</g>
+<g transform="translate(62 20) scale(1.0)">
+  <path d="M0 -8 C 6 -8, 8 -2, 7 4 C 6 8, 3 10, 0 10 C -3 10, -6 8, -7 4 C -8 -2, -6 -8, 0 -8 Z" fill="url(#mta_ng_body)" stroke="#0a2a20" stroke-width=".6"/>
+  <path d="M0 -8 L -2 -13 L 0 -11 L 2 -13 Z" fill="url(#mta_ng_gold)"/>
+  <path d="M-3 0 L -1 1.5 L -3 2 Z M 3 0 L 1 1.5 L 3 2 Z" fill="#ffe24a"/>
+  <path d="M-2 6 q 2 1.6 4 0" stroke="#0a2a20" stroke-width=".6" fill="none"/>
+  <path d="M-4 -4 C -2 -6, 2 -6, 4 -4" stroke="url(#mta_ng_gold)" stroke-width=".9" fill="none"/>
+</g>
+<g transform="translate(74 30) scale(1.0)">
+  <path d="M0 -8 C 6 -8, 8 -2, 7 4 C 6 8, 3 10, 0 10 C -3 10, -6 8, -7 4 C -8 -2, -6 -8, 0 -8 Z" fill="url(#mta_ng_body)" stroke="#0a2a20" stroke-width=".6"/>
+  <path d="M0 -8 L -2 -13 L 0 -11 L 2 -13 Z" fill="url(#mta_ng_gold)"/>
+  <path d="M-3 0 L -1 1.5 L -3 2 Z M 3 0 L 1 1.5 L 3 2 Z" fill="#ffe24a"/>
+  <path d="M-2 6 q 2 1.6 4 0" stroke="#0a2a20" stroke-width=".6" fill="none"/>
+  <path d="M-4 -4 C -2 -6, 2 -6, 4 -4" stroke="url(#mta_ng_gold)" stroke-width=".9" fill="none"/>
+</g>
+<g transform="translate(86 46) scale(1.0)">
+  <path d="M0 -8 C 6 -8, 8 -2, 7 4 C 6 8, 3 10, 0 10 C -3 10, -6 8, -7 4 C -8 -2, -6 -8, 0 -8 Z" fill="url(#mta_ng_body)" stroke="#0a2a20" stroke-width=".6"/>
+  <path d="M0 -8 L -2 -13 L 0 -11 L 2 -13 Z" fill="url(#mta_ng_gold)"/>
+  <path d="M-3 0 L -1 1.5 L -3 2 Z M 3 0 L 1 1.5 L 3 2 Z" fill="#ffe24a"/>
+  <path d="M-2 6 q 2 1.6 4 0" stroke="#0a2a20" stroke-width=".6" fill="none"/>
+  <path d="M-4 -4 C -2 -6, 2 -6, 4 -4" stroke="url(#mta_ng_gold)" stroke-width=".9" fill="none"/>
+</g>
+<path d="M20 92 C 20 78, 34 68, 50 68 C 66 68, 80 78, 80 92 Z" fill="url(#mta_ng_body)" stroke="#0a2a20" stroke-width=".7"/>
+<path d="M40 72 C 44 78, 56 78, 60 72 M 36 80 C 44 86, 56 86, 64 80" stroke="url(#mta_ng_gold)" stroke-width="1.6" fill="none"/>
+<rect x="0" y="86" width="100" height="14" fill="url(#mta_ng_river)"/><path d="M0 86 Q 12 82 24 86 T 48 86 T 72 86 T 100 86" stroke="#bfe8ff" stroke-width="1" fill="none"/>`;
+
+  // Kim Sí Hỏa Điểu
+  ART.b_hoadieu = `<defs>
+  <radialGradient id="mta_hd2_fire" cx="50" cy="55" r="50" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff2a0"/><stop offset=".35" stop-color="#ff9a2a"/><stop offset=".75" stop-color="#c8200e" stop-opacity=".6"/><stop offset="1" stop-color="#3a0604" stop-opacity="0"/></radialGradient>
+  <linearGradient id="mta_hd2_wing" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c8200e"/><stop offset=".5" stop-color="#ff8a1a"/><stop offset="1" stop-color="#ffe24a"/></linearGradient>
+  <linearGradient id="mta_hd2_gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset="1" stop-color="#d89a1a"/></linearGradient>
+</defs>
+<circle cx="50" cy="55" r="48" fill="url(#mta_hd2_fire)"/>
+<g fill="url(#mta_hd2_wing)" stroke="#7a1a06" stroke-width=".5">
+  <path d="M44 56 C 34 40, 18 26, 2 18 C 10 28, 8 32, 14 36 C 6 38, 8 44, 16 46 C 10 50, 14 54, 22 54 C 18 60, 26 62, 32 60 C 32 66, 40 66, 44 62 Z"/>
+  <path d="M56 56 C 66 40, 82 26, 98 18 C 90 28, 92 32, 86 36 C 94 38, 92 44, 84 46 C 90 50, 86 54, 78 54 C 82 60, 74 62, 68 60 C 68 66, 60 66, 56 62 Z"/>
+</g>
+<path d="M44 66 C 40 78, 30 88, 22 98 L 34 94 L 32 100 L 44 90 L 46 98 L 50 86 L 54 98 L 56 90 L 68 100 L 66 94 L 78 98 C 70 88, 60 78, 56 66 Z" fill="url(#mta_hd2_wing)" stroke="#7a1a06" stroke-width=".5"/>
+<path d="M42 64 C 40 50, 44 40, 50 38 C 56 40, 60 50, 58 64 C 56 70, 44 70, 42 64 Z" fill="url(#mta_hd2_gold)" stroke="#7a4a06" stroke-width=".6"/>
+<path d="M44 40 C 42 30, 46 22, 50 22 C 54 22, 58 30, 56 40 Z" fill="url(#mta_hd2_gold)" stroke="#7a4a06" stroke-width=".6"/>
+<path d="M50 22 C 46 14, 48 8, 52 4 C 52 10, 56 12, 54 18 C 58 14, 62 16, 60 20 Z" fill="#ff5a1a"/>
+<path d="M54 28 L 64 30 L 54 32 Z" fill="#ffb81a" stroke="#7a4a06" stroke-width=".5"/>
+<circle cx="52" cy="28" r="1.6" fill="#120402"/><circle cx="52.4" cy="27.6" r=".5" fill="#fff"/>
+<path d="M45 48 q 5 3 10 0 M 45 54 q 5 3 10 0" stroke="#d87a1a" stroke-width=".8" fill="none"/>`;
+
+  // Vạn Đảo Hải Long
+  ART.b_haolong = `<defs>
+  <linearGradient id="mta_hl_body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a5a9a"/><stop offset=".5" stop-color="#4ab0e8"/><stop offset="1" stop-color="#0e2a5a"/></linearGradient>
+  <linearGradient id="mta_hl_sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a7ab8"/><stop offset="1" stop-color="#0a2040"/></linearGradient>
+  <linearGradient id="mta_hl_gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset="1" stop-color="#d89a1a"/></linearGradient>
+</defs>
+<rect x="0" y="66" width="100" height="34" fill="url(#mta_hl_sea)"/>
+<path d="M6 70 L 12 60 L 18 70 Z M 80 72 L 88 58 L 96 72 Z" fill="#2a4a3a"/>
+<path d="M14 92 C 4 80, 16 66, 30 74 C 44 82, 40 60, 54 56 C 70 52, 66 34, 56 30" stroke="#06142a" stroke-width="13" fill="none" stroke-linecap="round"/>
+<path d="M14 92 C 4 80, 16 66, 30 74 C 44 82, 40 60, 54 56 C 70 52, 66 34, 56 30" stroke="url(#mta_hl_body)" stroke-width="11" fill="none" stroke-linecap="round"/>
+<path d="M14 92 C 4 80, 16 66, 30 74 C 44 82, 40 60, 54 56 C 70 52, 66 34, 56 30" stroke="url(#mta_hl_gold)" stroke-width="2" fill="none" stroke-dasharray="1 4" transform="translate(-2 -4)"/>
+<path d="M22 76 l -3 -5 l 5 2 M 36 78 l -1 -6 l 4 4 M 46 64 l -2 -6 l 5 3 M 62 50 l 1 -6 l 3 5" stroke="#bfe8ff" stroke-width="1.4" fill="none"/>
+<path d="M44 26 C 44 16, 70 14, 74 24 C 78 32, 70 38, 58 38 C 48 38, 44 34, 44 26 Z" fill="url(#mta_hl_body)" stroke="#06142a" stroke-width=".8"/>
+<path d="M72 26 C 80 26, 86 28, 88 32 C 82 34, 76 34, 70 32 Z" fill="url(#mta_hl_body)" stroke="#06142a" stroke-width=".7"/>
+<path d="M74 32 L 86 33 M 76 34 L 77 36 M 80 34 L 81 36" stroke="#fff" stroke-width=".8"/>
+<path d="M52 18 C 48 8, 40 6, 34 8 C 40 10, 44 14, 46 20 Z M 62 16 C 62 6, 70 2, 76 2 C 70 6, 68 10, 66 18 Z" fill="url(#mta_hl_gold)" stroke="#7a4a06" stroke-width=".5"/>
+<path d="M58 23 C 60 21, 64 21, 66 23 C 64 25, 60 25, 58 23 Z" fill="#ffe24a"/><path d="M62 21.4 v 3.2" stroke="#06142a" stroke-width="1"/>
+<path d="M84 30 C 92 24, 96 30, 98 24 M 84 34 C 90 40, 96 36, 98 42" stroke="#bfe8ff" stroke-width="1" fill="none"/>
+<path d="M46 30 C 38 34, 34 30, 28 34 M 46 34 C 40 40, 34 38, 30 44" stroke="#bfe8ff" stroke-width="1.2" fill="none"/>
+<path d="M0 70 Q 10 64 20 70 T 40 70 T 60 70 T 80 70 T 100 70" stroke="#e8faff" stroke-width="1.4" fill="none"/>
+<path d="M0 80 Q 12 76 24 80 T 48 80 T 72 80 T 100 80" stroke="#8ad0f0" stroke-width="1" fill="none" opacity=".7"/>`;
+
+  // Vô Cực Ma Long Chi Tổ
+  ART.b_vocuc5 = `<defs>
+  <radialGradient id="mta_mlt_void" cx="50" cy="45" r="52" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5a1a8a" stop-opacity=".6"/><stop offset="1" stop-color="#0a0414" stop-opacity="0"/></radialGradient>
+  <linearGradient id="mta_mlt_scale" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2a6a"/><stop offset="1" stop-color="#120a1e"/></linearGradient>
+  <linearGradient id="mta_mlt_horn" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3a2a4a"/><stop offset="1" stop-color="#d8b0ff"/></linearGradient>
+</defs>
+<circle cx="50" cy="45" r="49" fill="url(#mta_mlt_void)"/>
+<g fill="#fff"><circle cx="12" cy="14" r=".8"/><circle cx="88" cy="18" r="1"/><circle cx="80" cy="80" r=".7"/><circle cx="16" cy="76" r=".8"/></g>
+<path d="M8 96 C 6 74, 24 60, 50 58 C 76 60, 94 74, 92 96 Z" fill="url(#mta_mlt_scale)"/>
+<path d="M30 70 l 4 -4 l 4 4 M 44 66 l 4 -4 l 4 4 M 58 66 l 4 -4 l 4 4 M 22 82 l 4 -4 l 4 4 M 70 70 l 4 -4 l 4 4" stroke="#b07aff" stroke-width="1" fill="none" opacity=".7"/>
+<path d="M30 32 C 24 18, 18 10, 10 6 C 18 16, 20 24, 26 34 Z M 70 32 C 76 18, 82 10, 90 6 C 82 16, 80 24, 74 34 Z" fill="url(#mta_mlt_horn)" stroke="#1a0a2a" stroke-width=".5"/>
+<path d="M38 26 C 36 16, 36 8, 40 2 C 42 10, 44 18, 44 26 Z M 62 26 C 64 16, 64 8, 60 2 C 58 10, 56 18, 56 26 Z" fill="url(#mta_mlt_horn)" stroke="#1a0a2a" stroke-width=".5"/>
+<path d="M24 44 C 22 26, 78 26, 76 44 C 78 56, 70 66, 62 72 L 38 72 C 30 66, 22 56, 24 44 Z" fill="url(#mta_mlt_scale)" stroke="#05020a" stroke-width=".9"/>
+<path d="M18 42 L 26 48 L 22 54 L 28 56 M 82 42 L 74 48 L 78 54 L 72 56" stroke="#7a4aaa" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+<path d="M30 42 L 46 46 L 32 50 Z M 70 42 L 54 46 L 68 50 Z" fill="#c84aff"/>
+<path d="M36 44 v 4 M 64 44 v 4" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M28 38 L 46 43 M 72 38 L 54 43" stroke="#05020a" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M42 56 C 44 54, 56 54, 58 56 C 58 60, 54 62, 50 62 C 46 62, 42 60, 42 56 Z" fill="#2a1a3a"/>
+<circle cx="46" cy="57" r="1" fill="#c84aff"/><circle cx="54" cy="57" r="1" fill="#c84aff"/>
+<path d="M36 64 C 42 72, 58 72, 64 64 C 58 68, 42 68, 36 64 Z" fill="#c84aff" opacity=".9"/>
+<path d="M38 65 L 40 72 L 42 66 Z M 62 65 L 60 72 L 58 66 Z M 46 67 L 47 71 L 48 67.5 Z M 54 67 L 53 71 L 52 67.5 Z" fill="#f4ecff"/>
+<path d="M44 74 C 40 82, 46 86, 50 92 C 54 86, 60 82, 56 74" fill="#c84aff" opacity=".35"/>`;
+
+  // Thiên Đạo Huyền Việt
+  ART.b_thiendao = `<defs>
+  <radialGradient id="mta_tdv_sky" cx="50" cy="50" r="52" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff6d0"/><stop offset=".3" stop-color="#d8a24a" stop-opacity=".7"/><stop offset=".7" stop-color="#3a2a5a" stop-opacity=".6"/><stop offset="1" stop-color="#0a0a18" stop-opacity="0"/></radialGradient>
+  <linearGradient id="mta_tdv_robe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="#c8b48a" stop-opacity=".4"/></linearGradient>
+  <linearGradient id="mta_tdv_gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset="1" stop-color="#b8821e"/></linearGradient>
+</defs>
+<circle cx="50" cy="50" r="49" fill="url(#mta_tdv_sky)"/>
+<circle cx="50" cy="36" r="27" fill="none" stroke="url(#mta_tdv_gold)" stroke-width="1.6"/>
+<circle cx="50" cy="36" r="23" fill="none" stroke="url(#mta_tdv_gold)" stroke-width=".7" stroke-dasharray="1.6 1.6"/>
+<g fill="url(#mta_tdv_gold)">
+  <path id="mta_tdv_ray" d="M50 7 L 51.6 14 L 48.4 14 Z"/>
+  <use href="#mta_tdv_ray" transform="rotate(30 50 36)"/><use href="#mta_tdv_ray" transform="rotate(60 50 36)"/><use href="#mta_tdv_ray" transform="rotate(90 50 36)"/>
+  <use href="#mta_tdv_ray" transform="rotate(120 50 36)"/><use href="#mta_tdv_ray" transform="rotate(150 50 36)"/><use href="#mta_tdv_ray" transform="rotate(180 50 36)"/>
+  <use href="#mta_tdv_ray" transform="rotate(210 50 36)"/><use href="#mta_tdv_ray" transform="rotate(240 50 36)"/><use href="#mta_tdv_ray" transform="rotate(270 50 36)"/>
+  <use href="#mta_tdv_ray" transform="rotate(300 50 36)"/><use href="#mta_tdv_ray" transform="rotate(330 50 36)"/>
+</g>
+<path d="M24 98 C 26 76, 36 60, 50 58 C 64 60, 74 76, 76 98 Z" fill="url(#mta_tdv_robe)"/>
+<path d="M50 58 L 50 98 M 40 66 C 44 74, 44 86, 42 98 M 60 66 C 56 74, 56 86, 58 98" stroke="#d8b56a" stroke-width=".8" fill="none" opacity=".8"/>
+<path d="M30 74 C 20 68, 12 60, 8 50 M 70 74 C 80 68, 88 60, 92 50" stroke="url(#mta_tdv_robe)" stroke-width="5" stroke-linecap="round" fill="none"/>
+<circle cx="8" cy="48" r="4" fill="#fffbe0" opacity=".9"/><circle cx="92" cy="48" r="4" fill="#fffbe0" opacity=".9"/>
+<path d="M40 40 C 40 28, 60 28, 60 40 C 60 50, 55 56, 50 56 C 45 56, 40 50, 40 40 Z" fill="#fffbe8" stroke="#d8b56a" stroke-width=".8"/>
+<path d="M44 42 h 4 M 52 42 h 4" stroke="#d8a24a" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
+<path d="M50 32 L 52 36 L 50 40 L 48 36 Z" fill="#ffb81a"/>
+<path d="M38 30 C 42 22, 58 22, 62 30 L 58 28 L 54 24 L 50 27 L 46 24 L 42 28 Z" fill="url(#mta_tdv_gold)"/>`;
+
+  // Rangda
+  ART.b_rangda = `<defs>
+  <linearGradient id="mta_rg_hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c8c0b0"/></linearGradient>
+  <linearGradient id="mta_rg_face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4e8d0"/><stop offset="1" stop-color="#b8a080"/></linearGradient>
+  <linearGradient id="mta_rg_gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#b0701a"/></linearGradient>
+  <radialGradient id="mta_rg_bg" cx="50" cy="45" r="50" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#8a1a1a" stop-opacity=".55"/><stop offset="1" stop-color="#1a0606" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="50" cy="45" r="49" fill="url(#mta_rg_bg)"/>
+<path d="M50 4 C 22 4, 6 26, 6 50 C 6 74, 14 90, 22 100 L 78 100 C 86 90, 94 74, 94 50 C 94 26, 78 4, 50 4 Z" fill="url(#mta_rg_hair)"/>
+<path d="M14 40 l -8 6 M 12 56 l -9 4 M 14 72 l -8 6 M 86 40 l 8 6 M 88 56 l 9 4 M 86 72 l 8 6 M 30 10 l -4 -6 M 70 10 l 4 -6" stroke="#e8e0d0" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M26 22 C 32 10, 68 10, 74 22 L 70 26 L 66 18 L 62 24 L 58 14 L 54 22 L 50 12 L 46 22 L 42 14 L 38 24 L 34 18 L 30 26 Z" fill="url(#mta_rg_gold)" stroke="#6a3a0a" stroke-width=".5"/>
+<circle cx="50" cy="20" r="2.2" fill="#c8202a"/>
+<path d="M28 40 C 26 24, 74 24, 72 40 C 74 56, 66 70, 50 72 C 34 70, 26 56, 28 40 Z" fill="url(#mta_rg_face)" stroke="#5a3a1a" stroke-width=".8"/>
+<circle cx="38" cy="40" r="6.4" fill="#fff" stroke="#5a1a0a" stroke-width="1"/><circle cx="62" cy="40" r="6.4" fill="#fff" stroke="#5a1a0a" stroke-width="1"/>
+<circle cx="38" cy="40" r="3" fill="#c8202a"/><circle cx="62" cy="40" r="3" fill="#c8202a"/>
+<circle cx="38" cy="40" r="1.3" fill="#120402"/><circle cx="62" cy="40" r="1.3" fill="#120402"/>
+<path d="M30 32 C 34 28, 42 28, 46 32 M 70 32 C 66 28, 58 28, 54 32" stroke="#120402" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<path d="M45 48 C 45 44, 55 44, 55 48 C 56 52, 44 52, 45 48 Z" fill="#a87a5a" stroke="#5a3a1a" stroke-width=".6"/>
+<path d="M34 56 C 40 62, 60 62, 66 56 C 64 64, 36 64, 34 56 Z" fill="#3a0606"/>
+<path d="M36 57 L 37 50 L 40 59 Z M 64 57 L 63 50 L 60 59 Z" fill="#fff"/>
+<path d="M44 60 C 44 72, 46 84, 50 96 C 54 84, 56 72, 56 60 Z" fill="#d82a3a" stroke="#7a0a14" stroke-width=".6"/>
+<path d="M50 64 v 28" stroke="#9a1a24" stroke-width=".8"/>
+<path d="M22 70 L 14 84 M 22 70 L 18 86 M 22 70 L 24 86 M 78 70 L 86 84 M 78 70 L 82 86 M 78 70 L 76 86" stroke="#f4ecd8" stroke-width="1.6" stroke-linecap="round"/>`;
+
+  // 4 kiểu boss tầng Vô Cực (mỗi Đạo Cảnh đổi màu bằng hue-rotate) — không phải loài Ma Thú nên để ngoài ART
+  const VC_ART = {
+    '👤': `<defs>
+  <radialGradient id="mta_vma_void" cx="50" cy="50" r="50" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3a6aff" stop-opacity=".5"/><stop offset="1" stop-color="#05081a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="mta_vma_cloak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1e3a"/><stop offset="1" stop-color="#05060e" stop-opacity=".3"/></linearGradient>
+</defs>
+<circle cx="50" cy="50" r="49" fill="url(#mta_vma_void)"/>
+<path d="M50 8 C 30 8, 22 30, 22 50 C 22 64, 14 80, 6 98 L 20 92 L 26 100 L 36 92 L 44 100 L 50 92 L 56 100 L 64 92 L 74 100 L 80 92 L 94 98 C 86 80, 78 64, 78 50 C 78 30, 70 8, 50 8 Z" fill="url(#mta_vma_cloak)" stroke="#5a7aff" stroke-width=".8"/>
+<path d="M50 14 C 36 14, 32 30, 32 42 C 32 54, 40 62, 50 62 C 60 62, 68 54, 68 42 C 68 30, 64 14, 50 14 Z" fill="#020308"/>
+<path d="M38 40 C 40 36, 46 36, 47 40 C 46 42, 40 42, 38 40 Z M 62 40 C 60 36, 54 36, 53 40 C 54 42, 60 42, 62 40 Z" fill="#8ab0ff"/>
+<circle cx="42.5" cy="39.6" r="1" fill="#fff"/><circle cx="57.5" cy="39.6" r="1" fill="#fff"/>
+<path d="M42 51 L 45 54 L 48 51 L 50 54 L 52 51 L 55 54 L 58 51" stroke="#8ab0ff" stroke-width="1" fill="none"/>
+<path d="M22 60 C 12 56, 8 46, 10 38 M 78 60 C 88 56, 92 46, 90 38" stroke="#1a1e3a" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M10 38 l -4 -5 M 10 38 l -1 -6 M 10 38 l 3 -5 M 90 38 l 4 -5 M 90 38 l 1 -6 M 90 38 l -3 -5" stroke="#8ab0ff" stroke-width="1.4" stroke-linecap="round"/>
+<g fill="#8ab0ff" opacity=".7"><circle cx="16" cy="20" r="1"/><circle cx="84" cy="24" r="1.2"/><circle cx="28" cy="80" r=".8"/><circle cx="74" cy="76" r=".9"/></g>`,
+    '😈': `<defs>
+  <radialGradient id="mta_vtm_bg" cx="50" cy="50" r="50" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ff3a5a" stop-opacity=".5"/><stop offset="1" stop-color="#1a0408" stop-opacity="0"/></radialGradient>
+  <linearGradient id="mta_vtm_l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4e8e0"/><stop offset="1" stop-color="#b8a098"/></linearGradient>
+  <linearGradient id="mta_vtm_r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a1a2a"/><stop offset="1" stop-color="#1a0408"/></linearGradient>
+</defs>
+<circle cx="50" cy="50" r="49" fill="url(#mta_vtm_bg)"/>
+<path d="M26 96 C 24 80, 36 70, 50 70 L 50 96 Z" fill="#e8dcd4"/><path d="M74 96 C 76 80, 64 70, 50 70 L 50 96 Z" fill="#2a0a12"/>
+<path d="M50 14 C 36 14, 26 26, 26 42 C 26 58, 36 70, 50 72 Z" fill="url(#mta_vtm_l)" stroke="#5a3a3a" stroke-width=".7"/>
+<path d="M50 14 C 64 14, 74 26, 74 42 C 74 58, 64 70, 50 72 Z" fill="url(#mta_vtm_r)" stroke="#05020a" stroke-width=".7"/>
+<path d="M72 26 L 82 12 L 76 28 Z M 70 20 L 74 6 L 68 22 Z" fill="#2a0a12" stroke="#ff3a5a" stroke-width=".5"/>
+<path d="M50 12 L 48 22 L 52 30 L 48 40 L 52 50 L 48 60 L 52 72" stroke="#ff3a5a" stroke-width="1.2" fill="none"/>
+<path d="M34 40 C 36 37, 42 37, 44 40 C 42 42, 36 42, 34 40 Z" fill="#3a2a2a"/><circle cx="39" cy="40" r="1.3" fill="#fff"/>
+<path d="M33 35 q 6 -3 11 0" stroke="#3a2a2a" stroke-width="1" fill="none"/>
+<path d="M56 38 L 67 36 L 64 43 Z" fill="#ff2a3a"/><circle cx="61.5" cy="39.4" r="1.1" fill="#ffe24a"/>
+<path d="M55 33 L 68 30" stroke="#05020a" stroke-width="2" stroke-linecap="round"/>
+<path d="M38 58 q 6 2 12 0" stroke="#5a3a3a" stroke-width="1.1" fill="none"/>
+<path d="M50 58 C 56 60, 62 58, 66 52 C 62 62, 54 64, 50 62 Z" fill="#ff2a3a"/>
+<path d="M56 59 l 1 3 l 1 -3.4 M 61 57.5 l 1 3 l .6 -3.4" fill="#fff"/>
+<path d="M40 48 l -2 6 M 62 48 l 3 6" stroke="#9a7a7a" stroke-width=".6" opacity=".6"/>`,
+    '🦣': `<defs>
+  <linearGradient id="mta_vct_skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a8a6a"/><stop offset="1" stop-color="#3a3024"/></linearGradient>
+  <linearGradient id="mta_vct_tusk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="#b8a478"/></linearGradient>
+  <radialGradient id="mta_vct_bg" cx="50" cy="60" r="52" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffaa4a" stop-opacity=".4"/><stop offset="1" stop-color="#1a1006" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="50" cy="55" r="49" fill="url(#mta_vct_bg)"/>
+<path d="M6 96 C 2 70, 16 40, 50 36 C 84 40, 98 70, 94 96 Z" fill="url(#mta_vct_skin)" stroke="#1a140c" stroke-width=".9"/>
+<path d="M14 70 C 10 60, 14 50, 22 46 M 86 70 C 90 60, 86 50, 78 46 M 30 42 l -4 -6 M 70 42 l 4 -6 M 50 36 v -6" stroke="#6a5a3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<path d="M24 50 C 20 40, 28 34, 34 40 Z M 76 50 C 80 40, 72 34, 66 40 Z" fill="#5a4a32"/>
+<path d="M30 54 C 30 40, 70 40, 70 54 C 70 66, 62 74, 50 74 C 38 74, 30 66, 30 54 Z" fill="url(#mta_vct_skin)" stroke="#1a140c" stroke-width=".8"/>
+<path d="M36 54 C 38 51, 43 51, 44 54 C 43 56, 38 56, 36 54 Z M 64 54 C 62 51, 57 51, 56 54 C 57 56, 62 56, 64 54 Z" fill="#ffb84a"/>
+<circle cx="40" cy="54" r="1.1" fill="#1a0a02"/><circle cx="60" cy="54" r="1.1" fill="#1a0a02"/>
+<path d="M34 49 L 45 52 M 66 49 L 55 52" stroke="#1a140c" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M46 60 C 44 70, 46 82, 42 94 C 46 96, 50 92, 50 84 C 50 92, 54 96, 58 94 C 54 82, 56 70, 54 60 Z" fill="url(#mta_vct_skin)" stroke="#1a140c" stroke-width=".7"/>
+<path d="M47 66 h 6 M 47 72 h 6 M 47 78 h 6" stroke="#2a2016" stroke-width=".7"/>
+<path d="M40 64 C 30 70, 22 80, 24 92 C 28 84, 34 76, 42 70 Z M 60 64 C 70 70, 78 80, 76 92 C 72 84, 66 76, 58 70 Z" fill="url(#mta_vct_tusk)" stroke="#6a5a3a" stroke-width=".6"/>
+<g stroke="#ffb84a" stroke-width=".8" opacity=".6" fill="none"><path d="M18 80 l 4 -2 l 2 4 M 80 84 l -4 -2 l -1 4 M 36 44 l 3 2"/></g>`,
+    '🗡': `<defs>
+  <radialGradient id="mta_vtt_bg" cx="50" cy="45" r="50" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffd84a" stop-opacity=".45"/><stop offset="1" stop-color="#1a1406" stop-opacity="0"/></radialGradient>
+  <linearGradient id="mta_vtt_armor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eef8"/><stop offset=".5" stop-color="#8a96aa"/><stop offset="1" stop-color="#2a3040"/></linearGradient>
+  <linearGradient id="mta_vtt_gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#b0701a"/></linearGradient>
+  <linearGradient id="mta_vtt_blade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#8aa0b8"/></linearGradient>
+</defs>
+<circle cx="50" cy="45" r="49" fill="url(#mta_vtt_bg)"/>
+<g transform="rotate(-35 50 50)"><rect x="47.8" y="2" width="4.4" height="70" rx="1.4" fill="url(#mta_vtt_blade)" stroke="#3a4050" stroke-width=".4"/><rect x="42" y="70" width="16" height="3.4" rx="1" fill="url(#mta_vtt_gold)"/><rect x="48" y="73" width="4" height="12" fill="#5a2a14"/></g>
+<g transform="rotate(35 50 50)"><rect x="47.8" y="2" width="4.4" height="70" rx="1.4" fill="url(#mta_vtt_blade)" stroke="#3a4050" stroke-width=".4"/><rect x="42" y="70" width="16" height="3.4" rx="1" fill="url(#mta_vtt_gold)"/><rect x="48" y="73" width="4" height="12" fill="#5a2a14"/></g>
+<path d="M14 96 C 12 78, 26 66, 50 64 C 74 66, 88 78, 86 96 Z" fill="url(#mta_vtt_armor)" stroke="#1a1e2a" stroke-width=".8"/>
+<path d="M14 80 C 18 70, 30 66, 34 70 L 30 84 Z M 86 80 C 82 70, 70 66, 66 70 L 70 84 Z" fill="url(#mta_vtt_gold)"/>
+<path d="M40 70 L 50 82 L 60 70 M 36 84 h 28" stroke="url(#mta_vtt_gold)" stroke-width="2" fill="none"/>
+<path d="M30 42 C 30 22, 70 22, 70 42 L 68 56 C 66 64, 58 68, 50 68 C 42 68, 34 64, 32 56 Z" fill="url(#mta_vtt_armor)" stroke="#1a1e2a" stroke-width=".9"/>
+<path d="M50 10 C 46 16, 46 22, 50 26 C 54 22, 54 16, 50 10 Z" fill="#c8202a"/>
+<path d="M30 40 L 22 28 L 34 34 Z M 70 40 L 78 28 L 66 34 Z" fill="url(#mta_vtt_gold)"/>
+<path d="M34 44 h 32 v 8 c 0 4, -32 4, -32 0 Z" fill="#0a0c14"/>
+<path d="M38 47 L 46 49 L 38 50 Z M 62 47 L 54 49 L 62 50 Z" fill="#ffe24a"/>
+<path d="M50 30 v 14 M 44 56 v 8 M 50 56 v 10 M 56 56 v 8" stroke="#3a4050" stroke-width="1" />
+<path d="M32 40 C 40 36, 60 36, 68 40" stroke="url(#mta_vtt_gold)" stroke-width="2" fill="none"/>`,
+  };
   HV.MT_ART = Object.assign(HV.MT_ART || {}, ART);
   // dùng tranh làm ảnh boss
   const toImg = (inner) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${inner}</svg>`);
   Object.keys(ART).forEach((k) => {
     const bid = k.replace(/^(yt_|b_|vl_)/, ''), b = HV.Combat && HV.Combat.BOSS[bid];
     if (b && !b.img) b.img = toImg(ART[k]);
+  });
+  // Yêu Tổ Lạc Long Chân Thân (id 'laclongto') dùng chung tranh với loài yt_laclong
+  if (HV.Combat && HV.Combat.BOSS.laclongto && !HV.Combat.BOSS.laclongto.img) HV.Combat.BOSS.laclongto.img = toImg(ART.yt_laclong);
+  // boss tầng Vô Cực: vocuc1..40, mỗi 5 tầng là Đạo Cảnh Chủ (giữ emoji/tranh riêng); 8 Đạo Cảnh xoay màu 45° mỗi cảnh
+  const VC_IMG = {}; Object.keys(VC_ART).forEach((e) => (VC_IMG[e] = toImg(VC_ART[e])));
+  (HV.BOSSES || []).forEach((b) => {
+    const m = /^vocuc(\d+)$/.exec(b.id); if (!m || b.img || !VC_IMG[b.icon]) return;
+    b.img = VC_IMG[b.icon]; b.imgHue = Math.floor((+m[1] - 1) / 5) * 45;
   });
   HV.mtArtImg = toImg;
 })(typeof window !== 'undefined' ? window : globalThis);

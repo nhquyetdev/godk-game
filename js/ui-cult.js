@@ -57,7 +57,7 @@ function wireCult() {
     refresh();
   };
   $('#btnPend').onclick = openPending;
-  $('#qTukhi').onclick = () => { C.usePill(S, 'tukhi'); refresh(); };
+  holdRepeat($('#qTukhi'), () => { const k = C.usePill(S, 'tukhi'); refresh(); return !!k && S.pills.tukhi > 0; }); // v2.2.6: giữ để dùng liên tục
   $('#qHeal').onclick = () => { C.usePill(S, 'hoithuong'); refresh(); };
   fx.particles = [];
 }

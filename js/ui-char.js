@@ -157,7 +157,7 @@ function pctMods(m) {
 }
 function forgeHtml() {
   const E = HV.Equip, lang = HV.lang;
-  const mats = HV.MAT_IDS.map((k) => `<span class="chip mat" title="${esc(HV.ds(HV.MATS[k]))}">${HV.MATS[k].icon} ${HV.nm(HV.MATS[k])} <b>${fmt(S.mats[k] || 0)}</b></span>`).join('');
+  const mats = HV.MAT_IDS.map((k) => `<span class="chip mat tap" data-matinfo="${k}" title="${esc(t('src_tap'))}">${HV.MATS[k].icon} ${HV.nm(HV.MATS[k])} <b>${fmt(S.mats[k] || 0)}</b></span>`).join('') + `<span class="chip tap" data-matinfo="tt">📖 ${t('src_title')}</span>`;
   const slots = HV.EQ_SLOT_IDS.map((k) => {
     const SL = HV.EQ_SLOTS[k], it = S.equip[k], ti = E.tierInfo(it), c = E.nextCost(S, k);
     const col = ti ? ti.color : 'var(--muted)';
@@ -196,7 +196,7 @@ function kbCard(k, eqd) {
 function kybaoHtml() {
   const KB = HV.KyBao, eq = KB.equipped(S), own = Object.keys(S.kb.own).length;
   const odds = HV.kbRarityOdds(S);
-  return `<div class="panel kbp"><div class="row between"><h3>🏺 ${t('kb_title')}</h3><span class="chip gold">${own} / ${KB.LIST.length}</span></div>
+  return `<div class="panel kbp"><div class="row between"><h3>🏺 ${t('kb_title')}</h3><span><span class="chip tap" data-matinfo="kb">📖</span> <span class="chip gold">${own} / ${KB.LIST.length}</span></span></div>
     <small class="muted">${t('kb_desc', { n: KB.slots(S) })}</small>
     <small class="muted">${t('kb_codex', { p: (KB.codexBonus(S) * 100).toFixed(1) })} · ${t('kb_odds')}: ${[1, 2, 3, 4, 5].map((r) => odds[r] > 0 ? `${r >= 4 && !KB.LIST.some((k) => k.r === r && S.kb.own[k.id]) ? '？？？' : kbRar(r)} ${(odds[r] * 100).toFixed(odds[r] < 0.1 ? 1 : 0)}%` : '').filter(Boolean).join(' · ')}</small>
     <div class="lbl">${t('kb_worn')} (${eq.length}/${KB.slots(S)})</div><div class="kbgrid">${eq.length ? eq.map((id) => kbCard(HV.KYBAO[id], true)).join('') : `<p class="muted">${t('kb_none')}</p>`}</div>

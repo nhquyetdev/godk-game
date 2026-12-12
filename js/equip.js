@@ -21,6 +21,19 @@
     dh: { icon: '🔱', vi: 'Đế Hồn', en: 'Emperor Soul', dVi: 'Boss chặn đường từ Vô Cực, Đạo Cảnh Chủ, tầng chủ tháp, boss thử thách Tam Giới.', dEn: 'Limitless gate bosses, Stage Lords, tower floor lords, Three-Realms trial bosses.' },
     hd: { icon: '🌑', vi: 'Hỗn Độn Thạch', en: 'Chaos Stone', dVi: 'Boss Hồng Hoang, Hỗn Mang Cổ Thần, tầng chủ tháp từ tầng 100.', dEn: 'Primeval bosses, the Ancient God of Chaos, tower floor lords from floor 100.' },
   };
+  // v2.2.6: danh sách nguồn đầy đủ (hiện khi bấm vào vật liệu / nút 📖 Nguồn vật phẩm)
+  const SRC = {
+    tt: [['Săn yêu thú — Tinh Anh rơi ×5; vùng Hiểm Địa và bản đồ càng cao càng nhiều', 'Hunting — elites drop ×5; more in dangerous zones and higher maps'],
+      ['Boss chặn đường (trước Vô Cực): +40', 'Gate bosses (before Limitless): +40'], ['Thông Thiên Tháp: mỗi tầng thắng', 'Heaven Tower: every floor cleared'], ['Thập Bát Địa Ngục: mỗi tầng', 'Eighteen Hells: every floor']],
+    th: [['Boss khu vực, boss mini, Thủy Tinh · Sơn Tinh', 'Regional bosses, mini bosses, Thủy Tinh · Sơn Tinh'], ['Thông Thiên Tháp: lần đầu mỗi 5 tầng; đánh lại các tầng gần kỷ lục', 'Heaven Tower: first clear of every 5th floor; replaying floors near your record'],
+      ['Thập Bát Địa Ngục', 'Eighteen Hells'], ['Bí cảnh', 'Secret realms'], ['Vạn Lý Hành: boss Thần Thoại, Thần Thú Du Hành, Viễn Chinh', 'The Long Journey: Myth bosses, Wandering Myths, Expeditions'], ['Yêu Tổ', 'Demon Ancestors']],
+    dh: [['Boss chặn đường từ Vô Cực trở đi (Đạo Cảnh Chủ ×2); bỏ qua boss đã thắng vẫn nhận một phần', 'Gate bosses from Limitless on (Stage Lords ×2); skipping a beaten gate still gives some'],
+      ['Thông Thiên Tháp: mỗi 10 tầng', 'Heaven Tower: every 10th floor'], ['Thập Bát Địa Ngục', 'Eighteen Hells'], ['Boss thử thách Tam Giới', 'Three Realms trial bosses'],
+      ['Vạn Lý Hành: boss Thần Thoại, Thần Thú Du Hành, Viễn Chinh', 'The Long Journey: Myth bosses, Wandering Myths, Expeditions'], ['Yêu Tổ', 'Demon Ancestors'], ['Kỳ Bảo trùng khi đã tối đa', 'Duplicate Rare Treasures already at max']],
+    hd: [['Boss Hồng Hoang và Thái Cổ', 'Primeval and Ancient Divine bosses'], ['Hỗn Mang Cổ Thần', 'Ancient God of Chaos'], ['Thông Thiên Tháp: mỗi 10 tầng từ tầng 100', 'Heaven Tower: every 10th floor from floor 100'],
+      ['Thập Bát Địa Ngục: từ tầng 18', 'Eighteen Hells: from floor 18'], ['Thần Thú Du Hành (Vạn Lý Hành)', 'Wandering Myths (The Long Journey)'], ['Yêu Tổ', 'Demon Ancestors']],
+  };
+  Object.keys(SRC).forEach((k) => (HV.MATS[k].src = SRC[k]));
   HV.MAT_IDS = Object.keys(HV.MATS);
 
   const NUM_VI = ['', 'Nhất', 'Nhị', 'Tam', 'Tứ', 'Ngũ', 'Lục', 'Thất', 'Bát', 'Cửu', 'Thập', 'Thập Nhất', 'Thập Nhị'];

@@ -33,7 +33,8 @@
       dVi: 'Cây chiên đàn vạn năm thành tinh ở vùng núi phía Tây, hút máu người qua rễ. Lạc Long Quân đã giao chiến ba ngày ba đêm.', dEn: 'A ten-thousand-year sandalwood turned demon that drank blood through its roots. Lạc Long Quân fought it three days and nights.',
       skills: [sk('Rễ Hút Máu', 'Blood Roots', 'dot', 1.8, 1.4, { v: 0.8, dur: 6 }), sk('Cành Trói', 'Binding Branches', 'bind', 2.2, 1.4, { dur: 2.2 }), sk('Vạn Niên Tái Sinh', 'Myriad-Year Renewal', 'heal', 0, 1.8, { v: 0.06 }), sk('Đại Thụ Đè', 'Falling Giant', 'hit', 4.2, 1.6)],
       ult: sk('Thiên Niên Mộc Ngục', 'Thousand-Year Wood Prison', 'ult', 7.8, 2.0, { unint: true }), sp: { ch: 0.25, min: 4 } },
-    { id: 'laclong', k: 200, icon: '🐉', el: null, need: ['ngutinh', 'hotinh', 'moctinh'], vi: 'Lạc Long Chân Thân', en: 'True Form of Lạc Long',
+    // v2.2.6: id cũ 'laclong' trùng với boss cuối Lạc Long Quân → người chơi mới không đánh được boss cuối. Đổi id, giữ id loài Ma Thú cũ.
+    { id: 'laclongto', spId: 'yt_laclong', k: 200, icon: '🐉', el: null, need: ['ngutinh', 'hotinh', 'moctinh'], vi: 'Lạc Long Chân Thân', en: 'True Form of Lạc Long',
       dVi: 'Khi cả ba Yêu Tổ bị diệt, long hồn của Lạc Long Quân hiện ra thử thách người kế thừa. Chưa từng có ai thắng.', dEn: 'When all three Ancestors fall, the dragon soul of Lạc Long Quân appears to test his heir. No one has ever won.',
       skills: [sk('Long Ngâm', 'Dragon Roar', 'seal', 2.0, 1.3, { dur: 6 }), sk('Long Trảo', 'Dragon Claw', 'hit', 4.4, 1.3), sk('Biển Động', 'Sea Quake', 'bind', 2.2, 1.4, { dur: 2 }), sk('Long Khí', 'Dragon Qi', 'dot', 1.8, 1.3, { v: 0.8, dur: 5 }), sk('Long Hồn Bất Diệt', 'Undying Soul', 'heal', 0, 1.8, { v: 0.05 })],
       ult: sk('Bách Việt Long Thần', 'Dragon God of the Hundred Việt', 'ult', 8.4, 1.9, { unint: true }), sp: { ch: 0.35, min: 5 } },
@@ -44,11 +45,18 @@
     const b = { id: d.id, tier: 'forbidden', realm: REALM, icon: d.icon, el: d.el, defM: d.defM, hVi: 'Cấm Kỵ', hEn: 'Forbidden', vi: d.vi, en: d.en, dVi: d.dVi, dEn: d.dEn,
       affixes: HV.pickAffixes(9100 + i * 13, 5), castEvery: 3.0, skills: d.skills, phases: ph(d.ult), k: d.k, need: d.need, hpM: 1, atkM: 1,
       reward: { stones: 30000, sxp: 1500, perm: { hp: 0.2, atk: 0.2, def: 0.2 } }, items: { vi: 'Yêu Tổ Tinh Phách', en: 'Ancestor Soul Crystal' },
-      mtEgg: { ch: d.sp.ch, min: d.sp.min, sp: 'yt_' + d.id, reg: 'honmang' } };
+      mtEgg: { ch: d.sp.ch, min: d.sp.min, sp: d.spId || 'yt_' + d.id, reg: 'honmang' } };
     HV.BOSSES.push(b); HV.Combat.BOSS[b.id] = b;
-    if (HV.MT_SPECIES) HV.MT_SPECIES['yt_' + d.id] = { id: 'yt_' + d.id, region: 'honmang', boss: d.id, icon: d.icon, vi: d.vi.split(' · ')[0], en: d.en.split(',')[0], el: d.el, base: 3.0 + i * 0.3, w: 0 };
+    if (HV.MT_SPECIES) HV.MT_SPECIES[d.spId || 'yt_' + d.id] = { id: d.spId || 'yt_' + d.id, region: 'honmang', boss: d.id, icon: d.icon, vi: d.vi.split(' · ')[0], en: d.en.split(',')[0], el: d.el, base: 3.0 + i * 0.3, w: 0 };
   });
   const LIST = DEF.map((d) => HV.Combat.BOSS[d.id]);
+  // v2.2.6: trả lại boss cuối 'laclong' cho Combat (bị Yêu Tổ ghi đè từ v2.0) + chuyển hồi chiêu / lần hạ đầu đời này sang id mới
+  { const fin = HV.BOSSES.find((b) => b.id === 'laclong' && b.tier === 'final'); if (fin) HV.Combat.BOSS.laclong = fin; }
+  HV.ON_LOAD.push((s) => {
+    if (s.ytMig) return; s.ytMig = 1;
+    if (s.bossCd && s.bossCd.laclong) s.bossCd.laclongto = s.bossCd.laclong;
+    if (s.firstKill && s.firstKill.laclong && C.realmOf(s.maxLevel || s.level) >= REALM) s.firstKill.laclongto = true;
+  });
   // chỉ số cập nhật theo kỷ lục tháp mỗi lần khiêu chiến
   HV.BOSS_PREP = HV.BOSS_PREP || [];
   HV.BOSS_PREP.push((b, s) => {
@@ -66,7 +74,7 @@
   HV.KILL_HOOKS.push((s, kind, info) => {
     if (kind !== 'boss' || !info || info.tier !== 'forbidden') return;
     HV.Equip.addMat(s, 'dh', 20); HV.Equip.addMat(s, 'hd', 4); HV.Equip.addMat(s, 'th', 30);
-    if (HV.KyBao) HV.KyBao.roll(s, info.id === 'laclong' ? 1 : 0.4, 2, 'lord');
+    if (HV.KyBao) HV.KyBao.roll(s, info.id === 'laclongto' ? 1 : 0.4, 2, 'lord');
     const gain = Math.floor((s.dq || 0) * 0.01);
     s.dq = (s.dq || 0) + gain;
   });

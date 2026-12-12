@@ -55,7 +55,7 @@ function mtDetail(b) {
   const bl = Math.max(M.breedLeft(b), mate ? M.breedLeft(mate) : 0);
   return `<div class="mtd"><div class="row"><div class="kbi big">${mtPortrait(b, 110)}</div><div><h3>${mtName(b)}</h3><small>${mtRar(b.r)} · ${elBadge(sp.el)} · ${HV.nm(HV.Map.region(sp.region) || {})}</small>
     <small>${M.gradeLabel(b.g, HV.lang)} (${b.g}/${HV.MT_MAXG})</small></div></div>
-    <div class="bar"><i style="width:${Math.min(100, (b.xp / need) * 100)}%"></i></div><small class="muted mtxp">${b.g >= HV.MT_MAXG ? t('eq_max') : t('mt_xp', { a: fmt(b.xp), b: fmt(need) })} · 🟣 ${fmt(S.mats.yd || 0)}</small>
+    <div class="bar"><i style="width:${Math.min(100, (b.xp / need) * 100)}%"></i></div><small class="muted mtxp">${b.g >= HV.MT_MAXG ? t('eq_max') : t('mt_xp', { a: fmt(b.xp), b: fmt(need) })} · 🟣 ${fmt(S.mats.yd || 0)}</small> <span class="chip tap" data-matinfo="yd">📖</span>
     <small>${t('mt_power', { p: pw })} · ${t('mt_eff', { g: M.effG(b), c: M.ctrlCap(S) })}</small>
     ${dis ? `<small class="bad-t">⚠ ${t('mt_disobey_desc', { p: Math.round(dis * 100) })}</small>` : `<small class="good-t">✓ ${t('mt_obey')}</small>`}
     <small class="muted">🐎 ${t('mt_mount_eff', { p: Math.round((1 + Math.min(0.8, (0.1 + 0.006 * b.g) * Math.sqrt(HV.MT_RARITY[b.r].m) * (b.sh ? 1.2 : 1))) * 100 - 100) })}</small>
@@ -195,7 +195,7 @@ function viewBeast() {
     <div class="panel"><h3>${t('mt_active')} (${act.length}/${M.actSlots(S)})</h3><div class="kbgrid">${act.length ? act.map(mtCard).join('') : `<p class="muted">${t('mt_none')}</p>`}</div></div>
     <div class="panel"><h3>🥚 ${t('mt_hatchery')}</h3><div data-h="mtInc"></div>
       <div class="row between wrap"><label class="check sm"><input type="checkbox" id="qAutoHatch" ${S.qol.autoHatch ? 'checked' : ''}> ${t('q_autohatch')}</label><button class="btn jade xs" id="qHatchAll" ${S.mt.eggs.length && S.mt.inc.length < M.incSlots(S) ? '' : 'disabled'}>🥚 ${t('q_hatchall')}</button></div>
-      <div class="lbl">${t('mt_eggs', { n: S.mt.eggs.length })}</div>
+      <div class="lbl">${t('mt_eggs', { n: S.mt.eggs.length })} <span class="chip tap" data-matinfo="egg">📖 ${t('src_where')}</span></div>
       ${Object.keys(eggs).length ? Object.values(eggs).map((g) => `<div class="row between egg"><span>🥚 ${HV.nm(HV.Map.region(g.e.reg) || {})}${g.e.bred ? ' 💞 ' + t('mt_egg_bred') : g.e.sp ? ' ⭐ ' + t('mt_egg_special') : ''} ×${g.idx.length}</span><button class="btn gold xs" data-mthatch="${g.idx[0]}" ${S.mt.inc.length >= M.incSlots(S) ? 'disabled' : ''}>${t('mt_hatch')}</button></div>`).join('') : `<p class="muted">${t('mt_no_eggs')}</p>`}</div>
     <div class="panel" id="mtDetail">${mtDetail(M.byId(S, mtSel))}</div>
     <div class="panel"><h3>${t('mt_herd', { n: S.mt.list.length })}</h3>
@@ -252,7 +252,10 @@ function viewShop() {
           <button class="btn gold sm" data-buy="${id}" data-n="1" data-dis="canbuy:${id}">${t('buy')}</button>
           ${p.max ? '' : `<button class="btn sm" data-buy="${id}" data-n="10" data-dis="canbuy:${id}">${t('buy')} ×10</button>`}
           ${id !== 'phacanh' ? `<button class="btn jade sm" data-use="${id}" data-dis="canuse:${id}">${t('use')}</button>` : ''}
-        </div></div>`;
+          ${id === 'tukhi' ? `<button class="btn jade sm" data-use="tukhi" data-n="10" data-dis="canuse:tukhi">${t('use')} ×10</button><button class="btn jade sm" data-use="tukhi" data-n="9999" data-dis="canuse:tukhi">${t('pill_useall')}</button>` : ''}
+        </div>
+        ${id === 'tukhi' ? `<div class="pfill"><small>${t('pill_fill')}</small>${[1, 2, 4, 8].map((h) => `<button class="btn gold xs" data-tkfill="${h}">${h}h<small data-b="tkcost:${h}"></small></button>`).join('')}</div>` : ''}
+      </div>`;
     }).join('')}
   </section>`;
 }
@@ -273,5 +276,11 @@ function wireShop() {
     toast(r.ok ? t('eq_ok', { n: HV.Equip.itemName(k, S.equip[k], HV.lang), g: HV.Equip.gradeLabel(r.g, S.equip[k].ma, HV.lang) }) : t('eq_fail', { p: Math.round(r.ch * 100) }), r.ok ? 'gold' : 'bad');
     saveLocal(); renderTab();
   }));
-  $$('[data-use]').forEach((b) => (b.onclick = () => { C.usePill(S, b.dataset.use); refresh(); }));
+  $$('[data-use]').forEach((b) => (b.onclick = () => { C.usePill(S, b.dataset.use, +(b.dataset.n || 1)); refresh(); }));
+  $$('[data-tkfill]').forEach((b) => (b.onclick = () => {
+    const h = +b.dataset.tkfill, r = C.fillTukhi(S, h * 3600);
+    if (!r.used && !r.bought) return toast(r.short === undefined ? t('pill_already', { t: fmtTime(S.buff.tukhi) }) : t('not_enough'), 'warn');
+    toast(t('pill_filled', { n: r.used, b: r.bought, t: fmtTime(S.buff.tukhi) }) + (r.short ? ' · ' + t('not_enough') : ''), r.short ? 'warn' : 'jade');
+    saveLocal(); refresh();
+  }));
 }

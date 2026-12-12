@@ -5,7 +5,34 @@
  * dùng chung qua phạm vi toàn cục của trang → nạp đúng thứ tự trong index.html,
  * ui-core.js đầu tiên, ui-sys.js cuối cùng. Không đặt trùng tên giữa các file.
  * ============================================================ */
-const C = HV.Core, t = HV.t; // HV = window.HV (toàn cục)
+const C = HV.Core, t = HV.t;
+
+/* ---------- v2.2.6: 📖 Nguồn vật phẩm (bấm vào vật liệu ở đâu cũng mở được) ---------- */
+const ITEM_SRC = {
+  egg: { icon: '🥚', vi: 'Trứng Ma Thú', en: 'Beast Egg', src: [['Săn yêu thú: trứng là loài của khu đang săn — đổi khu để có loài khác', 'Hunting: eggs are species of the region you hunt in — change region for other species'],
+    ['Boss khu vực và boss Thần Thoại có thể rơi trứng loài boss', 'Regional and Myth bosses can drop an egg of their own species'], ['Viễn Chinh (Vạn Lý Hành)', 'Expeditions (The Long Journey)'], ['Một số cơ duyên khi Thám Hiểm', 'Some Exploration encounters']] },
+  kb: { icon: '✦', vi: 'Kỳ Bảo', en: 'Rare Treasure', src: [['Đạo Cảnh Chủ và boss chặn đường', 'Stage Lords and gate bosses'], ['Boss khu vực, boss mini, Thủy Tinh · Sơn Tinh', 'Regional, mini bosses, Thủy Tinh · Sơn Tinh'],
+    ['Thông Thiên Tháp (nhất là mỗi 10 tầng)', 'Heaven Tower (especially every 10th floor)'], ['Thập Bát Địa Ngục (tầng cuối chắc chắn có)', 'Eighteen Hells (guaranteed on the last floor)'], ['Yêu Tổ', 'Demon Ancestors'],
+    ['Vạn Lý Hành: Thần Thú Du Hành, boss Thần Thoại, Viễn Chinh', 'The Long Journey: Wandering Myths, Myth bosses, Expeditions'], ['Hiếm khi rơi từ yêu thú Tinh Anh', 'Rarely from elite monsters']] },
+};
+function srcGuideHtml(focus) {
+  const en = HV.lang === 'en';
+  const row = (k, it, own) => `<div class="srcrow ${k === focus ? 'on' : ''}" ${k === focus ? 'id="srcFocus"' : ''}><div class="srch"><b>${it.icon} ${HV.nm(it)}</b>${own != null ? `<span class="chip">${fmt(own)}</span>` : ''}</div>
+    <ul>${(it.src || []).map((x) => `<li>${en ? x[1] : x[0]}</li>`).join('')}</ul></div>`;
+  return `<div class="clm srcguide"><h3>📖 ${t('src_title')}</h3>
+    ${HV.MAT_IDS.map((k) => row(k, HV.MATS[k], S.mats[k] || 0)).join('')}
+    ${row('egg', ITEM_SRC.egg, S.mt ? S.mt.eggs.length : null)}${row('kb', ITEM_SRC.kb, null)}
+    <div class="row end"><button class="btn" data-res="1">${t('close')}</button></div></div>`;
+}
+async function openSrcGuide(focus) {
+  const p = modal(srcGuideHtml(focus));
+  setTimeout(() => { const f = document.getElementById('srcFocus'); if (f) f.scrollIntoView({ block: 'center' }); }, 30);
+  return p;
+}
+document.addEventListener('click', (e) => {
+  const m = e.target.closest('[data-matinfo]'); if (!m) return;
+  e.preventDefault(); e.stopPropagation(); openSrcGuide(m.dataset.matinfo);
+}, true); // HV = window.HV (toàn cục)
 let S = null;                 // state người chơi
 let tab = 'cult';
 let worldSeg = 'map', mapSel = null, mapSpot = null, mapWorld = 0;
@@ -395,6 +422,7 @@ function val(key) {
     case 'skglobal': { const n = C.totalSkillLevels(S); return t('skill_global', { n, p: (n * 0.01).toFixed(2) }); }
     case 'pown': return S.pills[b] + (HV.PILLS[b].max ? '/' + HV.PILLS[b].max : '');
     case 'pcost': return fmt(C.pillCost(b, S.level));
+    case 'tkcost': { const p = C.tukhiPlan(S, +b * 3600); return p.need ? ' · 💊' + p.need + (p.buy ? ' · 💎' + fmt(p.cost) : '') : ' · ✓'; }
     case 'forge': return HV.Equip.canForge(S, b);
     case 'canbuy': return S.stones >= C.pillCost(b, S.level) && !(HV.PILLS[b].max && S.pills[b] >= HV.PILLS[b].max);
     case 'canuse': return b === 'tukhi' ? S.pills.tukhi > 0 : b === 'hoithuong' ? S.pills.hoithuong > 0 && S.injury > 0 : false;
