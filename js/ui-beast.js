@@ -246,7 +246,6 @@ function wireBeast() {
 }
 function viewShop() {
   return `<section class="shop">
-    <div class="panel row between"><span>💎 ${t('stones')}: <b data-b="stones"></b> <small data-b="srate"></small></span></div>
     ${forgeHtml()}${kybaoHtml()}
     ${Object.keys(HV.PILLS).map((id) => {
       const p = HV.PILLS[id];

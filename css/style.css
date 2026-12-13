@@ -661,3 +661,45 @@ label.check.sm { font-size: .82rem; margin: 4px 0; }
 .tghead small { display: block; margin-top: 4px; }
 #tgNotice { width: 100%; margin-bottom: 6px; }
 .world .seg button { font-size: .82rem; }
+
+/* ===== v2.3 · chỉnh giao diện: nút không xuống dòng lung tung, cỡ chữ đồng đều, thanh tài nguyên dính ===== */
+.btn, .seg button, .chip { white-space: nowrap; }
+.btn { line-height: 1.2; display: inline-flex; align-items: center; justify-content: center; gap: 4px; vertical-align: middle; }
+/* .gold-t là kiểu tiêu đề; dùng trong dòng chữ nhỏ thì giữ cỡ chữ của dòng đó */
+small.gold-t, span.gold-t, .eq-b .gold-t, .pn .gold-t { font-family: inherit; font-size: inherit; }
+small.gold-t, .eq-b small.gold-t, .pn small.gold-t { font-size: .8rem; }
+/* chuyển bản đồ: lưới đều, không icon, chữ 1 dòng */
+.mapsw { display: flex; flex-wrap: wrap; gap: 3px; max-width: 520px; }
+.mapsw button { flex: 1 1 auto; padding: 7px 8px; font-size: .78rem; }
+.mapsw button span { display: block; }
+/* thanh tab con khác (Thế Giới, …): chia đều, chữ nhỏ lại thay vì xuống dòng */
+.seg { gap: 2px; }
+.seg { flex-wrap: wrap; }
+.seg button { min-width: 0; flex: 1 1 auto; padding: 8px 6px; }
+.world > .seg:first-child button, .seg.wseg button { font-size: .78rem; padding: 8px 3px; }
+/* Đạo Lộ: cột nút cố định → các dòng thẳng hàng */
+.prow .pn { min-width: 0; }
+.prow .pa { flex-wrap: nowrap; max-width: none; width: 176px; justify-content: flex-end; }
+.prow { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 6px; }
+.prow .pa .btn { padding: 5px 7px; }
+/* bảng chỉ số */
+.char table.stats td:first-child { white-space: nowrap; font-size: .85rem; }
+#mapDetail table.stats td:last-child { white-space: normal; }
+#mapDetail table.stats { table-layout: fixed; } #mapDetail table.stats td:first-child { width: 42%; }
+table.stats tr.head th { text-align: right; padding-bottom: 2px; }
+/* Luyện Khí Các: nút xuống hàng dưới, nằm ngang */
+@media (max-width: 560px) {
+  .eqslot { grid-template-columns: 46px 1fr; }
+  .eq-a { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; justify-content: flex-end; max-width: none; }
+}
+/* đan dược: nút cùng cỡ */
+.pill .pa { flex-wrap: wrap; }
+.pill .pa .btn { padding: 6px 9px; font-size: .82rem; }
+/* thanh tài nguyên dính dưới header ở các tab nâng cấp */
+.resbar { position: sticky; top: var(--toph, 58px); z-index: 4; display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; align-items: center; padding: 6px 10px; margin: 0 0 8px; background: rgba(13,16,22,.92); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 10px; font-size: .85rem; }
+.resbar .rb { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.resbar .rb[data-matinfo] { cursor: pointer; }
+.resbar:empty { display: none; }
+/* header trên màn hẹp: bỏ chữ "Huyền Việt", tên + phái 1 dòng */
+.who small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+@media (max-width: 420px) { .brand > span:not(.han) { display: none; } #top { gap: 6px; padding: 8px 10px; } }

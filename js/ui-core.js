@@ -288,14 +288,24 @@ document.addEventListener('click', (e) => {
   const sm = e.target.closest && e.target.closest('details.today > summary');
   if (sm) setTimeout(() => localStorage.setItem('hv_today', sm.parentElement.open ? '1' : '0'), 0);
 });
+// v2.3: thanh tài nguyên dính trên đầu ở các tab nâng cấp (kéo xuống vẫn thấy còn bao nhiêu)
+const RES_TABS = { char: ['stones', 'pot'], skill: ['stones'], shop: ['stones', 'tt', 'th', 'dh', 'hd'], beast: ['stones', 'yd', 'th', 'dh', 'hd'] };
+function resbarHtml(tb) {
+  return (RES_TABS[tb] || []).map((k) => {
+    if (k === 'stones') return `<span class="rb" title="${t('stones')}">💎 <b>${fmt(S.stones)}</b></span>`;
+    if (k === 'pot') return `<span class="rb" title="${t('free_pts')}">◆ <b>${fmt(S.free || 0)}</b></span>`;
+    const m = HV.MATS[k]; return m ? `<span class="rb" title="${HV.nm(m)}" data-matinfo="${k}">${m.icon} <b>${fmt((S.mats && S.mats[k]) || 0)}</b></span>` : '';
+  }).join('');
+}
 function renderTab() {
   const v = $('#view');
   v.onclick = null;
   v.className = 'tab-' + tab;
   try {
-    v.innerHTML = ({ cult: viewCult, hunt: viewHunt, beast: viewBeast, char: viewChar, skill: viewSkill, shop: viewShop, world: viewWorld, rank: viewRank, sys: viewSys }[tab])();
+    v.innerHTML = (RES_TABS[tab] ? `<div class="resbar" data-h="resbar:${tab}"></div>` : '') + ({ cult: viewCult, hunt: viewHunt, beast: viewBeast, char: viewChar, skill: viewSkill, shop: viewShop, world: viewWorld, rank: viewRank, sys: viewSys }[tab])();
     ({ cult: wireCult, hunt: wireHunt, beast: wireBeast, char: wireChar, skill: wireSkill, shop: wireShop, world: wireWorld, rank: wireRank, sys: wireSys }[tab])();
     refresh(true);
+    const tp = document.getElementById('top'); if (tp) document.documentElement.style.setProperty('--toph', tp.offsetHeight + 'px');
   } catch (e) { showError(e, 'tab ' + tab); }
 }
 // v2.0.1: lỗi không làm đơ game — hiện thông báo để người chơi chụp màn hình gửi lại
@@ -336,6 +346,7 @@ function val(key) {
     case 'tuviPct': return Math.min(100, (S.tuvi / C.tuviNeed(S.level)) * 100);
     case 'rate': return '+' + fmt(C.cultRate(S)) + t('per_sec');
     case 'stones': return fmt(S.stones);
+    case 'resbar': return resbarHtml(b);
     case 'srate': return '+' + fmt(C.stoneRate(S)) + t('per_sec');
     case 'status': {
       if (S.level >= HV.MAX_LEVEL) return t('max_realm');

@@ -56,9 +56,9 @@ function viewMap() {
   const M = maps.find((m) => m.id === w && m.open(S)) || maps[0];
   w = M.id;
   const sel0 = mapSel && HV.Map.mapOf(mapSel) === w ? mapSel : (HV.Map.mapOf(S.loc) === w ? S.loc : M.def);
-  const tog = `<div class="seg mapsw">${maps.map((m) => { const op = m.open(S); return `<button data-mw="${m.id}" class="${w === m.id ? 'on' : ''}" ${op ? '' : 'disabled'}>${m.icon} ${HV.nm(m)}${op ? '' : ' 🔒'}</button>`; }).join('')}</div>`;
+  const tog = `<div class="seg mapsw">${maps.map((m) => { const op = m.open(S); return `<button data-mw="${m.id}" class="${w === m.id ? 'on' : ''}" ${op ? '' : 'disabled'}><span>${HV.nm(m)}</span></button>`; }).join('')}</div>`;
   const nextLock = maps.find((m) => !m.open(S));
-  const hint = nextLock && nextLock.lock ? `<small class="muted center-block">${nextLock.lock(S)}</small>` : nextLock ? `<small class="muted center-block">${t('map_lock', { m: HV.nm(nextLock), r: reqText(nextLock.realm).replace(/^[^:]*:\s*/, '') })}</small>` : '';
+  const hint = nextLock && nextLock.lock ? `<small class="muted center-block">${nextLock.lock(S)}</small>` : nextLock ? `<small class="muted center-block">${nextLock.realm <= C.realmOf(S.level) + 1 ? t('map_lock', { m: HV.nm(nextLock), r: realmName(nextLock.realm) }) : t('map_lock_hi', { m: HV.nm(nextLock) })}</small>` : '';
   if (w === 1) return tog + hint + viewMap1();
   return `${tog}${hint}<div class="map-wrap">${M.svg(S, sel0)}</div><div id="mapDetail">${regionDetail(sel0)}</div>`;
 }

@@ -26,7 +26,7 @@ function viewChar() {
     <div class="panel">
       <div class="row between"><div><div class="lbl">${t('power')}</div><div class="power" data-b="power"></div></div><div class="muted right">${fullRealm(S.level)}<br><small>${t('skill_global', { n: C.totalSkillLevels(S), p: (C.totalSkillLevels(S) * 0.01).toFixed(2) }).split('→')[1] || ''}</small></div></div>
       <table class="stats">
-        <tr class="head"><th></th><th></th><th>◆</th><th><span class="chip gold">${t('free_pts')}: <b data-b="free"></b></span></th></tr>
+        <tr class="head"><th colspan="4"><span class="chip gold">◆ ${t('free_pts')}: <b data-b="free"></b></span></th></tr>
         ${row('hp', 'vit')}${row('atk', 'str')}${row('def', 'bone')}${row('spd', 'agi')}${row('spi', 'spi')}
         ${row('crit')}${row('regen')}${row('tribRes')}${row('cdr')}
       </table>
